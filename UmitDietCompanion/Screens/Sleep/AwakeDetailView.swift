@@ -10,6 +10,7 @@ struct AwakeDetailView: View {
     // MARK: - Data
 
     @State private var healthStore = HealthStore.shared
+    @State private var selectedTrendPeriod = SleepMetricTrendChart.Period.daily
 
     var body: some View {
 
@@ -60,9 +61,13 @@ struct AwakeDetailView: View {
 
                     }
 
-                    Text(healthStore.sleepSourceLabel)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        verbatim: healthStore.sleepSource == "No Data"
+                            ? "Source unavailable"
+                            : "From \(healthStore.sleepSource)"
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
                 }
                 .padding(20)
@@ -81,6 +86,15 @@ struct AwakeDetailView: View {
                 )
 
 
+                SleepMetricTrendChart(
+                    metricKey: "awake",
+                    title: "Awake Time Trend",
+                    unit: "minutes",
+                    currentValue: healthStore.awakeTime > 0 ? healthStore.awakeTime : nil,
+                    color: .orange,
+                    onPeriodChange: { selectedTrendPeriod = $0 }
+                )
+
                 // MARK: Night Activity
 
                 VStack(
@@ -96,11 +110,7 @@ struct AwakeDetailView: View {
                         spacing: 8
                     ) {
 
-                        Text(
-                            formatDuration(
-                                healthStore.awakeTime
-                            )
-                        )
+                        Text(selectedAwakeTime.map(formatDuration) ?? "No Data")
                         .font(
                             .system(
                                 size: 28,
@@ -109,7 +119,7 @@ struct AwakeDetailView: View {
                         )
                         .foregroundStyle(.orange)
 
-                        Text("Total awake time")
+                        Text(selectedTrendPeriod == .daily ? "Total awake time" : "Average awake time per night")
                             .font(.caption)
                             .foregroundStyle(.secondary)
 
@@ -239,25 +249,24 @@ struct AwakeDetailView: View {
     // MARK: - Pattern
 
     private var awakePatternText: String {
+        guard let awake = selectedAwakeTime else { return "No awake-time data is available for this period." }
+        let percentage = selectedAwakePercentage
+        let periodDescription = selectedTrendPeriod == .daily ? "during the night" : "on average per night"
+        guard let percentage else { return "Awake time was \(formatDuration(awake)) \(periodDescription)." }
+        return "Awake time was \(formatDuration(awake)) \(periodDescription), about \(formatPercentage(percentage)) of time in bed."
+    }
 
-        let awake = healthStore.awakeTime
-        let timeInBed = healthStore.timeInBed
+    private var selectedAwakeTime: Double? {
+        if selectedTrendPeriod == .daily { return healthStore.awakeTime }
+        return SleepPeriodShare.averageDuration(metricKey: "awake", days: selectedTrendPeriod.dayCount)
+    }
 
-        guard timeInBed > 0 else {
-
-            return """
-            You were awake for \(formatDuration(awake)) during the night. More night-to-night data will help reveal your usual pattern.
-            """
-
+    private var selectedAwakePercentage: Double? {
+        if selectedTrendPeriod == .daily {
+            guard healthStore.timeInBed > 0 else { return nil }
+            return healthStore.awakeTime / healthStore.timeInBed * 100
         }
-
-        let awakePercentage =
-            (awake / timeInBed) * 100
-
-        return """
-        You were awake for \(formatDuration(awake)) during approximately \(formatPercentage(awakePercentage)) of your time in bed. A single night is best viewed as part of a longer-term pattern.
-        """
-
+        return SleepPeriodShare.percentage(metricKey: "awake", days: selectedTrendPeriod.dayCount)
     }
 
     // MARK: - AI Insight

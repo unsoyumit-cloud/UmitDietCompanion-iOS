@@ -273,6 +273,10 @@ struct ActivitiesView: View {
                         .foregroundStyle(
                             .secondary
                         )
+
+                        Text("Data provided by \(healthStore.stepsSourceLabel)")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
                     }
                 }
 
@@ -487,6 +491,10 @@ struct ActivitiesView: View {
                         .foregroundStyle(
                             .secondary
                         )
+
+                        Text("Data provided by \(healthStore.activeEnergySourceLabel)")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
                     }
                 }
 
@@ -520,6 +528,7 @@ struct ActivitiesView: View {
                         .foregroundStyle(
                             .secondary
                         )
+
                 }
 
                 Image(
@@ -681,6 +690,10 @@ struct ActivitiesView: View {
                         .foregroundStyle(
                             .secondary
                         )
+
+                        Text("Data provided by \(healthStore.restingEnergySourceLabel)")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
                     }
                 }
 

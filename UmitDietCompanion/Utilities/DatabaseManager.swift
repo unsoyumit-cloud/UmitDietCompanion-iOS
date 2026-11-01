@@ -21,12 +21,16 @@ final class DatabaseManager {
         "UmitDietCompanion.sqlite"
 
     private let currentSchemaVersion =
-        10
+        13
 
     // MARK: - Database
 
     private var database:
         OpaquePointer?
+
+    /// Serializes access to the shared SQLite connection across async callers.
+    /// Recursive locking allows database helpers to be called safely from a locked operation.
+    private let databaseLock = NSRecursiveLock()
 
     // MARK: - Initialization
 
@@ -209,6 +213,7 @@ final class DatabaseManager {
         createMealsTable()
 
         createMealAnalysisTable()
+        createL2MetricRecordsTable()
 
         if migrateSchema() {
 
@@ -630,6 +635,28 @@ final class DatabaseManager {
         )
     }
 
+    // MARK: - L2 Metric Records
+
+    private func createL2MetricRecordsTable() {
+        execute(
+            """
+            CREATE TABLE IF NOT EXISTS l2_metric_records (
+                id TEXT PRIMARY KEY,
+                metric_key TEXT NOT NULL,
+                value REAL NOT NULL,
+                unit TEXT,
+                period_start REAL NOT NULL,
+                period_end REAL NOT NULL,
+                source TEXT NOT NULL,
+                calculated_at REAL NOT NULL,
+                input_record_ids_json TEXT NOT NULL DEFAULT '[]',
+                calculation_version TEXT NOT NULL,
+                metadata_json TEXT
+            );
+            """
+        )
+    }
+
     // MARK: - Schema Migration
 
     
@@ -673,6 +700,24 @@ final class DatabaseManager {
 
         if version < 10 {
             guard migrateToVersion10() else {
+                return false
+            }
+        }
+
+        if version < 11 {
+            guard migrateToVersion11() else {
+                return false
+            }
+        }
+
+        if version < 12 {
+            guard migrateToVersion12() else {
+                return false
+            }
+        }
+
+        if version < 13 {
+            guard migrateToVersion13() else {
                 return false
             }
         }
@@ -894,6 +939,73 @@ final class DatabaseManager {
     }
     
 
+
+    // MARK: - Migration 12: Persisted L2 metric records
+
+    private func migrateToVersion12() -> Bool {
+        guard execute(
+            """
+            CREATE TABLE IF NOT EXISTS l2_metric_records (
+                id TEXT PRIMARY KEY,
+                metric_key TEXT NOT NULL,
+                value REAL NOT NULL,
+                unit TEXT,
+                period_start REAL NOT NULL,
+                period_end REAL NOT NULL,
+                source TEXT NOT NULL,
+                calculated_at REAL NOT NULL,
+                input_record_ids_json TEXT NOT NULL DEFAULT '[]',
+                calculation_version TEXT NOT NULL,
+                metadata_json TEXT
+            );
+            """
+        ) else {
+            print("❌ Failed to create L2 metric records table.")
+            return false
+        }
+
+        guard execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_l2_metric_records_period
+            ON l2_metric_records(period_start, period_end);
+            """
+        ) else {
+            print("❌ Failed to create L2 metric records period index.")
+            return false
+        }
+
+        guard execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_l2_metric_records_key_source
+            ON l2_metric_records(metric_key, source);
+            """
+        ) else {
+            print("❌ Failed to create L2 metric records key/source index.")
+            return false
+        }
+
+        print("✅ SQLite schema migrated to version 12")
+        return true
+    }
+
+    // MARK: - Migration 11: Night average heart rate history
+
+    private func migrateToVersion11() -> Bool {
+        if columnExists(table: "daily_health_metrics", column: "night_average_heart_rate") {
+            return true
+        }
+
+        guard execute(
+            "ALTER TABLE daily_health_metrics ADD COLUMN night_average_heart_rate REAL NOT NULL DEFAULT 0;"
+        ) else {
+            print("❌ Failed to add night_average_heart_rate history column.")
+            return false
+        }
+
+        print("✅ SQLite schema migrated to version 11")
+        return true
+    }
+
     // MARK: - Migration 10: Date-indexed Garmin raw records
 
     private func migrateToVersion10() -> Bool {
@@ -1006,6 +1118,47 @@ final class DatabaseManager {
         return true
     }
 
+
+    // MARK: - Migration 13: L1 query outcomes / negative results
+
+    private func migrateToVersion13() -> Bool {
+        guard execute(
+            """
+            CREATE TABLE IF NOT EXISTS l1_query_outcomes (
+                id TEXT PRIMARY KEY NOT NULL,
+                source TEXT NOT NULL,
+                data_type TEXT NOT NULL,
+                endpoint TEXT NOT NULL,
+                range_start TEXT NOT NULL,
+                range_end TEXT NOT NULL,
+                status TEXT NOT NULL,
+                returned_count INTEGER,
+                error_domain TEXT,
+                error_code INTEGER,
+                error_message TEXT,
+                fetched_at REAL NOT NULL,
+                persistence_status TEXT NOT NULL DEFAULT 'NOT_VERIFIED',
+                persisted_count INTEGER
+            );
+            """
+        ) else {
+            print("❌ Failed to create L1 query outcomes table.")
+            return false
+        }
+
+        guard execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_l1_query_outcomes_lookup
+            ON l1_query_outcomes(source, data_type, fetched_at);
+            """
+        ) else {
+            print("❌ Failed to create L1 query outcomes index.")
+            return false
+        }
+
+        print("✅ SQLite schema migrated to version 13 (L1 query outcomes)")
+        return true
+    }
 
     // MARK: - Current Schema Version
 
@@ -1133,6 +1286,9 @@ final class DatabaseManager {
         _ sql: String
     ) -> Bool {
 
+        databaseLock.lock()
+        defer { databaseLock.unlock() }
+
         guard let database else {
 
             print(
@@ -1190,6 +1346,9 @@ final class DatabaseManager {
                 OpaquePointer
             ) throws -> T
     ) rethrows -> T? {
+
+        databaseLock.lock()
+        defer { databaseLock.unlock() }
 
         guard let database else {
 

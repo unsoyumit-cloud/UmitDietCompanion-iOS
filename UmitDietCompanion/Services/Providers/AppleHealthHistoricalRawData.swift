@@ -12,6 +12,7 @@ import Foundation
 struct AppleHealthHistoricalRawData {
     let samples: [ActivityRawSample]
     let workouts: [ActivityRawWorkout]
+    let routePoints: [ActivityRawRoutePoint]
     let queriedFrom: Date
     let queriedTo: Date
     let fetchedAt: Date

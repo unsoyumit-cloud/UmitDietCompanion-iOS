@@ -2363,6 +2363,7 @@ struct PersistenceService {
                 sleep_efficiency,
 
                 resting_heart_rate,
+                night_average_heart_rate,
 
                 hrv,
                 has_hrv_data,
@@ -2380,7 +2381,7 @@ struct PersistenceService {
                 ?, ?, ?, ?, ?, ?,
                 ?, ?, ?, ?, ?, ?,
                 ?, ?, ?, ?,
-                ?,
+                ?, ?,
                 ?, ?,
                 ?, ?,
                 ?, ?,
@@ -2538,47 +2539,54 @@ struct PersistenceService {
                 statement,
                 index: 18,
                 value:
+                    metrics.nightAverageHeartRate
+            )
+
+            bindDouble(
+                statement,
+                index: 19,
+                value:
                     metrics.hrv
             )
 
             bindBool(
                 statement,
-                index: 19,
+                index: 20,
                 value:
                     metrics.hasHRVData
             )
 
             bindDouble(
                 statement,
-                index: 20,
+                index: 21,
                 value:
                     metrics.spo2
             )
 
             bindBool(
                 statement,
-                index: 21,
+                index: 22,
                 value:
                     metrics.hasSpO2Data
             )
 
             bindDouble(
                 statement,
-                index: 22,
+                index: 23,
                 value:
                     metrics.respiratoryRate
             )
 
             bindBool(
                 statement,
-                index: 23,
+                index: 24,
                 value:
                     metrics.hasRespiratoryRateData
             )
 
             bindDouble(
                 statement,
-                index: 24,
+                index: 25,
                 value:
                     metrics.weight
             )
@@ -2596,6 +2604,90 @@ struct PersistenceService {
                 )
             }
         }
+    }
+
+    // MARK: - Sleep / Night Metric History
+
+    /// Loads only persisted, non-zero nightly values for charting. Missing nights
+    /// remain absent instead of being converted to zero-valued chart points.
+    static func loadSleepMetricHistory(
+        metricKey: String,
+        startDate: String,
+        endDate: String
+    ) -> [(date: Date, value: Double)] {
+        let column: String
+        let availabilityPredicate: String
+
+        switch metricKey {
+        case "totalSleep":
+            column = "m.sleep_hours"
+            availabilityPredicate = "m.sleep_hours > 0"
+        case "deepSleep":
+            column = "m.deep_sleep"
+            availabilityPredicate = "m.deep_sleep > 0"
+        case "coreSleep":
+            column = "m.core_sleep"
+            availabilityPredicate = "m.core_sleep > 0"
+        case "remSleep":
+            column = "m.rem_sleep"
+            availabilityPredicate = "m.rem_sleep > 0"
+        case "awake":
+            column = "m.awake_time"
+            availabilityPredicate = "m.awake_time > 0"
+        case "heartRate":
+            column = "m.night_average_heart_rate"
+            availabilityPredicate = "m.night_average_heart_rate > 0"
+        case "hrv":
+            column = "m.hrv"
+            availabilityPredicate = "m.has_hrv_data = 1 AND m.hrv > 0"
+        case "spo2":
+            column = "m.spo2"
+            availabilityPredicate = "m.has_spo2_data = 1 AND m.spo2 > 0"
+        case "respiratoryRate":
+            column = "m.respiratory_rate"
+            availabilityPredicate = "m.has_respiratory_rate_data = 1 AND m.respiratory_rate > 0"
+        default:
+            print("⚠️ Unsupported sleep history metric key:", metricKey)
+            return []
+        }
+
+        let sql = """
+            SELECT s.date, \(column)
+            FROM daily_health_snapshots s
+            JOIN daily_health_metrics m ON m.snapshot_id = s.id
+            WHERE s.date BETWEEN ? AND ?
+              AND \(availabilityPredicate)
+            ORDER BY s.date ASC;
+            """
+
+        return database.withDatabase { database in
+            var rows: [(date: Date, value: Double)] = []
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare sleep metric history query:", metricKey)
+                return rows
+            }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: startDate)
+            bindText(statement, index: 2, value: endDate)
+
+            let formatter = DateFormatter()
+            formatter.calendar = Calendar.current
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = Calendar.current.timeZone
+            formatter.dateFormat = "yyyy-MM-dd"
+
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let dateTextPointer = sqlite3_column_text(statement, 0),
+                      let date = formatter.date(from: String(cString: dateTextPointer)) else {
+                    continue
+                }
+                let value = sqlite3_column_double(statement, 1)
+                guard value.isFinite, value > 0 else { continue }
+                rows.append((date: date, value: value))
+            }
+            return rows
+        } ?? []
     }
 
     // MARK: - Raw Samples
@@ -2749,6 +2841,215 @@ struct PersistenceService {
         print("💾 Raw samples save result: \(savedCount)/\(samples.count), failed=\(failedCount), elapsed=\(String(format: "%.2f", elapsed))s (single transaction)")
     }
     
+    // MARK: - L1 Query Coverage / Negative Outcomes
+
+    /// Records the result of a source query, including successful empty results.
+    /// This table is additive and does not alter existing raw-data tables.
+    static func saveL1QueryOutcome(
+        id: String = UUID().uuidString,
+        source: String,
+        dataType: String,
+        endpoint: String,
+        rangeStart: String,
+        rangeEnd: String,
+        status: String,
+        returnedCount: Int? = nil,
+        errorDomain: String? = nil,
+        errorCode: Int? = nil,
+        errorMessage: String? = nil,
+        fetchedAt: Date = Date(),
+        persistenceStatus: String = "NOT_VERIFIED",
+        persistedCount: Int? = nil
+    ) {
+        let createSQL = """
+            CREATE TABLE IF NOT EXISTS l1_query_outcomes (
+                id TEXT PRIMARY KEY NOT NULL,
+                source TEXT NOT NULL,
+                data_type TEXT NOT NULL,
+                endpoint TEXT NOT NULL,
+                range_start TEXT NOT NULL,
+                range_end TEXT NOT NULL,
+                status TEXT NOT NULL,
+                returned_count INTEGER,
+                error_domain TEXT,
+                error_code INTEGER,
+                error_message TEXT,
+                fetched_at REAL NOT NULL,
+                persistence_status TEXT NOT NULL DEFAULT 'NOT_VERIFIED',
+                persisted_count INTEGER
+            );
+            CREATE INDEX IF NOT EXISTS idx_l1_query_outcomes_lookup
+            ON l1_query_outcomes(source, data_type, fetched_at);
+            """
+        let insertSQL = """
+            INSERT INTO l1_query_outcomes (
+                id, source, data_type, endpoint, range_start, range_end,
+                status, returned_count, error_domain, error_code,
+                error_message, fetched_at, persistence_status, persisted_count
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """
+
+        database.withDatabase { database in
+            guard sqlite3_exec(database, createSQL, nil, nil, nil) == SQLITE_OK else {
+                print("❌ Failed to create L1 query outcome table:", String(cString: sqlite3_errmsg(database)))
+                return
+            }
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(database, insertSQL, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare L1 query outcome INSERT:", String(cString: sqlite3_errmsg(database)))
+                return
+            }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: id)
+            bindText(statement, index: 2, value: source)
+            bindText(statement, index: 3, value: dataType)
+            bindText(statement, index: 4, value: endpoint)
+            bindText(statement, index: 5, value: rangeStart)
+            bindText(statement, index: 6, value: rangeEnd)
+            bindText(statement, index: 7, value: status)
+            if let returnedCount { sqlite3_bind_int64(statement, 8, sqlite3_int64(returnedCount)) } else { sqlite3_bind_null(statement, 8) }
+            if let errorDomain { bindText(statement, index: 9, value: errorDomain) } else { sqlite3_bind_null(statement, 9) }
+            if let errorCode { sqlite3_bind_int(statement, 10, Int32(errorCode)) } else { sqlite3_bind_null(statement, 10) }
+            if let errorMessage { bindText(statement, index: 11, value: errorMessage) } else { sqlite3_bind_null(statement, 11) }
+            bindDate(statement, index: 12, date: fetchedAt)
+            bindText(statement, index: 13, value: persistenceStatus)
+            if let persistedCount { sqlite3_bind_int64(statement, 14, sqlite3_int64(persistedCount)) } else { sqlite3_bind_null(statement, 14) }
+            let insertResult = sqlite3_step(statement)
+            guard insertResult == SQLITE_DONE else {
+                print("❌ Failed to save L1 query outcome:", String(cString: sqlite3_errmsg(database)))
+                return
+            }
+
+            print(
+                "✅ L1 query outcome saved: source=\(source), type=\(dataType), " +
+                "status=\(status), returned=\(returnedCount.map(String.init) ?? "unknown"), " +
+                "rowID=\(sqlite3_last_insert_rowid(database))"
+            )
+        }
+    }
+
+    /// Updates persistence verification for one specific query outcome.
+    /// Callers must pass the same UUID used when saving that outcome.
+    static func markL1QueryPersistence(
+        outcomeID: String,
+        persistenceStatus: String,
+        persistedCount: Int
+    ) {
+        let updateSQL = """
+            UPDATE l1_query_outcomes
+            SET persistence_status = ?, persisted_count = ?
+            WHERE id = ?;
+            """
+        database.withDatabase { database in
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(database, updateSQL, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare exact L1 query persistence update:", String(cString: sqlite3_errmsg(database)))
+                return
+            }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: persistenceStatus)
+            sqlite3_bind_int64(statement, 2, sqlite3_int64(persistedCount))
+            bindText(statement, index: 3, value: outcomeID)
+            guard sqlite3_step(statement) == SQLITE_DONE else {
+                print("❌ Failed to update exact L1 query outcome:", String(cString: sqlite3_errmsg(database)))
+                return
+            }
+            if sqlite3_changes(database) == 0 {
+                print("⚠️ No L1 query outcome updated for id=\(outcomeID)")
+            } else {
+                print("✅ L1 query persistence updated by exact ID: id=\(outcomeID), status=\(persistenceStatus), persisted=\(persistedCount)")
+            }
+        }
+    }
+
+    static func markLatestL1QueryPersistence(
+        source: String,
+        dataType: String,
+        persistenceStatus: String,
+        persistedCount: Int
+    ) {
+        let createSQL = """
+            CREATE TABLE IF NOT EXISTS l1_query_outcomes (
+                id TEXT PRIMARY KEY NOT NULL, source TEXT NOT NULL, data_type TEXT NOT NULL,
+                endpoint TEXT NOT NULL, range_start TEXT NOT NULL, range_end TEXT NOT NULL,
+                status TEXT NOT NULL, returned_count INTEGER, error_domain TEXT,
+                error_code INTEGER, error_message TEXT, fetched_at REAL NOT NULL,
+                persistence_status TEXT NOT NULL DEFAULT 'NOT_VERIFIED', persisted_count INTEGER
+            );
+            CREATE INDEX IF NOT EXISTS idx_l1_query_outcomes_lookup
+            ON l1_query_outcomes(source, data_type, fetched_at);
+            """
+        let updateSQL = """
+            UPDATE l1_query_outcomes
+            SET persistence_status = ?, persisted_count = ?
+            WHERE id = (
+                SELECT id FROM l1_query_outcomes
+                WHERE source = ? AND data_type = ?
+                ORDER BY fetched_at DESC LIMIT 1
+            );
+            """
+        database.withDatabase { database in
+            guard sqlite3_exec(database, createSQL, nil, nil, nil) == SQLITE_OK else { return }
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(database, updateSQL, -1, &statement, nil) == SQLITE_OK else { return }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: persistenceStatus)
+            sqlite3_bind_int64(statement, 2, sqlite3_int64(persistedCount))
+            bindText(statement, index: 3, value: source)
+            bindText(statement, index: 4, value: dataType)
+            guard sqlite3_step(statement) == SQLITE_DONE else {
+                print("❌ Failed to update L1 query persistence status:", String(cString: sqlite3_errmsg(database)))
+                return
+            }
+        }
+    }
+
+    static func loadL1QueryOutcomes(
+        source: String? = nil,
+        dataType: String? = nil,
+        limit: Int = 500
+    ) -> [[String: String]] {
+        let createSQL = """
+            CREATE TABLE IF NOT EXISTS l1_query_outcomes (
+                id TEXT PRIMARY KEY NOT NULL, source TEXT NOT NULL, data_type TEXT NOT NULL,
+                endpoint TEXT NOT NULL, range_start TEXT NOT NULL, range_end TEXT NOT NULL,
+                status TEXT NOT NULL, returned_count INTEGER, error_domain TEXT,
+                error_code INTEGER, error_message TEXT, fetched_at REAL NOT NULL,
+                persistence_status TEXT NOT NULL DEFAULT 'NOT_VERIFIED', persisted_count INTEGER
+            );
+            CREATE INDEX IF NOT EXISTS idx_l1_query_outcomes_lookup
+            ON l1_query_outcomes(source, data_type, fetched_at);
+            """
+        return database.withDatabase { database -> [[String: String]] in
+            guard sqlite3_exec(database, createSQL, nil, nil, nil) == SQLITE_OK else { return [] }
+            var sql = "SELECT source, data_type, endpoint, range_start, range_end, status, COALESCE(returned_count, -1), COALESCE(error_domain, ''), COALESCE(error_code, -1), COALESCE(error_message, ''), fetched_at, persistence_status, COALESCE(persisted_count, -1) FROM l1_query_outcomes"
+            var clauses: [String] = []
+            if source != nil { clauses.append("source = ?") }
+            if dataType != nil { clauses.append("data_type = ?") }
+            if !clauses.isEmpty { sql += " WHERE " + clauses.joined(separator: " AND ") }
+            sql += " ORDER BY fetched_at DESC LIMIT ?;"
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+            defer { sqlite3_finalize(statement) }
+            var index: Int32 = 1
+            if let source { bindText(statement, index: index, value: source); index += 1 }
+            if let dataType { bindText(statement, index: index, value: dataType); index += 1 }
+            sqlite3_bind_int64(statement, index, sqlite3_int64(max(1, limit)))
+            let keys = ["source", "data_type", "endpoint", "range_start", "range_end", "status", "returned_count", "error_domain", "error_code", "error_message", "fetched_at", "persistence_status", "persisted_count"]
+            var rows: [[String: String]] = []
+            while sqlite3_step(statement) == SQLITE_ROW {
+                var row: [String: String] = [:]
+                for (column, key) in keys.enumerated() {
+                    if let pointer = sqlite3_column_text(statement, Int32(column)) {
+                        row[key] = String(cString: pointer)
+                    }
+                }
+                rows.append(row)
+            }
+            return rows
+        } ?? []
+    }
+
     // MARK: - Garmin Raw Responses
 
     static func saveGarminRawResponse(
@@ -2913,6 +3214,131 @@ struct PersistenceService {
         }
     }
 
+    /// Saves the exact HTTP response bytes into SQLite BLOB storage.
+    /// `raw_json` remains populated for backward compatibility with existing readers.
+    @discardableResult
+    static func saveGarminRawResponseBytes(
+        dataType: String,
+        endpoint: String,
+        calendarDate: String,
+        rawBytes: Data,
+        fetchedAt: Date = Date()
+    ) -> Bool {
+        database.withDatabase { db -> Bool in
+            guard ensureGarminRawBytesColumn(db) else { return false }
+            let legacyText = String(data: rawBytes, encoding: .utf8) ?? ""
+            let duplicateSQL = """
+                SELECT 1 FROM garmin_raw_responses
+                WHERE data_type = ? AND endpoint = ? AND calendar_date = ? AND raw_bytes = ?
+                LIMIT 1;
+                """
+            var duplicate: OpaquePointer?
+            if sqlite3_prepare_v2(db, duplicateSQL, -1, &duplicate, nil) == SQLITE_OK {
+                defer { sqlite3_finalize(duplicate) }
+                bindText(duplicate, index: 1, value: dataType)
+                bindText(duplicate, index: 2, value: endpoint)
+                bindText(duplicate, index: 3, value: calendarDate)
+                rawBytes.withUnsafeBytes { buffer in
+                    _ = sqlite3_bind_blob(duplicate, 4, buffer.baseAddress, Int32(rawBytes.count), sqliteTransient)
+                }
+                if sqlite3_step(duplicate) == SQLITE_ROW { return true }
+            }
+
+            let sql = """
+                INSERT INTO garmin_raw_responses
+                    (id, data_type, endpoint, calendar_date, fetched_at, raw_json, raw_bytes)
+                VALUES (?, ?, ?, ?, ?, ?, ?);
+                """
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ [GARMIN-BLOB] INSERT prepare failed: \(String(cString: sqlite3_errmsg(db)))")
+                return false
+            }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: UUID().uuidString)
+            bindText(statement, index: 2, value: dataType)
+            bindText(statement, index: 3, value: endpoint)
+            bindText(statement, index: 4, value: calendarDate)
+            bindDate(statement, index: 5, date: fetchedAt)
+            bindText(statement, index: 6, value: legacyText)
+            let bindResult: Int32 = rawBytes.withUnsafeBytes { buffer in
+                sqlite3_bind_blob(statement, 7, buffer.baseAddress, Int32(rawBytes.count), sqliteTransient)
+            }
+            guard bindResult == SQLITE_OK, sqlite3_step(statement) == SQLITE_DONE else {
+                print("❌ [GARMIN-BLOB] INSERT failed: \(String(cString: sqlite3_errmsg(db)))")
+                return false
+            }
+            return true
+        } ?? false
+    }
+
+    /// Reads the original HTTP bytes. Rows created before raw_bytes migration return nil bytes.
+    static func loadGarminRawResponseBytes(
+        dataType: String,
+        startDate: String,
+        endDate: String
+    ) -> [(endpoint: String, calendarDate: String, fetchedAt: Date, rawBytes: Data?)] {
+        database.withDatabase { db in
+            guard ensureGarminRawBytesColumn(db) else {
+                return [(endpoint: String, calendarDate: String, fetchedAt: Date, rawBytes: Data?)]()
+            }
+            let sql = """
+                SELECT endpoint, calendar_date, fetched_at, raw_bytes
+                FROM garmin_raw_responses
+                WHERE data_type = ? AND calendar_date BETWEEN ? AND ?
+                ORDER BY calendar_date ASC, fetched_at ASC;
+                """
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: dataType)
+            bindText(statement, index: 2, value: startDate)
+            bindText(statement, index: 3, value: endDate)
+            var rows: [(endpoint: String, calendarDate: String, fetchedAt: Date, rawBytes: Data?)] = []
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let endpointPtr = sqlite3_column_text(statement, 0),
+                      let datePtr = sqlite3_column_text(statement, 1) else { continue }
+                let bytes: Data?
+                if sqlite3_column_type(statement, 3) == SQLITE_NULL {
+                    bytes = nil
+                } else {
+                    let count = Int(sqlite3_column_bytes(statement, 3))
+                    if count == 0 {
+                        bytes = Data()
+                    } else if let ptr = sqlite3_column_blob(statement, 3) {
+                        bytes = Data(bytes: ptr, count: count)
+                    } else {
+                        bytes = nil
+                    }
+                }
+                rows.append((String(cString: endpointPtr), String(cString: datePtr),
+                             Date(timeIntervalSince1970: sqlite3_column_double(statement, 2)), bytes))
+            }
+            return rows
+        } ?? []
+    }
+
+    /// Idempotent schema migration; old raw_json records are intentionally not reconstructed as original bytes.
+    private static func ensureGarminRawBytesColumn(_ db: OpaquePointer) -> Bool {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "PRAGMA table_info(garmin_raw_responses);", -1, &statement, nil) == SQLITE_OK else { return false }
+        var found = false
+        while sqlite3_step(statement) == SQLITE_ROW {
+            if let name = sqlite3_column_text(statement, 1), String(cString: name) == "raw_bytes" {
+                found = true
+                break
+            }
+        }
+        sqlite3_finalize(statement)
+        guard !found else { return true }
+        guard sqlite3_exec(db, "ALTER TABLE garmin_raw_responses ADD COLUMN raw_bytes BLOB;", nil, nil, nil) == SQLITE_OK else {
+            print("❌ [GARMIN-BLOB] Could not add raw_bytes column: \(String(cString: sqlite3_errmsg(db)))")
+            return false
+        }
+        print("✅ [GARMIN-BLOB] Added raw_bytes BLOB column; legacy rows remain unverified.")
+        return true
+    }
+
     // MARK: - Date-indexed Garmin Raw Records
 
     /// Stores one date-addressable JSON fragment derived from a Garmin response.
@@ -3008,6 +3434,92 @@ struct PersistenceService {
                 let sourceDate = String(cString: sqlite3_column_text(statement, 4))
                 let json = String(cString: sqlite3_column_text(statement, 5))
                 records.append((type, endpoint, date, fetchedAt, sourceDate, json))
+            }
+            return records
+        } ?? []
+    }
+
+    // MARK: - Load persisted Garmin sleep records across account-specific data types
+
+    static func loadGarminSleepDailyRawRecords(
+        startDate: String,
+        endDate: String
+    ) -> [(dataType: String, endpoint: String, calendarDate: String,
+           fetchedAt: Date, sourceCalendarDate: String, rawJSON: String)] {
+        let sql = """
+            SELECT data_type, endpoint, calendar_date, fetched_at,
+                   source_calendar_date, raw_json
+            FROM garmin_daily_raw_records
+            WHERE endpoint LIKE '%/wellness/dailySleepData/%'
+              AND calendar_date BETWEEN ? AND ?
+            ORDER BY calendar_date ASC, fetched_at ASC;
+            """
+
+        return database.withDatabase { db in
+            var records: [(dataType: String, endpoint: String, calendarDate: String,
+                           fetchedAt: Date, sourceCalendarDate: String, rawJSON: String)] = []
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare Garmin sleep daily-record SELECT.")
+                return records
+            }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: startDate)
+            bindText(statement, index: 2, value: endDate)
+
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let typePtr = sqlite3_column_text(statement, 0),
+                      let endpointPtr = sqlite3_column_text(statement, 1),
+                      let datePtr = sqlite3_column_text(statement, 2),
+                      let sourceDatePtr = sqlite3_column_text(statement, 4),
+                      let jsonPtr = sqlite3_column_text(statement, 5) else { continue }
+                records.append((
+                    String(cString: typePtr), String(cString: endpointPtr),
+                    String(cString: datePtr),
+                    Date(timeIntervalSince1970: sqlite3_column_double(statement, 3)),
+                    String(cString: sourceDatePtr), String(cString: jsonPtr)
+                ))
+            }
+            return records
+        } ?? []
+    }
+
+    static func loadGarminSleepRawResponses(
+        startDate: String,
+        endDate: String
+    ) -> [(dataType: String, endpoint: String, calendarDate: String,
+           fetchedAt: Date, rawJSON: String)] {
+        let sql = """
+            SELECT data_type, endpoint, calendar_date, fetched_at, raw_json
+            FROM garmin_raw_responses
+            WHERE endpoint LIKE '%/wellness/dailySleepData/%'
+              AND calendar_date BETWEEN ? AND ?
+            ORDER BY calendar_date ASC, fetched_at ASC;
+            """
+
+        return database.withDatabase { db in
+            var records: [(dataType: String, endpoint: String, calendarDate: String,
+                           fetchedAt: Date, rawJSON: String)] = []
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare Garmin sleep raw-response SELECT.")
+                return records
+            }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: startDate)
+            bindText(statement, index: 2, value: endDate)
+
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let typePtr = sqlite3_column_text(statement, 0),
+                      let endpointPtr = sqlite3_column_text(statement, 1),
+                      let datePtr = sqlite3_column_text(statement, 2),
+                      let jsonPtr = sqlite3_column_text(statement, 4) else { continue }
+                records.append((
+                    String(cString: typePtr), String(cString: endpointPtr),
+                    String(cString: datePtr),
+                    Date(timeIntervalSince1970: sqlite3_column_double(statement, 3)),
+                    String(cString: jsonPtr)
+                ))
             }
             return records
         } ?? []
@@ -3416,6 +3928,158 @@ struct PersistenceService {
    }
 
     
+    /// Reads persisted Apple Health L1 samples for a measurement-time range.
+    /// Existing rows are returned unchanged; this method never contacts HealthKit.
+    static func loadRawSamples(from startDate: Date, to endDate: Date) -> [ActivityRawSample] {
+        let sql = """
+            SELECT id, metric_type, value, unit, start_date, end_date,
+                   source_name, source_bundle_identifier, metadata_json
+            FROM activity_raw_samples
+            WHERE start_date < ? AND end_date >= ?
+            ORDER BY start_date ASC, end_date ASC;
+            """
+
+        return database.withDatabase { db in
+            var rows: [ActivityRawSample] = []
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare raw sample SELECT.")
+                return rows
+            }
+            defer { sqlite3_finalize(statement) }
+            sqlite3_bind_double(statement, 1, endDate.timeIntervalSince1970)
+            sqlite3_bind_double(statement, 2, startDate.timeIntervalSince1970)
+
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let idPointer = sqlite3_column_text(statement, 0),
+                      let id = UUID(uuidString: String(cString: idPointer)),
+                      let metricPointer = sqlite3_column_text(statement, 1) else { continue }
+
+                func optionalText(_ index: Int32) -> String? {
+                    guard sqlite3_column_type(statement, index) != SQLITE_NULL,
+                          let pointer = sqlite3_column_text(statement, index) else { return nil }
+                    return String(cString: pointer)
+                }
+
+                let value: Double? = sqlite3_column_type(statement, 2) == SQLITE_NULL
+                    ? nil : sqlite3_column_double(statement, 2)
+
+                rows.append(ActivityRawSample(
+                    id: id,
+                    metricType: String(cString: metricPointer),
+                    value: value,
+                    unit: optionalText(3),
+                    startDate: Date(timeIntervalSince1970: sqlite3_column_double(statement, 4)),
+                    endDate: Date(timeIntervalSince1970: sqlite3_column_double(statement, 5)),
+                    sourceName: optionalText(6),
+                    sourceBundleIdentifier: optionalText(7),
+                    metadataJSON: optionalText(8)
+                ))
+            }
+            return rows
+        } ?? []
+    }
+
+    /// Reads persisted Apple Health L1 workouts overlapping the requested range.
+    /// This method only reads SQLite and does not query HealthKit.
+    static func loadActivityRawWorkouts(from startDate: Date, to endDate: Date) -> [ActivityRawWorkout] {
+        let sql = """
+            SELECT id, activity_type, start_date, end_date, duration,
+                   total_energy_burned, total_distance, source_name,
+                   source_bundle_identifier
+            FROM activity_raw_workouts
+            WHERE start_date < ? AND end_date >= ?
+            ORDER BY start_date ASC, end_date ASC;
+            """
+
+        return database.withDatabase { db in
+            var rows: [ActivityRawWorkout] = []
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare raw workout SELECT.")
+                return rows
+            }
+            defer { sqlite3_finalize(statement) }
+            sqlite3_bind_double(statement, 1, endDate.timeIntervalSince1970)
+            sqlite3_bind_double(statement, 2, startDate.timeIntervalSince1970)
+
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let idPointer = sqlite3_column_text(statement, 0),
+                      let id = UUID(uuidString: String(cString: idPointer)),
+                      let typePointer = sqlite3_column_text(statement, 1) else { continue }
+
+                func optionalText(_ index: Int32) -> String? {
+                    guard sqlite3_column_type(statement, index) != SQLITE_NULL,
+                          let pointer = sqlite3_column_text(statement, index) else { return nil }
+                    return String(cString: pointer)
+                }
+                func optionalDouble(_ index: Int32) -> Double? {
+                    guard sqlite3_column_type(statement, index) != SQLITE_NULL else { return nil }
+                    return sqlite3_column_double(statement, index)
+                }
+
+                rows.append(ActivityRawWorkout(
+                    id: id,
+                    activityType: String(cString: typePointer),
+                    startDate: Date(timeIntervalSince1970: sqlite3_column_double(statement, 2)),
+                    endDate: Date(timeIntervalSince1970: sqlite3_column_double(statement, 3)),
+                    duration: sqlite3_column_double(statement, 4),
+                    totalEnergyBurned: optionalDouble(5),
+                    totalDistance: optionalDouble(6),
+                    sourceName: optionalText(7),
+                    sourceBundleIdentifier: optionalText(8)
+                ))
+            }
+            return rows
+        } ?? []
+    }
+
+    /// Reads persisted Apple Health L1 route points by their measurement timestamp.
+    static func loadActivityRawRoutePoints(from startDate: Date, to endDate: Date) -> [ActivityRawRoutePoint] {
+        let sql = """
+            SELECT workout_id, timestamp, latitude, longitude, altitude, speed,
+                   course, horizontal_accuracy, vertical_accuracy
+            FROM activity_raw_route_points
+            WHERE timestamp >= ? AND timestamp < ?
+            ORDER BY timestamp ASC;
+            """
+
+        return database.withDatabase { db in
+            var rows: [ActivityRawRoutePoint] = []
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare raw route point SELECT.")
+                return rows
+            }
+            defer { sqlite3_finalize(statement) }
+            sqlite3_bind_double(statement, 1, startDate.timeIntervalSince1970)
+            sqlite3_bind_double(statement, 2, endDate.timeIntervalSince1970)
+
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let idPointer = sqlite3_column_text(statement, 0),
+                      let workoutID = UUID(uuidString: String(cString: idPointer)) else { continue }
+
+                func optionalDouble(_ index: Int32) -> Double? {
+                    guard sqlite3_column_type(statement, index) != SQLITE_NULL else { return nil }
+                    return sqlite3_column_double(statement, index)
+                }
+
+                rows.append(ActivityRawRoutePoint(
+                    workoutID: workoutID,
+                    timestamp: Date(timeIntervalSince1970: sqlite3_column_double(statement, 1)),
+                    latitude: sqlite3_column_double(statement, 2),
+                    longitude: sqlite3_column_double(statement, 3),
+                    altitude: sqlite3_column_double(statement, 4),
+                    speed: optionalDouble(5),
+                    course: optionalDouble(6),
+                    horizontalAccuracy: optionalDouble(7),
+                    verticalAccuracy: optionalDouble(8)
+                ))
+            }
+            return rows
+        } ?? []
+    }
+
     // MARK: - Raw Activity Workouts
 
     static func saveActivityRawWorkouts(
@@ -4250,6 +4914,7 @@ struct PersistenceService {
             "meals",
             "meal_analysis",
             "garmin_raw_responses",
+            "l1_query_outcomes",
             "garmin_body_battery_raw_samples",
         ]
 
@@ -4530,6 +5195,7 @@ struct PersistenceService {
             "meals",
             "meal_analysis",
             "garmin_raw_responses",
+            "l1_query_outcomes",
             "garmin_body_battery_raw_samples",
         ]
 
@@ -4726,6 +5392,128 @@ struct PersistenceService {
             from:
                 date
         )
+    }
+
+    // MARK: - L2 Metric Records
+
+    /// Persists normalized/calculated L2 values separately from raw L1 records.
+    static func saveL2MetricRecords(_ records: [L2MetricRecord]) {
+        guard !records.isEmpty else { return }
+
+        let sql = """
+            INSERT OR REPLACE INTO l2_metric_records (
+                id, metric_key, value, unit, period_start, period_end, source,
+                calculated_at, input_record_ids_json, calculation_version, metadata_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """
+
+        database.withDatabase { db in
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare L2 metric INSERT.")
+                return
+            }
+            defer { sqlite3_finalize(statement) }
+
+            let deleteSQL = """
+                DELETE FROM l2_metric_records
+                WHERE metric_key = ? AND source = ?
+                  AND period_start = ? AND period_end = ?
+                  AND calculation_version = ?;
+                """
+            var deleteStatement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, deleteSQL, -1, &deleteStatement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare L2 idempotency check.")
+                return
+            }
+            defer { sqlite3_finalize(deleteStatement) }
+
+            for record in records {
+                sqlite3_reset(deleteStatement)
+                sqlite3_clear_bindings(deleteStatement)
+                bindText(deleteStatement, index: 1, value: record.metricKey)
+                bindText(deleteStatement, index: 2, value: record.source)
+                bindDate(deleteStatement, index: 3, date: record.periodStart)
+                bindDate(deleteStatement, index: 4, date: record.periodEnd)
+                bindText(deleteStatement, index: 5, value: record.calculationVersion)
+                if sqlite3_step(deleteStatement) != SQLITE_DONE {
+                    print("❌ Failed to replace prior L2 metric record: \(record.metricKey)")
+                    continue
+                }
+
+                sqlite3_reset(statement)
+                sqlite3_clear_bindings(statement)
+                bindText(statement, index: 1, value: record.id.uuidString)
+                bindText(statement, index: 2, value: record.metricKey)
+                sqlite3_bind_double(statement, 3, record.value)
+                if let unit = record.unit { bindText(statement, index: 4, value: unit) }
+                else { sqlite3_bind_null(statement, 4) }
+                bindDate(statement, index: 5, date: record.periodStart)
+                bindDate(statement, index: 6, date: record.periodEnd)
+                bindText(statement, index: 7, value: record.source)
+                bindDate(statement, index: 8, date: record.calculatedAt)
+                let traceData = (try? JSONSerialization.data(withJSONObject: record.inputRecordIDs)) ?? Data("[]".utf8)
+                bindText(statement, index: 9, value: String(data: traceData, encoding: .utf8) ?? "[]")
+                bindText(statement, index: 10, value: record.calculationVersion)
+                if let metadata = record.metadataJSON { bindText(statement, index: 11, value: metadata) }
+                else { sqlite3_bind_null(statement, 11) }
+
+                if sqlite3_step(statement) != SQLITE_DONE {
+                    print("❌ Failed to persist L2 metric record: \(record.metricKey)")
+                }
+            }
+        }
+    }
+
+    /// Loads L2 results from SQLite without recomputing them.
+    static func loadL2MetricRecords(from startDate: Date, to endDate: Date) -> [L2MetricRecord] {
+        let sql = """
+            SELECT id, metric_key, value, unit, period_start, period_end, source,
+                   calculated_at, input_record_ids_json, calculation_version, metadata_json
+            FROM l2_metric_records
+            WHERE period_start < ? AND period_end >= ?
+            ORDER BY period_start ASC, metric_key ASC;
+            """
+
+        return database.withDatabase { db in
+            var rows: [L2MetricRecord] = []
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                print("❌ Failed to prepare L2 metric SELECT.")
+                return rows
+            }
+            defer { sqlite3_finalize(statement) }
+            sqlite3_bind_double(statement, 1, endDate.timeIntervalSince1970)
+            sqlite3_bind_double(statement, 2, startDate.timeIntervalSince1970)
+
+            func text(_ index: Int32) -> String? {
+                guard sqlite3_column_type(statement, index) != SQLITE_NULL,
+                      let pointer = sqlite3_column_text(statement, index) else { return nil }
+                return String(cString: pointer)
+            }
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let idText = text(0), let id = UUID(uuidString: idText),
+                      let metricKey = text(1), let source = text(6),
+                      let traceJSON = text(8), let traceData = traceJSON.data(using: .utf8),
+                      let inputIDs = (try? JSONSerialization.jsonObject(with: traceData)) as? [String],
+                      let calculationVersion = text(9) else { continue }
+
+                rows.append(L2MetricRecord(
+                    id: id,
+                    metricKey: metricKey,
+                    value: sqlite3_column_double(statement, 2),
+                    unit: text(3),
+                    periodStart: Date(timeIntervalSince1970: sqlite3_column_double(statement, 4)),
+                    periodEnd: Date(timeIntervalSince1970: sqlite3_column_double(statement, 5)),
+                    source: source,
+                    calculatedAt: Date(timeIntervalSince1970: sqlite3_column_double(statement, 7)),
+                    inputRecordIDs: inputIDs,
+                    calculationVersion: calculationVersion,
+                    metadataJSON: text(10)
+                ))
+            }
+            return rows
+        } ?? []
     }
 
     // MARK: - SQLite Binding

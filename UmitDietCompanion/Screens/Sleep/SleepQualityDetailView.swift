@@ -40,19 +40,6 @@ struct SleepQualityDetailView: View {
                     iconColor: .indigo
                 )
 
-                // MARK: - Sleep Efficiency
-
-                SleepQualityRow(
-                    title: "Sleep Efficiency",
-                    value: String(
-                        format: "%.1f%%",
-                        healthStore.sleepEfficiency
-                    ),
-                    subtitle: "Sleep time compared with time in bed",
-                    icon: "chart.bar.fill",
-                    iconColor: .blue
-                )
-
                 // MARK: - Deep Sleep
 
                 SleepQualityRow(
@@ -65,15 +52,13 @@ struct SleepQualityDetailView: View {
                     iconColor: .indigo
                 )
 
-                // MARK: - Core Sleep
+                // MARK: - Light Sleep
 
                 SleepQualityRow(
-                    title: "Core Sleep",
-                    value: formatDuration(
-                        healthStore.coreSleep
-                    ),
-                    subtitle: "Core sleep stage",
-                    icon: "moon.fill",
+                    title: "Light Sleep",
+                    value: healthStore.lightSleep.map(formatDuration) ?? "Not Reported",
+                    subtitle: "Light sleep stage (Apple Health Core / Garmin Light)",
+                    icon: "bed.double.fill",
                     iconColor: .blue
                 )
 

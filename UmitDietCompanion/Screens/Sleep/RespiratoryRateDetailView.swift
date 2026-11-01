@@ -39,6 +39,15 @@ struct RespiratoryRateDetailView: View {
                         .purple
                 )
 
+                NightMetricMinAverageChart(
+                    metricKey: "respiratoryRate",
+                    title: "Respiratory Rate Trend",
+                    unit: "br/min",
+                    currentValue: healthStore.hasRespiratoryRateData ? healthStore.respiratoryRate : nil,
+                    currentSource: healthStore.respiratoryRateSource,
+                    color: .purple
+                )
+
                 // MARK: - Information
 
                 SleepNightInfoCard(

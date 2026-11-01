@@ -1490,6 +1490,36 @@ final class HealthKitService {
       return nil
     }
 
+    @discardableResult
+    private func recordL1QueryOutcome(
+        dataType: String,
+        from startDate: Date,
+        to endDate: Date,
+        status: String,
+        returnedCount: Int? = nil,
+        error: Error? = nil
+    ) -> String {
+        let outcomeID = UUID().uuidString
+        let formatter = ISO8601DateFormatter()
+        let nsError = error as NSError?
+        PersistenceService.saveL1QueryOutcome(
+            id: outcomeID,
+            source: "APPLE_HEALTH",
+            dataType: dataType,
+            endpoint: "HealthKit HKSampleQuery",
+            rangeStart: formatter.string(from: startDate),
+            rangeEnd: formatter.string(from: endDate),
+            status: status,
+            returnedCount: returnedCount,
+            errorDomain: nsError?.domain,
+            errorCode: nsError?.code,
+            errorMessage: error.map { String(describing: $0) },
+            fetchedAt: Date(),
+            persistenceStatus: "NOT_VERIFIED"
+        )
+        return outcomeID
+    }
+
     private func getRawQuantitySamples(
         type: HKQuantityType,
         predicate: NSPredicate
@@ -2108,29 +2138,36 @@ final class HealthKitService {
         ) in metrics {
 
             guard
-                let type =
-                    HKQuantityType.quantityType(
-                        forIdentifier:
-                            identifier
-                    )
+                let type = HKQuantityType.quantityType(forIdentifier: identifier)
             else {
+                recordL1QueryOutcome(
+                    dataType: identifier.rawValue, from: startDate, to: endDate,
+                    status: "UNSUPPORTED", returnedCount: nil
+                )
                 continue
             }
 
-            let samples =
-                try await getActivityRawSamples(
-                    type:
-                        type,
-                    unit:
-                        unit,
-                    predicate:
-                        predicate
+            do {
+                let samples = try await getActivityRawSamples(
+                    type: type, unit: unit, predicate: predicate
                 )
-
-            allSamples.append(
-                contentsOf:
-                    samples
-            )
+                let outcomeID = recordL1QueryOutcome(
+                    dataType: identifier.rawValue, from: startDate, to: endDate,
+                    status: samples.isEmpty ? "SUCCESS_EMPTY" : "SUCCESS_WITH_DATA",
+                    returnedCount: samples.count
+                )
+                allSamples.append(contentsOf: samples.map { sample in
+                    var correlated = sample
+                    correlated.outcomeID = outcomeID
+                    return correlated
+                })
+            } catch {
+                recordL1QueryOutcome(
+                    dataType: identifier.rawValue, from: startDate, to: endDate,
+                    status: "QUERY_FAILED", error: error
+                )
+                print("❌ HealthKit L1 query failed for \(identifier.rawValue): \(error)")
+            }
         }
 
         return allSamples
@@ -2315,8 +2352,40 @@ final class HealthKitService {
                 (
                     .basalEnergyBurned,
                     HKUnit.kilocalorie()
+                ),
+
+                // MARK: Additional Health Metrics
+                (
+                    .oxygenSaturation,
+                    HKUnit.percent()
+                ),
+                (
+                    .respiratoryRate,
+                    HKUnit.count().unitDivided(by: .minute())
+                ),
+                (
+                    .bodyMass,
+                    HKUnit.gramUnit(with: .kilo)
+                ),
+                (
+                    .bodyFatPercentage,
+                    HKUnit.percent()
+                ),
+                (
+                    .leanBodyMass,
+                    HKUnit.gramUnit(with: .kilo)
+                ),
+                (
+                    .waistCircumference,
+                    HKUnit.meterUnit(with: .centi)
                 )
             ]
+
+        var allMetrics = metrics
+        if #available(iOS 16.0, *),
+           let wristTemperature = HKQuantityType.quantityType(forIdentifier: .appleSleepingWristTemperature) {
+            allMetrics.append((.appleSleepingWristTemperature, HKUnit.degreeCelsius()))
+        }
 
         var allSamples:
             [ActivityRawSample] = []
@@ -2324,32 +2393,39 @@ final class HealthKitService {
         for (
             identifier,
             unit
-        ) in metrics {
+        ) in allMetrics {
 
             guard
-                let type =
-                    HKQuantityType.quantityType(
-                        forIdentifier:
-                            identifier
-                    )
+                let type = HKQuantityType.quantityType(forIdentifier: identifier)
             else {
+                recordL1QueryOutcome(
+                    dataType: identifier.rawValue, from: startDate, to: endDate,
+                    status: "UNSUPPORTED", returnedCount: nil
+                )
                 continue
             }
 
-            let samples =
-                try await getActivityRawSamples(
-                    type:
-                        type,
-                    unit:
-                        unit,
-                    predicate:
-                        predicate
+            do {
+                let samples = try await getActivityRawSamples(
+                    type: type, unit: unit, predicate: predicate
                 )
-
-            allSamples.append(
-                contentsOf:
-                    samples
-            )
+                let outcomeID = recordL1QueryOutcome(
+                    dataType: identifier.rawValue, from: startDate, to: endDate,
+                    status: samples.isEmpty ? "SUCCESS_EMPTY" : "SUCCESS_WITH_DATA",
+                    returnedCount: samples.count
+                )
+                allSamples.append(contentsOf: samples.map { sample in
+                    var correlated = sample
+                    correlated.outcomeID = outcomeID
+                    return correlated
+                })
+            } catch {
+                recordL1QueryOutcome(
+                    dataType: identifier.rawValue, from: startDate, to: endDate,
+                    status: "QUERY_FAILED", error: error
+                )
+                print("❌ HealthKit L1 query failed for \(identifier.rawValue): \(error)")
+            }
         }
 
         return allSamples.sorted {
@@ -2543,86 +2619,38 @@ final class HealthKitService {
 
       let predicate =
         HKQuery.predicateForSamples(
-          withStart:
-            range.start,
-
-          end:
-            range.end,
-
-          options:
-            .strictStartDate
+          withStart: range.start,
+          end: range.end,
+          options: .strictStartDate
         )
 
       return try await withCheckedThrowingContinuation {
-        continuation
-        in
+        (continuation: CheckedContinuation<Int, Error>) in
 
         let query =
-          HKSampleQuery(
-            sampleType:
-              energyType,
-
-            predicate:
-              predicate,
-
-            limit:
-              HKObjectQueryNoLimit,
-
-            sortDescriptors: [
-              NSSortDescriptor(
-                key:
-                  HKSampleSortIdentifierStartDate,
-
-                ascending:
-                  true
-              )
-            ]
-          ) {
-
-            _,
-            samples,
-            error
-            in
+          HKStatisticsQuery(
+            quantityType: energyType,
+            quantitySamplePredicate: predicate,
+            options: .cumulativeSum
+          ) { _, result, error in
 
             if let error {
-
-              continuation.resume(
-                throwing:
-                  error
-              )
-
+              let nsError = error as NSError
+              if nsError.domain == HKError.errorDomain &&
+                nsError.code == HKError.Code.errorNoData.rawValue {
+                continuation.resume(returning: 0)
+                return
+              }
+              continuation.resume(throwing: error)
               return
             }
 
-            let energySamples =
-              samples
-              as? [HKQuantitySample]
-              ?? []
-
-            var rawTotal =
-              0.0
-
-            for sample in energySamples {
-
-              rawTotal +=
-                sample.quantity
-                .doubleValue(
-                  for:
-                    .kilocalorie()
-                )
-            }
-
-            continuation.resume(
-              returning:
-                Int(
-                  rawTotal
-                )
-            )
+            let total = result?.sumQuantity()?.doubleValue(for: .kilocalorie()) ?? 0
+            print("⚡️ HealthKit active energy daily aggregate: date=\(date), kcal=\(total)")
+            continuation.resume(returning: Int(total.rounded()))
           }
 
-        healthStore.execute(
-          query
-        )
+        healthStore.execute(query)
       }
     }
 
@@ -2652,97 +2680,38 @@ final class HealthKitService {
 
       let predicate =
         HKQuery.predicateForSamples(
-          withStart:
-            range.start,
-
-          end:
-            range.end,
-
-          options:
-            .strictStartDate
+          withStart: range.start,
+          end: range.end,
+          options: .strictStartDate
         )
 
       return try await withCheckedThrowingContinuation {
-        continuation
-        in
+        (continuation: CheckedContinuation<Int, Error>) in
 
         let query =
-          HKSampleQuery(
-            sampleType:
-              energyType,
-
-            predicate:
-              predicate,
-
-            limit:
-              HKObjectQueryNoLimit,
-
-            sortDescriptors: [
-              NSSortDescriptor(
-                key:
-                  HKSampleSortIdentifierStartDate,
-
-                ascending:
-                  true
-              )
-            ]
-          ) {
-
-            _,
-            samples,
-            error
-            in
+          HKStatisticsQuery(
+            quantityType: energyType,
+            quantitySamplePredicate: predicate,
+            options: .cumulativeSum
+          ) { _, result, error in
 
             if let error {
-
-              continuation.resume(
-                throwing:
-                  error
-              )
-
+              let nsError = error as NSError
+              if nsError.domain == HKError.errorDomain &&
+                nsError.code == HKError.Code.errorNoData.rawValue {
+                continuation.resume(returning: 0)
+                return
+              }
+              continuation.resume(throwing: error)
               return
             }
 
-            let energySamples =
-              samples
-              as? [HKQuantitySample]
-              ?? []
-
-            var includedTotal =
-              0.0
-
-            for sample in energySamples {
-
-              let sourceBundle =
-                sample
-                .sourceRevision
-                .source
-                .bundleIdentifier
-
-              if sourceBundle == "com.garmin.connect.mobile" {
-                continue
-              }
-
-              includedTotal +=
-                sample.quantity
-                .doubleValue(
-                  for:
-                    .kilocalorie()
-                )
-            }
-
-            continuation.resume(
-              returning:
-                Int(
-                  includedTotal
-                    .rounded()
-                )
-            )
+            let total = result?.sumQuantity()?.doubleValue(for: .kilocalorie()) ?? 0
+            print("🔥 HealthKit resting energy daily aggregate: date=\(date), kcal=\(total)")
+            continuation.resume(returning: Int(total.rounded()))
           }
 
-        healthStore.execute(
-          query
-        )
+        healthStore.execute(query)
       }
     }
     
@@ -2806,12 +2775,14 @@ final class HealthKitService {
                     in
 
                     if let error {
-
-                        continuation.resume(
-                            throwing:
-                                error
+                        self.recordL1QueryOutcome(
+                            dataType: "workout",
+                            from: startDate,
+                            to: endDate,
+                            status: "QUERY_FAILED",
+                            error: error
                         )
-
+                        continuation.resume(throwing: error)
                         return
                     }
 
@@ -2871,10 +2842,14 @@ final class HealthKitService {
                             )
                         }
 
-                    continuation.resume(
-                        returning:
-                            workouts
+                    self.recordL1QueryOutcome(
+                        dataType: "workout",
+                        from: startDate,
+                        to: endDate,
+                        status: workouts.isEmpty ? "SUCCESS_EMPTY" : "SUCCESS_WITH_DATA",
+                        returnedCount: workouts.count
                     )
+                    continuation.resume(returning: workouts)
                 }
 
             self.healthStore.execute(
@@ -2994,12 +2969,14 @@ final class HealthKitService {
                             in
 
                             if let error {
-
-                                continuation.resume(
-                                    throwing:
-                                        error
+                                self.recordL1QueryOutcome(
+                                    dataType: "workoutRoute",
+                                    from: range.start,
+                                    to: range.end,
+                                    status: "QUERY_FAILED",
+                                    error: error
                                 )
-
+                                continuation.resume(throwing: error)
                                 return
                             }
 
@@ -3037,16 +3014,15 @@ final class HealthKitService {
                                 in
 
                                 if let error {
-
-                                    continuation.resume(
-                                        throwing:
-                                            error
+                                    self.recordL1QueryOutcome(
+                                        dataType: "workoutRoute",
+                                        from: range.start,
+                                        to: range.end,
+                                        status: "QUERY_FAILED",
+                                        error: error
                                     )
-
-                                    self.healthStore.stop(
-                                        query
-                                    )
-
+                                    continuation.resume(throwing: error)
+                                    self.healthStore.stop(query)
                                     return
                                 }
 
@@ -3127,6 +3103,13 @@ final class HealthKitService {
             }
         }
 
+        recordL1QueryOutcome(
+            dataType: "workoutRoute",
+            from: range.start,
+            to: range.end,
+            status: allRoutePoints.isEmpty ? "SUCCESS_EMPTY" : "SUCCESS_WITH_DATA",
+            returnedCount: allRoutePoints.count
+        )
         return allRoutePoints
     }
 

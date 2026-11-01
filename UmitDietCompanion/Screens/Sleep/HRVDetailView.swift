@@ -33,6 +33,15 @@ struct HRVDetailView: View {
                         .green
                 )
 
+                NightMetricMinAverageChart(
+                    metricKey: "hrv",
+                    title: "HRV Trend",
+                    unit: "ms",
+                    currentValue: healthStore.hasHRVData ? healthStore.hrv : nil,
+                    currentSource: healthStore.hrvSource,
+                    color: .green
+                )
+
                 SleepNightInfoCard(
                     title:
                         "About HRV",

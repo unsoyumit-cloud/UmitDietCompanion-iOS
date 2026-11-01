@@ -101,6 +101,13 @@ final class SleepMetricsCalculator {
                 remSleep +=
                     duration
 
+            case .light:
+
+                // Light Sleep is a Garmin-specific stage in the L2 path.
+                // This legacy HealthKit calculator does not emit .light
+                // and SleepMetrics has no Light Sleep field.
+                continue
+
             case .awake:
 
                 awakeTime +=

@@ -39,6 +39,15 @@ struct SpO2DetailView: View {
                         .blue
                 )
 
+                NightMetricMinAverageChart(
+                    metricKey: "spo2",
+                    title: "SpO₂ Trend",
+                    unit: "%",
+                    currentValue: healthStore.hasSpO2Data ? healthStore.spo2 : nil,
+                    currentSource: healthStore.spo2Source,
+                    color: .blue
+                )
+
                 // MARK: - Information
 
                 SleepNightInfoCard(

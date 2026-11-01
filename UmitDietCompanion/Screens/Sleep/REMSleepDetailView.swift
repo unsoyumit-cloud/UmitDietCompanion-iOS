@@ -10,6 +10,7 @@ struct REMSleepDetailView: View {
     // MARK: - Data
 
     @State private var healthStore = HealthStore.shared
+    @State private var selectedTrendPeriod = SleepMetricTrendChart.Period.daily
 
     var body: some View {
 
@@ -64,7 +65,11 @@ struct REMSleepDetailView: View {
                         alignment: .firstTextBaseline
                     ) {
 
-                        Text(healthStore.sleepSourceLabel)
+                        Text(
+                            healthStore.sleepSource == "No Data"
+                                ? "Source unavailable"
+                                : "From \(healthStore.sleepSource)"
+                        )
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
 
@@ -99,6 +104,15 @@ struct REMSleepDetailView: View {
                 )
 
 
+                SleepMetricTrendChart(
+                    metricKey: "remSleep",
+                    title: "REM Sleep Trend",
+                    unit: "minutes",
+                    currentValue: healthStore.remSleep > 0 ? healthStore.remSleep : nil,
+                    color: .indigo,
+                    onPeriodChange: { selectedTrendPeriod = $0 }
+                )
+
                 // MARK: Sleep Share
 
                 VStack(
@@ -115,9 +129,7 @@ struct REMSleepDetailView: View {
                     ) {
 
                         Text(
-                            formatPercentage(
-                                healthStore.remSleepPercentage
-                            )
+                            selectedSleepShare.map(formatPercentage) ?? "—"
                         )
                         .font(
                             .system(
@@ -253,15 +265,17 @@ struct REMSleepDetailView: View {
     // MARK: - Sleep Share
 
     private var remSleepShareText: String {
-
-        let percentage = formatPercentage(
-            healthStore.remSleepPercentage
-        )
-
+        guard let share = selectedSleepShare else { return "No sleep share data is available for this period." }
+        let percentage = formatPercentage(share)
         return """
         REM sleep made up \(percentage) of your total sleep.
         """
+    }
 
+    private var selectedSleepShare: Double? {
+        selectedTrendPeriod == .daily
+            ? healthStore.remSleepPercentage
+            : SleepPeriodShare.percentage(metricKey: "remSleep", days: selectedTrendPeriod.dayCount)
     }
 
     // MARK: - Analysis

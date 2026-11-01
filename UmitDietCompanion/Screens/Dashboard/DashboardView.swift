@@ -10,6 +10,7 @@ import SwiftUI
 struct DashboardView: View {
 
     @State private var showReactorConsole = false
+    @State private var isCollectingExpandedGarminL1 = false
 
     @State private var viewModel = DashboardViewModel()
 
@@ -37,19 +38,37 @@ struct DashboardView: View {
 
             GeometryReader { geo in
 
+                // GeometryReader can briefly report a zero-width layout
+                // while the view hierarchy is being established. Keep all
+                // derived ring dimensions finite and positive during that pass.
+                let containerWidth =
+                    geo.size.width.isFinite
+                    ? max(0, geo.size.width)
+                    : 0
+
                 let horizontalPadding =
                     AppTheme.Layout.screenPadding
 
                 let spacing =
-                    geo.size.width *
-                    AppTheme.Layout.gridSpacingRatio
+                    containerWidth.isFinite
+                    ? max(
+                        0,
+                        containerWidth *
+                        AppTheme.Layout.gridSpacingRatio
+                    )
+                    : 0
 
-                let ringSize =
+                let calculatedRingSize =
                     (
-                        geo.size.width
+                        containerWidth
                         - (horizontalPadding * 2)
                         - (spacing * 2)
                     ) / 3
+
+                let ringSize =
+                    calculatedRingSize.isFinite
+                    ? max(1, calculatedRingSize)
+                    : 1
 
                 ZStack {
 
@@ -192,6 +211,35 @@ struct DashboardView: View {
                                     .buttonStyle(.plain)
                                 }
                             }
+
+                            // TEMP: One-time manual Garmin L1 historical collection.
+                            // Remove this button after the expanded collection run.
+                            Button {
+                                guard !isCollectingExpandedGarminL1 else { return }
+                                isCollectingExpandedGarminL1 = true
+                                Task {
+                                    defer { isCollectingExpandedGarminL1 = false }
+                                    await GarminHealthClient.shared
+                                        .collectExpandedGarminL1(historyDays: 28)
+                                }
+                            } label: {
+                                HStack(spacing: 10) {
+                                    if isCollectingExpandedGarminL1 {
+                                        ProgressView()
+                                    } else {
+                                        Image(systemName: "arrow.down.doc")
+                                    }
+                                    Text(
+                                        isCollectingExpandedGarminL1
+                                        ? "Garmin L1 verileri toplanıyor…"
+                                        : "Garmin L1 — 28 Günlük Veri Topla"
+                                    )
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(isCollectingExpandedGarminL1)
                         }
                         .padding(.horizontal, horizontalPadding)
                         .padding(.vertical)
@@ -286,7 +334,7 @@ struct DashboardView: View {
                 let taskStart = Date()
                 let taskID = String(UUID().uuidString.prefix(6))
                 print("⏱️ [PERF \(taskID)] Dashboard .task START at=\(taskStart)")
-                await HealthStore.shared.refresh()
+                await viewModel.refreshAllSources()
                 print("⏱️ [PERF \(taskID)] Dashboard .task END elapsed=\(String(format: "%.2f", Date().timeIntervalSince(taskStart)))s at=\(Date())")
             }
         }

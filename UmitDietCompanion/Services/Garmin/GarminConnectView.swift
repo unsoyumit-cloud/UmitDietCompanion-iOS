@@ -87,6 +87,16 @@ struct GarminConnectView: View {
                 isTestingAPI
             )
             
+            Button {
+                testHRVSQLiteReadback()
+            } label: {
+                Label("Test HRV SQLite Readback", systemImage: "externaldrive")
+                    .fontWeight(.semibold)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(isExchangingToken || isTestingAPI)
+
             Text(
                 "API tests use the stored Garmin token. " +
                 "A new Garmin login is not required."
@@ -225,6 +235,61 @@ struct GarminConnectView: View {
             await GarminHealthClient.shared.runInitialHistoricalBackfill28Days()
             await MainActor.run {
                 status = "28-day Garmin backfill finished. Check Xcode console for fetched, skipped, and failed counts."
+                isTestingAPI = false
+            }
+        }
+    }
+
+    private func testHRVSQLiteReadback() {
+        guard GarminConnectClient.shared.isAuthenticated else {
+            status = "Garmin is not connected.\nPlease connect Garmin first."
+            return
+        }
+
+        isTestingAPI = true
+        status = "Testing HRV SQLite readback..."
+
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = Calendar.current.timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        let date = formatter.string(from: Date())
+
+        Task {
+            await GarminHealthClient.shared.testEndpoint(
+                path: "/hrv-service/hrv/\(date)"
+            )
+
+            let responses = PersistenceService.loadGarminRawResponses(
+                dataType: "/hrv-service/hrv/\(date)",
+                startDate: date,
+                endDate: date
+            )
+
+            print("")
+            print("========== HRV SQLITE READBACK ==========")
+            print("Date:", date)
+            print("SQLite response count:", responses.count)
+
+            for response in responses {
+                print("Data type:", response.dataType)
+                print("Endpoint:", response.endpoint)
+                print("Calendar date:", response.calendarDate)
+                print("JSON length:", response.rawJSON.count)
+            }
+
+            print(
+                responses.isEmpty
+                    ? "❌ HRV SQLITE QUERY FAILED"
+                    : "✅ HRV SQLITE QUERY PASSED"
+            )
+            print("=========================================")
+
+            await MainActor.run {
+                status = responses.isEmpty
+                    ? "HRV SQLite readback failed. Check Xcode console."
+                    : "HRV SQLite records found. Check exact-match result in console."
                 isTestingAPI = false
             }
         }

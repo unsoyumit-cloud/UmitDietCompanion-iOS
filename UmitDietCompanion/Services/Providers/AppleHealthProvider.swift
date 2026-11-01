@@ -47,12 +47,8 @@ final class AppleHealthProvider: HealthDataProvider {
                     date
             )
 
-        let sleepMetrics =
-            try await
-            healthKit.getLastNightSleepMetrics(
-                for:
-                    date
-            )
+        // Sleep is calculated from persisted L1 by L2Engine. This provider
+        // intentionally does not query or calculate sleep metrics.
 
         let activeEnergy =
             try await
@@ -107,54 +103,6 @@ final class AppleHealthProvider: HealthDataProvider {
         print(
             "Steps:",
             steps
-        )
-
-        print(
-            "Total Sleep:",
-            sleepMetrics.totalSleepHours,
-            "h"
-        )
-
-        print(
-            "Prime Sleep (00:00–03:00):",
-            sleepMetrics.primeSleepHours,
-            "h"
-        )
-
-        print(
-            "Deep Sleep:",
-            sleepMetrics.deepSleep / 60,
-            "min"
-        )
-
-        print(
-            "Core Sleep:",
-            sleepMetrics.coreSleep / 60,
-            "min"
-        )
-
-        print(
-            "REM Sleep:",
-            sleepMetrics.remSleep / 60,
-            "min"
-        )
-
-        print(
-            "Awake Time:",
-            sleepMetrics.awakeTime / 60,
-            "min"
-        )
-
-        print(
-            "Time in Bed:",
-            sleepMetrics.timeInBedHours,
-            "h"
-        )
-
-        print(
-            "Sleep Efficiency:",
-            sleepMetrics.sleepEfficiency,
-            "%"
         )
 
         print(
@@ -269,37 +217,37 @@ final class AppleHealthProvider: HealthDataProvider {
             // MARK: Sleep
 
             sleepHours:
-                sleepMetrics.totalSleepHours,
+                0,
 
             primeSleepHours:
-                sleepMetrics.primeSleepHours,
+                0,
 
             deepSleep:
-                sleepMetrics.deepSleep,
+                0,
 
             coreSleep:
-                sleepMetrics.coreSleep,
+                0,
 
             remSleep:
-                sleepMetrics.remSleep,
+                0,
 
             awakeTime:
-                sleepMetrics.awakeTime,
+                0,
 
             timeInBed:
-                sleepMetrics.timeInBed,
+                0,
 
             deepSleepPercentage:
-                sleepMetrics.deepPercentage,
+                0,
 
             coreSleepPercentage:
-                sleepMetrics.corePercentage,
+                0,
 
             remSleepPercentage:
-                sleepMetrics.remPercentage,
+                0,
 
             sleepEfficiency:
-                sleepMetrics.sleepEfficiency,
+                0,
 
             // MARK: Heart
 
@@ -358,6 +306,22 @@ final class AppleHealthProvider: HealthDataProvider {
     }
 
 
+    /// Runs one independent L1 collection family without allowing its failure to
+    /// cancel successful sibling families. The failed query should also record its
+    /// own QUERY_FAILED outcome at the query boundary whenever that query supports it.
+    private func collectL1Family<T>(
+        label: String,
+        fallback: T,
+        operation: () async throws -> T
+    ) async -> T {
+        do {
+            return try await operation()
+        } catch {
+            print("❌ Apple Health L1 family failed (other families will be retained): \(label): \(error)")
+            return fallback
+        }
+    }
+
     // MARK: - Historical L1 Collection
 
     /// Collects all currently supported HealthKit L1 raw data for [startDate, endDate).
@@ -371,33 +335,49 @@ final class AppleHealthProvider: HealthDataProvider {
 
         guard startDate < endDate else {
             return AppleHealthHistoricalRawData(
-                samples: [], workouts: [], queriedFrom: startDate,
-                queriedTo: endDate, fetchedAt: Date()
+                samples: [], workouts: [], routePoints: [],
+                queriedFrom: startDate, queriedTo: endDate,
+                fetchedAt: Date()
             )
         }
 
         try await healthKit.requestAuthorization()
 
-        async let activitySamples = healthKit.getActivityRawSamples(
-            from: startDate, to: endDate
-        )
-        async let heartSamples = healthKit.getHeartRawSamples(
-            from: startDate, to: endDate
-        )
-        async let workouts = healthKit.getRawWorkouts(
-            from: startDate, to: endDate
-        )
-        async let additionalSamples = fetchAdditionalQuantitySamples(
-            from: startDate, to: endDate
-        )
-        async let sleepSamples = fetchRawSleepSamples(
-            from: startDate, to: endDate
-        )
-        async let routePoints = fetchHistoricalWorkoutRoutePoints(
-            from: startDate, to: endDate
-        )
+        // Each L1 family is isolated. A failure in (for example) workout-route
+        // collection must not discard successful activity, heart, sleep, or quantity
+        // samples that were collected in parallel.
+        async let activitySamples = collectL1Family(
+            label: "activity samples", fallback: [ActivityRawSample]()
+        ) {
+            try await healthKit.getActivityRawSamples(from: startDate, to: endDate)
+        }
+        async let heartSamples = collectL1Family(
+            label: "heart samples", fallback: [ActivityRawSample]()
+        ) {
+            try await healthKit.getHeartRawSamples(from: startDate, to: endDate)
+        }
+        async let workouts = collectL1Family(
+            label: "workouts", fallback: [ActivityRawWorkout]()
+        ) {
+            try await healthKit.getRawWorkouts(from: startDate, to: endDate)
+        }
+        async let additionalSamples = collectL1Family(
+            label: "additional quantity samples", fallback: [ActivityRawSample]()
+        ) {
+            try await fetchAdditionalQuantitySamples(from: startDate, to: endDate)
+        }
+        async let sleepSamples = collectL1Family(
+            label: "sleep samples", fallback: [ActivityRawSample]()
+        ) {
+            try await fetchRawSleepSamples(from: startDate, to: endDate)
+        }
+        async let routePoints = collectL1Family(
+            label: "workout route points", fallback: [ActivityRawRoutePoint]()
+        ) {
+            try await fetchHistoricalWorkoutRoutePoints(from: startDate, to: endDate)
+        }
 
-        let (activity, heart, rawWorkouts, additional, sleep, routes) = try await (
+        let (activity, heart, rawWorkouts, additional, sleep, routes) = await (
             activitySamples, heartSamples, workouts,
             additionalSamples, sleepSamples, routePoints
         )
@@ -407,13 +387,13 @@ final class AppleHealthProvider: HealthDataProvider {
             byID[sample.id] = sample
         }
 
-        // Existing persistence schema supports historical route points.
-        PersistenceService.saveActivityRawRoutePoints(routes)
-        print("🍎 Historical L1: additional quantity samples=\(additional.count), sleep samples=\(sleep.count), workout route points=\(routes.count)")
+        // Collection only: the caller owns persistence of all returned L1 records.
+        print("🍎 Historical L1 collected: additional quantity samples=\(additional.count), sleep samples=\(sleep.count), workout route points=\(routes.count)")
 
         return AppleHealthHistoricalRawData(
             samples: byID.values.sorted { $0.startDate < $1.startDate },
             workouts: rawWorkouts,
+            routePoints: routes,
             queriedFrom: startDate,
             queriedTo: endDate,
             fetchedAt: Date()
@@ -444,10 +424,23 @@ final class AppleHealthProvider: HealthDataProvider {
         }
 
         var result: [ActivityRawSample] = []
+        let outcomeRepository = L1Repository()
+        let dateFormatter = ISO8601DateFormatter()
+
         for identifier in identifiers {
+            let outcomeID = UUID().uuidString
+
             guard let type = HKObjectType.quantityType(forIdentifier: identifier) else {
+                outcomeRepository.saveQueryOutcome(L1QueryOutcome(
+                    id: outcomeID,
+                    source: "APPLE_HEALTH", dataType: identifier.rawValue,
+                    endpoint: "HealthKit HKSampleQuery", rangeStart: dateFormatter.string(from: startDate),
+                    rangeEnd: dateFormatter.string(from: endDate), status: .unsupported,
+                    returnedCount: nil, fetchedAt: Date(), persistenceStatus: "NOT_APPLICABLE"
+                ))
                 continue
             }
+
             let unit: HKUnit
             switch identifier {
             case .oxygenSaturation, .bodyFatPercentage:
@@ -466,7 +459,121 @@ final class AppleHealthProvider: HealthDataProvider {
                 }
             }
 
-            let samples: [HKQuantitySample] = try await withCheckedThrowingContinuation { continuation in
+            let samples: [HKQuantitySample]
+            do {
+                samples = try await withCheckedThrowingContinuation { continuation in
+                    let query = HKSampleQuery(
+                        sampleType: type, predicate: predicate,
+                        limit: HKObjectQueryNoLimit,
+                        sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
+                    ) { _, samples, error in
+                        if let error {
+                            let nsError = error as NSError
+                            if nsError.domain == HKError.errorDomain && nsError.code == HKError.Code.errorNoData.rawValue {
+                                continuation.resume(returning: [])
+                            } else {
+                                continuation.resume(throwing: error)
+                            }
+                            return
+                        }
+                        continuation.resume(returning: samples as? [HKQuantitySample] ?? [])
+                    }
+                    store.execute(query)
+                }
+
+                outcomeRepository.saveQueryOutcome(L1QueryOutcome(
+                    id: outcomeID,
+                    source: "APPLE_HEALTH", dataType: identifier.rawValue,
+                    endpoint: "HealthKit HKSampleQuery", rangeStart: dateFormatter.string(from: startDate),
+                    rangeEnd: dateFormatter.string(from: endDate),
+                    status: samples.isEmpty ? .successEmpty : .successWithData,
+                    returnedCount: samples.count, fetchedAt: Date(),
+                    persistenceStatus: samples.isEmpty ? "VERIFIED_EMPTY" : "NOT_VERIFIED",
+                    persistedCount: samples.isEmpty ? 0 : nil
+                ))
+            } catch {
+                let nsError = error as NSError
+                outcomeRepository.saveQueryOutcome(L1QueryOutcome(
+                    id: outcomeID,
+                    source: "APPLE_HEALTH", dataType: identifier.rawValue,
+                    endpoint: "HealthKit HKSampleQuery", rangeStart: dateFormatter.string(from: startDate),
+                    rangeEnd: dateFormatter.string(from: endDate), status: .queryFailed,
+                    errorDomain: nsError.domain, errorCode: nsError.code,
+                    errorMessage: String(describing: error), fetchedAt: Date(),
+                    persistenceStatus: "NOT_APPLICABLE"
+                ))
+                print("❌ Apple Health L1 quantity query failed; continuing with remaining types: \(identifier.rawValue): \(error)")
+                // Keep the failure recorded, but don't skip every later quantity type.
+                continue
+            }
+
+            result.append(contentsOf: samples.map { sample in
+                var correlated = ActivityRawSample(
+                    id: sample.uuid,
+                    metricType: sample.quantityType.identifier,
+                    value: sample.quantity.doubleValue(for: unit),
+                    unit: unit.unitString,
+                    startDate: sample.startDate,
+                    endDate: sample.endDate,
+                    sourceName: sample.sourceRevision.source.name,
+                    sourceBundleIdentifier: sample.sourceRevision.source.bundleIdentifier,
+                    metadataJSON: Self.metadataJSON(sample.metadata)
+                )
+                correlated.outcomeID = outcomeID
+                return correlated
+            })
+        }
+        return result
+    }
+
+    // MARK: - Incremental Raw Sleep Collection
+
+    /// Collects raw sleep-analysis samples for L1 persistence during a normal refresh.
+    /// The existing fetchDailyMetrics path remains temporarily available to HealthStore
+    /// while sleep screens are migrated to L2Repository.
+    func fetchSleepRawSamples(
+        from startDate: Date,
+        to endDate: Date
+    ) async throws -> [ActivityRawSample] {
+        guard startDate < endDate else { return [] }
+        try await healthKit.requestAuthorization()
+        return try await fetchRawSleepSamples(from: startDate, to: endDate)
+    }
+
+    // MARK: - Historical Raw Sleep Categories
+
+    private func fetchRawSleepSamples(
+        from startDate: Date,
+        to endDate: Date
+    ) async throws -> [ActivityRawSample] {
+        let store = HKHealthStore()
+        let outcomeID = UUID().uuidString
+        let outcomeRepository = L1Repository()
+        let dateFormatter = ISO8601DateFormatter()
+
+        guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
+            outcomeRepository.saveQueryOutcome(L1QueryOutcome(
+                id: outcomeID,
+                source: "APPLE_HEALTH",
+                dataType: HKCategoryTypeIdentifier.sleepAnalysis.rawValue,
+                endpoint: "HealthKit HKSampleQuery",
+                rangeStart: dateFormatter.string(from: startDate),
+                rangeEnd: dateFormatter.string(from: endDate),
+                status: .unsupported,
+                returnedCount: nil,
+                fetchedAt: Date(),
+                persistenceStatus: "NOT_APPLICABLE"
+            ))
+            return []
+        }
+
+        let predicate = HKQuery.predicateForSamples(
+            withStart: startDate, end: endDate, options: .strictStartDate
+        )
+
+        let samples: [HKCategorySample]
+        do {
+            samples = try await withCheckedThrowingContinuation { continuation in
                 let query = HKSampleQuery(
                     sampleType: type, predicate: predicate,
                     limit: HKObjectQueryNoLimit,
@@ -481,63 +588,45 @@ final class AppleHealthProvider: HealthDataProvider {
                         }
                         return
                     }
-                    continuation.resume(returning: samples as? [HKQuantitySample] ?? [])
+                    continuation.resume(returning: samples as? [HKCategorySample] ?? [])
                 }
                 store.execute(query)
             }
 
-            result.append(contentsOf: samples.map { sample in
-                ActivityRawSample(
-                    id: sample.uuid,
-                    metricType: sample.quantityType.identifier,
-                    value: sample.quantity.doubleValue(for: unit),
-                    unit: unit.unitString,
-                    startDate: sample.startDate,
-                    endDate: sample.endDate,
-                    sourceName: sample.sourceRevision.source.name,
-                    sourceBundleIdentifier: sample.sourceRevision.source.bundleIdentifier,
-                    metadataJSON: Self.metadataJSON(sample.metadata)
-                )
-            })
-        }
-        return result
-    }
-
-    // MARK: - Historical Raw Sleep Categories
-
-    private func fetchRawSleepSamples(
-        from startDate: Date,
-        to endDate: Date
-    ) async throws -> [ActivityRawSample] {
-        let store = HKHealthStore()
-        guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
-            return []
-        }
-        let predicate = HKQuery.predicateForSamples(
-            withStart: startDate, end: endDate, options: .strictStartDate
-        )
-        let samples: [HKCategorySample] = try await withCheckedThrowingContinuation { continuation in
-            let query = HKSampleQuery(
-                sampleType: type, predicate: predicate,
-                limit: HKObjectQueryNoLimit,
-                sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
-            ) { _, samples, error in
-                if let error {
-                    let nsError = error as NSError
-                    if nsError.domain == HKError.errorDomain && nsError.code == HKError.Code.errorNoData.rawValue {
-                        continuation.resume(returning: [])
-                    } else {
-                        continuation.resume(throwing: error)
-                    }
-                    return
-                }
-                continuation.resume(returning: samples as? [HKCategorySample] ?? [])
-            }
-            store.execute(query)
+            outcomeRepository.saveQueryOutcome(L1QueryOutcome(
+                id: outcomeID,
+                source: "APPLE_HEALTH",
+                dataType: HKCategoryTypeIdentifier.sleepAnalysis.rawValue,
+                endpoint: "HealthKit HKSampleQuery",
+                rangeStart: dateFormatter.string(from: startDate),
+                rangeEnd: dateFormatter.string(from: endDate),
+                status: samples.isEmpty ? .successEmpty : .successWithData,
+                returnedCount: samples.count,
+                fetchedAt: Date(),
+                persistenceStatus: samples.isEmpty ? "VERIFIED_EMPTY" : "NOT_VERIFIED",
+                persistedCount: samples.isEmpty ? 0 : nil
+            ))
+        } catch {
+            let nsError = error as NSError
+            outcomeRepository.saveQueryOutcome(L1QueryOutcome(
+                id: outcomeID,
+                source: "APPLE_HEALTH",
+                dataType: HKCategoryTypeIdentifier.sleepAnalysis.rawValue,
+                endpoint: "HealthKit HKSampleQuery",
+                rangeStart: dateFormatter.string(from: startDate),
+                rangeEnd: dateFormatter.string(from: endDate),
+                status: .queryFailed,
+                errorDomain: nsError.domain,
+                errorCode: nsError.code,
+                errorMessage: String(describing: error),
+                fetchedAt: Date(),
+                persistenceStatus: "NOT_APPLICABLE"
+            ))
+            throw error
         }
 
         return samples.map { sample in
-            ActivityRawSample(
+            var correlated = ActivityRawSample(
                 id: sample.uuid,
                 metricType: HKCategoryTypeIdentifier.sleepAnalysis.rawValue,
                 value: Double(sample.value),
@@ -548,6 +637,8 @@ final class AppleHealthProvider: HealthDataProvider {
                 sourceBundleIdentifier: sample.sourceRevision.source.bundleIdentifier,
                 metadataJSON: Self.metadataJSON(sample.metadata)
             )
+            correlated.outcomeID = outcomeID
+            return correlated
         }
     }
 

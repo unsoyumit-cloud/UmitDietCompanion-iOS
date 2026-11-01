@@ -19,21 +19,43 @@ final class DashboardViewModel {
     /// the currently integrated Garmin L1 responses.
     @MainActor
     func refreshAllSources() async {
+        // SwiftUI can cancel the .refreshable task as the view/refresh control
+        // lifecycle changes. L1 collection should not be torn down halfway
+        // through after HealthStore has completed. Run the actual source-sync
+        // sequence in an unstructured task so it does not inherit later
+        // cancellation from the UI caller.
+        let refreshTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.performRefreshAllSources()
+        }
+
+        await refreshTask.value
+    }
+
+    @MainActor
+    private func performRefreshAllSources() async {
         let refreshID = String(UUID().uuidString.prefix(6))
         let totalStart = Date()
-        print("⏱️ [PERF \(refreshID)] DashboardViewModel.refreshAllSources START at=\(totalStart)")
 
-        let appleStart = Date()
-        print("⏱️ [PERF \(refreshID)] Apple Health refresh START")
+        print("""
+        🧪 [SYNC \(refreshID)] DASHBOARD START
+        cancelled=\(Task.isCancelled)
+        time=\(totalStart)
+        """)
+
+        print("🧪 [SYNC \(refreshID)] BEFORE HealthStore.refresh cancelled=\(Task.isCancelled)")
         await healthStore.refresh()
-        print("⏱️ [PERF \(refreshID)] Apple Health refresh END elapsed=\(String(format: "%.2f", Date().timeIntervalSince(appleStart)))s")
+        print("🧪 [SYNC \(refreshID)] AFTER HealthStore.refresh cancelled=\(Task.isCancelled)")
 
-        let garminStart = Date()
-        print("⏱️ [PERF \(refreshID)] Garmin refreshDashboardL1 START")
+        print("🧪 [SYNC \(refreshID)] BEFORE Garmin.refreshDashboardL1 cancelled=\(Task.isCancelled)")
         await GarminHealthClient.shared.refreshDashboardL1()
-        print("⏱️ [PERF \(refreshID)] Garmin refreshDashboardL1 END elapsed=\(String(format: "%.2f", Date().timeIntervalSince(garminStart)))s")
+        print("🧪 [SYNC \(refreshID)] AFTER Garmin.refreshDashboardL1 cancelled=\(Task.isCancelled)")
 
-        print("⏱️ [PERF \(refreshID)] refreshAllSources END total=\(String(format: "%.2f", Date().timeIntervalSince(totalStart)))s")
+        print("""
+        🧪 [SYNC \(refreshID)] DASHBOARD END
+        elapsed=\(String(format: "%.2f", Date().timeIntervalSince(totalStart)))s
+        cancelled=\(Task.isCancelled)
+        """)
     }
 
     private let contextBuilder =

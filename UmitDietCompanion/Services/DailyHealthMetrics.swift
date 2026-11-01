@@ -38,6 +38,12 @@ struct DailyHealthMetrics {
 
     var coreSleep: TimeInterval
 
+    /// Light sleep when the selected source explicitly provides this stage.
+    /// nil means unavailable, not zero.
+    var lightSleep: TimeInterval? = nil
+
+    var lightSleepPercentage: Double? = nil
+
     var remSleep: TimeInterval
 
     var awakeTime: TimeInterval

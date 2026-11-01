@@ -10,6 +10,7 @@ struct DeepSleepDetailView: View {
     // MARK: - Data
 
     @State private var healthStore = HealthStore.shared
+    @State private var selectedTrendPeriod = SleepMetricTrendChart.Period.daily
 
     var body: some View {
 
@@ -65,11 +66,13 @@ struct DeepSleepDetailView: View {
                     ) {
 
                         Text(
-                            healthStore.sleepSourceLabel
+                            verbatim: healthStore.sleepSource == "No Data"
+                                ? "Source unavailable"
+                                : "From \(healthStore.sleepSource)"
                         )
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-
+                        
                         Spacer()
 
                         Text(
@@ -101,6 +104,15 @@ struct DeepSleepDetailView: View {
                 )
 
 
+                SleepMetricTrendChart(
+                    metricKey: "deepSleep",
+                    title: "Deep Sleep Trend",
+                    unit: "minutes",
+                    currentValue: healthStore.deepSleep > 0 ? healthStore.deepSleep : nil,
+                    color: .purple,
+                    onPeriodChange: { selectedTrendPeriod = $0 }
+                )
+
                 // MARK: Sleep Share
 
                 VStack(
@@ -117,9 +129,7 @@ struct DeepSleepDetailView: View {
                     ) {
 
                         Text(
-                            formatPercentage(
-                                healthStore.deepSleepPercentage
-                            )
+                            selectedSleepShare.map(formatPercentage) ?? "—"
                         )
                         .font(
                             .system(
@@ -255,15 +265,17 @@ struct DeepSleepDetailView: View {
     // MARK: - Sleep Share
 
     private var deepSleepShareText: String {
-
-        let percentage = formatPercentage(
-            healthStore.deepSleepPercentage
-        )
-
+        guard let share = selectedSleepShare else { return "No sleep share data is available for this period." }
+        let percentage = formatPercentage(share)
         return """
         Deep sleep made up \(percentage) of your total sleep.
         """
+    }
 
+    private var selectedSleepShare: Double? {
+        selectedTrendPeriod == .daily
+            ? healthStore.deepSleepPercentage
+            : SleepPeriodShare.percentage(metricKey: "deepSleep", days: selectedTrendPeriod.dayCount)
     }
 
     // MARK: - Analysis

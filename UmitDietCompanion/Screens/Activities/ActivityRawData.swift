@@ -26,6 +26,10 @@ struct ActivityRawSample: Identifiable {
     let sourceBundleIdentifier: String?
 
     let metadataJSON: String?
+
+    /// Transient correlation to the exact HealthKit query outcome.
+    /// This is intentionally not part of the raw-source payload persisted in SQLite.
+    var outcomeID: String? = nil
 }
 
 // MARK: - Raw Workout

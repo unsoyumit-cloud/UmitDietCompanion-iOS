@@ -16,6 +16,9 @@ struct SettingsView: View {
 
     @StateObject private var viewModel: SettingsViewModel
 
+    @AppStorage(PreferredHealthDevice.defaultsKey)
+    private var preferredHealthDevice = PreferredHealthDevice.automatic.rawValue
+
     // MARK: - Initialization
 
     init(profile: UserProfile) {
@@ -74,6 +77,17 @@ struct SettingsView: View {
                         )
                     }
                 }
+            }
+
+            Section("Health Data Source") {
+                Picker("Preferred watch", selection: $preferredHealthDevice) {
+                    Text("Automatic").tag(PreferredHealthDevice.automatic.rawValue)
+                    Text("Apple Watch").tag(PreferredHealthDevice.appleWatch.rawValue)
+                    Text("Garmin Watch").tag(PreferredHealthDevice.garminWatch.rawValue)
+                }
+                Text("Activity values use the selected watch when it has data. The other source is used only when the selected watch has no value for that day and metric.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
 
             // MARK: Body
@@ -562,6 +576,9 @@ struct SettingsView: View {
                         )
                 )
             }
+        }
+        .onChange(of: preferredHealthDevice) { _ in
+            Task { await HealthStore.shared.refresh() }
         }
         .navigationTitle(
             "Settings"

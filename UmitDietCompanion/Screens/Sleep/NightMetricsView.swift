@@ -260,11 +260,19 @@ struct NightMetricsView: View {
             return "No Data"
         }
 
-        return String(
-            format:
-                "%.1f h",
-            hours
-        )
+        let totalMinutes = Int((hours * 60).rounded())
+        let formattedHours = totalMinutes / 60
+        let remainingMinutes = totalMinutes % 60
+
+        if formattedHours > 0 && remainingMinutes > 0 {
+            return "\(formattedHours)h \(remainingMinutes)m"
+        }
+
+        if formattedHours > 0 {
+            return "\(formattedHours)h"
+        }
+
+        return "\(remainingMinutes)m"
     }
 
     private var sleepQualityStatus:

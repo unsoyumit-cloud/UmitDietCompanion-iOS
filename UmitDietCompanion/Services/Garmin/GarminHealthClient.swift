@@ -13,15 +13,50 @@ final class GarminHealthClient {
     static let shared = GarminHealthClient()
     private init() {}
 
+    private let l1Repository = L1Repository()
     private let baseURL = URL(string: "https://connectapi.garmin.com")!
     private let dailySummaryPath = "/usersummary-service/usersummary/daily"
+
+    private let verificationLock = NSLock()
+    private var verifiedReadbackCount = 0
+    private var readbackMismatchCount = 0
 
     /// Ortak authenticated GET altyapısı.
     func get(
         path: String,
         queryItems: [URLQueryItem] = []
     ) async throws -> Data {
-        let token = try await GarminConnectClient.shared.validAccessToken()
+        let requestID = String(UUID().uuidString.prefix(6))
+        let requestStart = Date()
+
+        print("""
+        🧪 [GARMIN-HTTP \(requestID)] ENTER
+        endpoint=\(path)
+        cancelled=\(Task.isCancelled)
+        """)
+
+        let token: String
+        print("🧪 [GARMIN-HTTP \(requestID)] BEFORE token cancelled=\(Task.isCancelled)")
+        do {
+            token = try await GarminConnectClient.shared.validAccessToken()
+            print("🧪 [GARMIN-HTTP \(requestID)] AFTER token cancelled=\(Task.isCancelled)")
+        } catch {
+            print("""
+            🧪 [GARMIN-HTTP \(requestID)] TOKEN ERROR
+            endpoint=\(path)
+            cancelled=\(Task.isCancelled)
+            error=\(error)
+            """)
+            let nsError = error as NSError
+            let date = resolvedPersistenceDate(path: path, queryItems: queryItems)
+            l1Repository.saveQueryOutcome(L1QueryOutcome(
+                source: "GARMIN", dataType: path, endpoint: path,
+                rangeStart: date, rangeEnd: date, status: .queryFailed,
+                errorDomain: nsError.domain, errorCode: nsError.code,
+                errorMessage: "Access token acquisition failed: \(error)", fetchedAt: Date()
+            ))
+            throw error
+        }
 
         guard var components = URLComponents(
             url: baseURL,
@@ -51,10 +86,43 @@ final class GarminHealthClient {
         print("🌐 Garmin API GET:")
         print(url.absoluteString)
 
-        let (data, response) =
-            try await URLSession.shared.data(
-                for: request
-            )
+        let result: (Data, URLResponse)
+
+        print("""
+        🧪 [GARMIN-HTTP \(requestID)] BEFORE URLSession
+        endpoint=\(path)
+        cancelled=\(Task.isCancelled)
+        """)
+
+        do {
+            result = try await URLSession.shared.data(for: request)
+
+            print("""
+            🧪 [GARMIN-HTTP \(requestID)] URLSession SUCCESS
+            endpoint=\(path)
+            cancelled=\(Task.isCancelled)
+            elapsed=\(String(format: "%.2f", Date().timeIntervalSince(requestStart)))s
+            """)
+        } catch {
+            print("""
+            🧪 [GARMIN-HTTP \(requestID)] URLSession ERROR
+            endpoint=\(path)
+            cancelled=\(Task.isCancelled)
+            elapsed=\(String(format: "%.2f", Date().timeIntervalSince(requestStart)))s
+            error=\(error)
+            """)
+            let nsError = error as NSError
+            let date = resolvedPersistenceDate(path: path, queryItems: queryItems)
+            l1Repository.saveQueryOutcome(L1QueryOutcome(
+                source: "GARMIN", dataType: path, endpoint: path,
+                rangeStart: date, rangeEnd: date, status: .queryFailed,
+                errorDomain: nsError.domain, errorCode: nsError.code,
+                errorMessage: String(describing: error), fetchedAt: Date()
+            ))
+            throw error
+        }
+
+        let (data, response) = result
 
         guard let httpResponse =
             response as? HTTPURLResponse
@@ -81,6 +149,13 @@ final class GarminHealthClient {
                 body ?? "<non-text response>"
             )
 
+            let date = resolvedPersistenceDate(path: path, queryItems: queryItems)
+            l1Repository.saveQueryOutcome(L1QueryOutcome(
+                source: "GARMIN", dataType: path, endpoint: path,
+                rangeStart: date, rangeEnd: date, status: .queryFailed,
+                errorDomain: "GarminHTTP", errorCode: httpResponse.statusCode,
+                errorMessage: body ?? "HTTP \(httpResponse.statusCode)", fetchedAt: Date()
+            ))
             throw GarminHealthClientError.httpError(
                 statusCode: httpResponse.statusCode,
                 body: body
@@ -89,43 +164,74 @@ final class GarminHealthClient {
 
         print("✅ Garmin API request successful.")
 
-        // Persist the original Garmin response before parsing.
-        if let rawJSON = String(data: data, encoding: .utf8) {
-
-            
-            
-            
-            let calendarDate = resolvedPersistenceDate(
-                path: path,
-                queryItems: queryItems
-            )
-
-
-
-            let fetchedAt = Date()
-            PersistenceService.saveGarminRawResponse(
-                dataType: path,
-                endpoint: path,
-                calendarDate: calendarDate,
-                rawJSON: rawJSON,
-                fetchedAt: fetchedAt
-            )
-
-            // Keep the source response intact, and additionally index explicit
-            // date-bearing records so range responses can be queried day by day.
-            indexDateBearingRecords(
-                rawJSON: rawJSON,
-                endpoint: path,
-                sourceCalendarDate: calendarDate,
-                fetchedAt: fetchedAt,
-                allowSourceDateFallback: isSingleDayRequest(path: path, queryItems: queryItems)
-            )
-
-        } else {
-            print(
-                "⚠️ Garmin response could not be decoded as UTF-8; raw response was not saved."
-            )
+        // Persist the exact URLSession Data before any decoding or parsing.
+        let calendarDate = resolvedPersistenceDate(path: path, queryItems: queryItems)
+        let fetchedAt = Date()
+        let saveSucceeded = l1Repository.saveGarminResponseBytes(
+            dataType: path, endpoint: path, calendarDate: calendarDate,
+            rawBytes: data, fetchedAt: fetchedAt
+        )
+        let readBack = l1Repository.loadGarminResponseBytes(
+            dataType: path, startDate: calendarDate, endDate: calendarDate
+        )
+        let verified = saveSucceeded && readBack.contains {
+            $0.endpoint == path && $0.calendarDate == calendarDate && $0.rawBytes == data
         }
+        verificationLock.lock()
+        if verified { verifiedReadbackCount += 1 } else { readbackMismatchCount += 1 }
+        let verifiedTotal = verifiedReadbackCount
+        let mismatchTotal = readbackMismatchCount
+        verificationLock.unlock()
+
+        let rawJSON = String(data: data, encoding: .utf8)
+        let parsedPayload: Any? = rawJSON.flatMap { text in
+            guard let payloadData = text.data(using: .utf8) else { return nil }
+            return try? JSONSerialization.jsonObject(with: payloadData, options: [.fragmentsAllowed])
+        }
+        let emptyPayload: Bool = {
+            guard let object = parsedPayload else {
+                return rawJSON?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? data.isEmpty
+            }
+            if object is NSNull { return true }
+            if let array = object as? [Any] { return array.isEmpty }
+            if let dictionary = object as? [String: Any] { return dictionary.isEmpty }
+            return false
+        }()
+        let returnedCount: Int? = {
+            if let array = parsedPayload as? [Any] { return array.count }
+            if emptyPayload { return 0 }
+            return nil
+        }()
+
+        l1Repository.saveQueryOutcome(L1QueryOutcome(
+            source: "GARMIN", dataType: path, endpoint: path,
+            rangeStart: calendarDate, rangeEnd: calendarDate,
+            status: emptyPayload ? .successEmpty : .successWithData,
+            returnedCount: returnedCount, fetchedAt: fetchedAt,
+            persistenceStatus: verified ? "VERIFIED" : "READBACK_MISMATCH",
+            persistedCount: verified ? 1 : 0
+        ))
+
+        if verified {
+            print("✅ [GARMIN-BLOB] VERIFIED endpoint=\(path) date=\(calendarDate) bytes=\(data.count) empty=\(emptyPayload)")
+        } else {
+            let storedCandidates = readBack.filter { $0.endpoint == path && $0.calendarDate == calendarDate }.count
+            print("❌ [GARMIN-BLOB] READBACK_MISMATCH endpoint=\(path) date=\(calendarDate) bytesExpected=\(data.count) storedCandidates=\(storedCandidates) saveSucceeded=\(saveSucceeded)")
+        }
+        print("📊 [GARMIN-BLOB] cumulative VERIFIED=\(verifiedTotal) READBACK_MISMATCH=\(mismatchTotal)")
+
+        guard let rawJSON else {
+            print("⚠️ [GARMIN-BLOB] Original bytes were persisted/checked independently; response is not valid UTF-8, skipping JSON indexing.")
+            return data
+        }
+
+        // Index date-bearing fragments only after the original response has been preserved.
+        indexDateBearingRecords(
+            rawJSON: rawJSON, endpoint: path, sourceCalendarDate: calendarDate,
+            fetchedAt: fetchedAt,
+            allowSourceDateFallback: isSingleDayRequest(path: path, queryItems: queryItems)
+        )
+        auditL1DateCoverage(rawJSON: rawJSON, path: path, queryItems: queryItems)
 
         return data
     }
@@ -238,8 +344,15 @@ final class GarminHealthClient {
     /// for L1 collection. This intentionally does not perform L2 normalization.
     /// Each endpoint is isolated so one failure does not prevent the others.
     func refreshDashboardL1(date: Date = Date()) async {
+        let syncID = String(UUID().uuidString.prefix(6))
+        let syncStart = Date()
         let dateString = Self.dateFormatter.string(from: date)
 
+        print("""
+        🧪 [GARMIN-DASH \(syncID)] ENTER
+        date=\(dateString)
+        cancelled=\(Task.isCancelled)
+        """)
         print("🔄 Garmin Dashboard L1 refresh started for: \(dateString)")
 
         // Daily summary is fetched independently of the user's display name.
@@ -273,6 +386,11 @@ final class GarminHealthClient {
             print("❌ Garmin L1 daily heart-rate refresh failed: \(error)")
         }
 
+        print("""
+        🧪 [GARMIN-DASH \(syncID)] EXIT
+        cancelled=\(Task.isCancelled)
+        elapsed=\(String(format: "%.2f", Date().timeIntervalSince(syncStart)))s
+        """)
         print("🏁 Garmin Dashboard L1 refresh finished.")
     }
 
@@ -686,6 +804,14 @@ final class GarminHealthClient {
             return
         }
 
+        // Raw response persistence above remains source-faithful. However, an
+        // empty response must not mark this endpoint/date as synchronized: Garmin
+        // may populate it after the watch/Connect syncs, so it must be retried.
+        guard !Self.isEmptyJSONPayload(root) else {
+            print("⚠️ Garmin returned an empty payload; raw response retained, daily index skipped:", endpoint, sourceCalendarDate)
+            return
+        }
+
         let dateKeys = ["calendarDate", "date", "summaryDate", "startDate"]
         var indexedCount = 0
 
@@ -697,11 +823,44 @@ final class GarminHealthClient {
 
             guard let object = value as? [String: Any] else { return }
 
-            // Index this object only if it explicitly identifies a calendar day.
+            // Range-response wrappers can have a startDate/endDate of their own
+            // while containing many individually dated records (for example,
+            // hillScoreDTOList). Prefer indexing those nested day records instead
+            // of storing the entire wrapper as a single record for the range start.
+            func containsNestedDateBearingRecord(_ candidate: Any) -> Bool {
+                if let array = candidate as? [Any] {
+                    return array.contains { containsNestedDateBearingRecord($0) }
+                }
+                guard let nestedObject = candidate as? [String: Any] else { return false }
+                let nestedDate = dateKeys
+                    .compactMap { nestedObject[$0] as? String }
+                    .first(where: { isCalendarDate($0) })
+                if nestedDate != nil { return true }
+                return nestedObject.values.contains { containsNestedDateBearingRecord($0) }
+            }
+
+            let hasNestedDatedRecords = object.values.contains {
+                containsNestedDateBearingRecord($0)
+            }
             let explicitDate = dateKeys
                 .compactMap { object[$0] as? String }
                 .first(where: { isCalendarDate($0) })
+            let isSleepSummary = [
+                "sleepTimeSeconds", "avgHeartRate", "averageSpO2Value",
+                "averageRespirationValue", "deepSleepSeconds", "lightSleepSeconds",
+                "remSleepSeconds", "awakeSleepSeconds"
+            ].contains(where: { object[$0] != nil })
 
+            // A dailySleepDTO commonly contains a nested `nextSleepNeed` with
+            // the following calendarDate. Keep the dated sleep summary itself
+            // as an L1 row, then index nested dated records separately below.
+            // Generic range wrappers still recurse without being stored whole.
+            if hasNestedDatedRecords && !(explicitDate != nil && isSleepSummary) {
+                for nested in object.values { visit(nested) }
+                return
+            }
+
+            // Index this object only if it explicitly identifies a calendar day.
             if let explicitDate,
                let recordData = try? JSONSerialization.data(
                     withJSONObject: object,
@@ -737,6 +896,9 @@ final class GarminHealthClient {
                 }
 
                 indexedCount += 1
+                if hasNestedDatedRecords {
+                    for nested in object.values { visit(nested) }
+                }
                 return
             }
 
@@ -783,6 +945,15 @@ final class GarminHealthClient {
         } else {
             print("⚠️ Garmin response not date-indexed; no explicit day record found:", endpoint)
         }
+    }
+
+    /// True only for structurally empty JSON payloads. These are valid API
+    /// responses but do not prove that a date has been synchronized.
+    private static func isEmptyJSONPayload(_ value: Any) -> Bool {
+        if value is NSNull { return true }
+        if let array = value as? [Any] { return array.isEmpty }
+        if let dictionary = value as? [String: Any] { return dictionary.isEmpty }
+        return false
     }
 
     private func isSingleDayRequest(path: String, queryItems: [URLQueryItem]) -> Bool {
@@ -835,6 +1006,100 @@ final class GarminHealthClient {
         }
 
         return Self.dateFormatter.string(from: Date())
+    }
+
+
+    /// Audits the calendar-day coverage of date-range responses at L1.
+    /// Counts only explicit yyyy-MM-dd fields; it does not infer dates from fetch time.
+    private func auditL1DateCoverage(
+        rawJSON: String,
+        path: String,
+        queryItems: [URLQueryItem]
+    ) {
+        let queryPairs = [("startDate", "endDate"), ("fromDate", "untilDate")]
+        var range: (start: String, end: String)?
+
+        for pair in queryPairs {
+            if let start = queryItems.first(where: { $0.name == pair.0 })?.value,
+               let end = queryItems.first(where: { $0.name == pair.1 })?.value,
+               isCalendarDate(start), isCalendarDate(end) {
+                range = (start, end)
+                break
+            }
+        }
+
+        if range == nil {
+            let components = path.split(separator: "/").map(String.init)
+            if components.count >= 2 {
+                let start = components[components.count - 2]
+                let end = components[components.count - 1]
+                if isCalendarDate(start), isCalendarDate(end) {
+                    range = (start, end)
+                }
+            }
+        }
+
+        guard let range,
+              let startDate = Self.dateFormatter.date(from: range.start),
+              let endDate = Self.dateFormatter.date(from: range.end),
+              startDate <= endDate,
+              let data = rawJSON.data(using: .utf8),
+              let root = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
+        else { return }
+
+        let dateKeys = ["calendarDate", "date", "summaryDate", "startDate"]
+        var foundDates = Set<String>()
+        func visit(_ value: Any) {
+            if let array = value as? [Any] {
+                array.forEach { visit($0) }
+            } else if let object = value as? [String: Any] {
+                for key in dateKeys {
+                    if let date = object[key] as? String, isCalendarDate(date) {
+                        foundDates.insert(date)
+                    }
+                }
+                object.values.forEach { visit($0) }
+            }
+        }
+        visit(root)
+
+        let calendar = Calendar.current
+        var expectedDates = Set<String>()
+        var cursor = calendar.startOfDay(for: startDate)
+        let finalDay = calendar.startOfDay(for: endDate)
+        while cursor <= finalDay {
+            expectedDates.insert(Self.dateFormatter.string(from: cursor))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+
+        let covered = expectedDates.intersection(foundDates)
+        print("🧾 L1 DATE COVERAGE AUDIT: \(path)")
+        print("📅 Requested days: \(expectedDates.count); explicit in-range dates found: \(covered.count)")
+
+        // These endpoints are not expected to return one record for every calendar day.
+        let isWeeklyAggregate = queryItems.contains {
+            $0.name.lowercased() == "aggregation" && $0.value?.lowercased() == "weekly"
+        }
+        let isSparseWeightEndpoint = path.contains("/weight-service/weight/dateRange")
+        if isWeeklyAggregate {
+            print("ℹ️ L1 CADENCE AUDIT: weekly aggregation; daily coverage gaps are not applicable.")
+            print("🗓️ Observed aggregate dates: \(covered.isEmpty ? "none" : covered.sorted().joined(separator: ", "))")
+            return
+        }
+        if isSparseWeightEndpoint {
+            print("ℹ️ L1 CADENCE AUDIT: weight records are sparse; dates without a measurement are not failures.")
+            print("🗓️ Observed weight dates: \(covered.isEmpty ? "none" : covered.sorted().joined(separator: ", "))")
+            return
+        }
+
+        let missing = expectedDates.subtracting(foundDates).sorted()
+        print("📊 Daily coverage: \(covered.count)/\(expectedDates.count); missing daily records: \(missing.count)")
+        if missing.isEmpty {
+            print("✅ L1 DATE COVERAGE: all requested days represented explicitly")
+        } else {
+            print("⚠️ L1 DATE COVERAGE missing dates: \(missing.joined(separator: ", "))")
+        }
     }
 
     private func isCalendarDate(_ value: String) -> Bool {
@@ -1232,7 +1497,19 @@ final class GarminHealthClient {
                 dataType: endpoint,
                 startDate: date,
                 endDate: date
-            ).contains { $0.endpoint == endpoint && $0.calendarDate == date }
+            ).contains { record in
+                guard record.endpoint == endpoint,
+                      record.calendarDate == date,
+                      let data = record.rawJSON.data(using: .utf8),
+                      let payload = try? JSONSerialization.jsonObject(
+                        with: data,
+                        options: [.fragmentsAllowed]
+                      ) else { return false }
+
+                // Ignore legacy empty index rows produced before this fix so
+                // they cannot prevent a later retry for the same day.
+                return !Self.isEmptyJSONPayload(payload)
+            }
         }
 
         func fetchDay(label: String, endpoint: String, date: String, queryItems: [URLQueryItem] = []) async {
