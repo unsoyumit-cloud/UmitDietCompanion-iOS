@@ -22,7 +22,7 @@ struct MetricRingCard: View {
 
                 Circle()
                     .stroke(
-                        metric.type.color.opacity(0.18),
+                        (metric.displayColor ?? metric.type.color).opacity(0.18),
                         lineWidth: size * 0.12
                     )
 
@@ -39,7 +39,7 @@ struct MetricRingCard: View {
                             )
                     )
                     .stroke(
-                        metric.type.color,
+                        (metric.displayColor ?? metric.type.color),
                         style: StrokeStyle(
                             lineWidth: size * 0.12,
                             lineCap: .round
@@ -51,27 +51,25 @@ struct MetricRingCard: View {
 
                 VStack(spacing: size * 0.02) {
 
-                    if metric.type == .weight {
+                    Text(metric.type.icon)
+                        .font(.system(size: size * 0.30))
 
-                        Image("WeightScale")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(
-                                width: size * 0.30,
-                                height: size * 0.30
-                            )
+                    if metric.type == .energy {
+                        Text(metric.secondaryValue == nil
+                             ? metric.currentValue.replacingOccurrences(of: " ", with: "\n")
+                             : metric.currentValue)
+                            .font(.system(
+                                size: size * (metric.secondaryValue == nil ? 0.13 : 0.26),
+                                weight: .bold
+                            ))
+                            .foregroundStyle(.primary)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.65)
+                            .frame(width: size * 0.56)
+                            .fixedSize(horizontal: false, vertical: true)
 
-                    } else {
-
-                        Text(metric.type.icon)
-                            .font(
-                                .system(
-                                    size: size * 0.30
-                                )
-                            )
-                    }
-
-                    if metric.type == .heart {
+                    } else if metric.type == .heart {
 
                         Text(
                             metric.currentValue
@@ -109,6 +107,16 @@ struct MetricRingCard: View {
                         .minimumScaleFactor(0.8)
                     }
                 }
+                // Keep icon and value aligned with the other rings. The short
+                // energy label occupies the remaining space below the value.
+                if let secondary = metric.secondaryValue {
+                    Text(L10n.text(secondary))
+                        .font(.system(size: size * 0.09, weight: .medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(width: size * 0.48)
+                        .offset(y: size * 0.34)
+                }
             }
             .frame(
                 width: size,
@@ -117,7 +125,7 @@ struct MetricRingCard: View {
 
             // MARK: - Metric Title
 
-            Text(metric.type.title)
+            Text(L10n.text(metric.type.title))
                 .font(
                     .system(
                         size: size * 0.16,

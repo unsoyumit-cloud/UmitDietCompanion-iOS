@@ -983,71 +983,8 @@ struct HeartCard: View {
 
     // MARK: - AI Insight
 
-    private var aiInsightCard:
-        some View {
-
-        VStack(
-            alignment: .leading,
-            spacing: 12
-        ) {
-
-            HStack(
-                spacing: 8
-            ) {
-
-                Text("✨")
-
-                Text("AI Insight")
-                    .font(
-                        .headline
-                    )
-
-            }
-
-            Text(
-                "We're tracking your heart data over time. As more readings become available, we'll look for useful patterns across your heart rate, blood pressure, sleep, activity, and daily habits. 👀"
-            )
-            .font(
-                .subheadline
-            )
-            .foregroundStyle(
-                .primary
-            )
-            .lineSpacing(4)
-            .padding(16)
-            .frame(
-                maxWidth: .infinity,
-                alignment: .leading
-            )
-            .background(
-                Color.blue.opacity(
-                    0.06
-                )
-            )
-            .clipShape(
-                RoundedRectangle(
-                    cornerRadius: 16,
-                    style: .continuous
-                )
-            )
-
-        }
-        .padding(20)
-        .frame(
-            maxWidth: .infinity
-        )
-        .background(
-            Color(
-                .secondarySystemBackground
-            )
-        )
-        .clipShape(
-            RoundedRectangle(
-                cornerRadius: 22,
-                style: .continuous
-            )
-        )
-
+    private var aiInsightCard: some View {
+        EndpointCoachCard(domain: .heart)
     }
 
     // MARK: - Blood Pressure Sheet
@@ -1185,7 +1122,7 @@ struct HeartCard: View {
             spacing: 8
         ) {
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(
                     .caption
                 )
@@ -1280,6 +1217,7 @@ struct HeartCard: View {
     // MARK: - Save Blood Pressure
 
     private func saveBloodPressure() {
+        guard AppHealthSync.isEnabled else { return }
 
         guard
             let systolic =
@@ -1446,6 +1384,7 @@ struct HeartCard: View {
     private func loadHeartRateHistory()
         async {
 
+        guard AppHealthSync.isEnabled else { return }
         let healthKitService =
             HealthKitService()
 
@@ -1566,6 +1505,7 @@ struct HeartCard: View {
             HKQuantityType
     ) async ->
         [HKQuantitySample] {
+        guard AppHealthSync.isEnabled else { return [] }
 
         let healthStore =
             HKHealthStore()

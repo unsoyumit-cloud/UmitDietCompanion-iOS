@@ -1,0 +1,1463 @@
+[
+  {
+    "id": "zindivo-recipe-kiymali-bezelye",
+    "name": "Kıymalı bezelye",
+    "aliases": [
+      "kiymali bezelye"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 100,
+    "ingredients": [
+      {
+        "fdc_id": 170420,
+        "grams": 500
+      },
+      {
+        "fdc_id": 174034,
+        "grams": 150
+      },
+      {
+        "fdc_id": 170440,
+        "grams": 100
+      },
+      {
+        "fdc_id": 170394,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 50
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": "https://yemek.com/tarif/kiymali-bezelye/"
+  },
+  {
+    "id": "zindivo-recipe-etli-bezelye",
+    "name": "Etli bezelye",
+    "aliases": [
+      "etli bezelye",
+      "firinda bezelyeli et"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 100,
+    "ingredients": [
+      {
+        "fdc_id": 170420,
+        "grams": 450
+      },
+      {
+        "fdc_id": 168667,
+        "grams": 200
+      },
+      {
+        "fdc_id": 170440,
+        "grams": 100
+      },
+      {
+        "fdc_id": 170394,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 50
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-zeytinyagli-pirasa",
+    "name": "Zeytinyağlı pırasa",
+    "aliases": [
+      "zeytinyagli pirasa",
+      "pirasa yemegi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 50,
+    "ingredients": [
+      {
+        "fdc_id": 168426,
+        "grams": 650
+      },
+      {
+        "fdc_id": 170394,
+        "grams": 120
+      },
+      {
+        "fdc_id": 168878,
+        "grams": 80
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 50
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 35
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 15
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-zeytinyagli-kereviz",
+    "name": "Zeytinyağlı kereviz",
+    "aliases": [
+      "zeytinyagli kereviz",
+      "kereviz yemegi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 70,
+    "ingredients": [
+      {
+        "fdc_id": 169987,
+        "grams": 600
+      },
+      {
+        "fdc_id": 170394,
+        "grams": 120
+      },
+      {
+        "fdc_id": 170440,
+        "grams": 100
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 35
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 15
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-zeytinyagli-fasulye",
+    "name": "Zeytinyağlı taze fasulye",
+    "aliases": [
+      "zeytinyagli taze fasulye",
+      "zeytinyagli fasulye"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 60,
+    "ingredients": [
+      {
+        "fdc_id": 169141,
+        "grams": 700
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 130
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 35
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 15
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-kabak-yemegi",
+    "name": "Zeytinyağlı kabak yemeği, pirinçsiz",
+    "aliases": [
+      "kabak yemegi",
+      "pirincsiz kabak yemegi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 40,
+    "ingredients": [
+      {
+        "fdc_id": 169292,
+        "grams": 700
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 140
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 70
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 30
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 15
+      },
+      {
+        "fdc_id": 172233,
+        "grams": 5
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-kiymali-kabak",
+    "name": "Kıymalı kabak",
+    "aliases": [
+      "kiymali kabak"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 40,
+    "ingredients": [
+      {
+        "fdc_id": 169292,
+        "grams": 580
+      },
+      {
+        "fdc_id": 174034,
+        "grams": 180
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 100
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-kiymali-karnabahar",
+    "name": "Kıymalı karnabahar",
+    "aliases": [
+      "kiymali karnabahar"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 40,
+    "ingredients": [
+      {
+        "fdc_id": 170397,
+        "grams": 600
+      },
+      {
+        "fdc_id": 174034,
+        "grams": 180
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 80
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-kiymali-fasulye",
+    "name": "Kıymalı taze fasulye",
+    "aliases": [
+      "kiymali taze fasulye"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 40,
+    "ingredients": [
+      {
+        "fdc_id": 169141,
+        "grams": 600
+      },
+      {
+        "fdc_id": 174034,
+        "grams": 180
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 90
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 50
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-karnabahar-yemegi",
+    "name": "Zeytinyağlı karnabahar",
+    "aliases": [
+      "zeytinyagli karnabahar",
+      "karnabahar yemegi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 70,
+    "ingredients": [
+      {
+        "fdc_id": 170397,
+        "grams": 700
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 120
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-mercimek-yemegi",
+    "name": "Yeşil mercimek yemeği",
+    "aliases": [
+      "mercimek yemegi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 150,
+    "ingredients": [
+      {
+        "fdc_id": 172421,
+        "grams": 650
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 70
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 80
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 25
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 25
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-mercimek-eristeli",
+    "name": "Erişteli yeşil mercimek yemeği",
+    "aliases": [
+      "mercimek yemegi eristeli",
+      "eristeli mercimek yemegi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 210,
+    "ingredients": [
+      {
+        "fdc_id": 172421,
+        "grams": 500
+      },
+      {
+        "fdc_id": 169737,
+        "grams": 180
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 25
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 25
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-ispanak-yemegi",
+    "name": "Ispanak yemeği, pirinçli",
+    "aliases": [
+      "ispanak yemegi",
+      "yarim ispanak"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 30,
+    "ingredients": [
+      {
+        "fdc_id": 168463,
+        "grams": 650
+      },
+      {
+        "fdc_id": 168878,
+        "grams": 130
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 80
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-etli-patates",
+    "name": "Etli patates",
+    "aliases": [
+      "etli patates"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 50,
+    "ingredients": [
+      {
+        "fdc_id": 170440,
+        "grams": 550
+      },
+      {
+        "fdc_id": 168667,
+        "grams": 220
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 80
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-sebzeli-tavuk",
+    "name": "Sebzeli tavuk yemeği",
+    "aliases": [
+      "sebzeli tavuk yemegi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 50,
+    "ingredients": [
+      {
+        "fdc_id": 171477,
+        "grams": 350
+      },
+      {
+        "fdc_id": 170440,
+        "grams": 200
+      },
+      {
+        "fdc_id": 170394,
+        "grams": 100
+      },
+      {
+        "fdc_id": 170420,
+        "grams": 100
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 100
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-mantarli-tavuk",
+    "name": "Mantarlı tavuk sote, kremasız",
+    "aliases": [
+      "mantarli tavuk"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 10,
+    "ingredients": [
+      {
+        "fdc_id": 171477,
+        "grams": 400
+      },
+      {
+        "fdc_id": 169252,
+        "grams": 300
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 80
+      },
+      {
+        "fdc_id": 170427,
+        "grams": 80
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 80
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 30
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-kabak",
+    "name": "Yoğurtlu kabak",
+    "aliases": [
+      "yogurtlu kabak"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 169292,
+        "grams": 580
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 400
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-patlican",
+    "name": "Yoğurtlu patlıcan",
+    "aliases": [
+      "yogurtlu patlican"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 169229,
+        "grams": 580
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 400
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-mantar",
+    "name": "Yoğurtlu mantar",
+    "aliases": [
+      "yogurtlu mantar"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 169252,
+        "grams": 580
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 400
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-pazi",
+    "name": "Yoğurtlu pazı",
+    "aliases": [
+      "yogurtlu pazi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 170401,
+        "grams": 580
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 400
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-ispanak",
+    "name": "Yoğurtlu ıspanak",
+    "aliases": [
+      "yogurtlu ispanak"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 168463,
+        "grams": 580
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 400
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-bakla",
+    "name": "Yoğurtlu bakla",
+    "aliases": [
+      "yogurtlu bakla"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 173753,
+        "grams": 580
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 400
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-atom",
+    "name": "Atom, yoğurtlu meze",
+    "aliases": [
+      "atom meze",
+      "atom yogurtlu"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 171304,
+        "grams": 920
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 50
+      },
+      {
+        "fdc_id": 170106,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-havuc-tarator",
+    "name": "Havuç tarator",
+    "aliases": [
+      "havuc tarator",
+      "havuclu yogurtlu salata"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 170394,
+        "grams": 500
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 450
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 30
+      },
+      {
+        "fdc_id": 170187,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-nohutlu-borulce",
+    "name": "Nohutlu börülce, zeytinyağlı",
+    "aliases": [
+      "nohutlu borulce"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 40,
+    "ingredients": [
+      {
+        "fdc_id": 173759,
+        "grams": 450
+      },
+      {
+        "fdc_id": 173757,
+        "grams": 300
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 100
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 30
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-tavuklu-bakliyat-salata",
+    "name": "Tavuklu bakliyat salatası",
+    "aliases": [
+      "tavuklu bakliyatli salata"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 171477,
+        "grams": 250
+      },
+      {
+        "fdc_id": 173757,
+        "grams": 200
+      },
+      {
+        "fdc_id": 172421,
+        "grams": 150
+      },
+      {
+        "fdc_id": 169249,
+        "grams": 130
+      },
+      {
+        "fdc_id": 170457,
+        "grams": 130
+      },
+      {
+        "fdc_id": 168409,
+        "grams": 100
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-ton-balikli-salata",
+    "name": "Ton balıklı salata, az yağlı",
+    "aliases": [
+      "ton balikli salata"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 173709,
+        "grams": 250
+      },
+      {
+        "fdc_id": 169249,
+        "grams": 250
+      },
+      {
+        "fdc_id": 170457,
+        "grams": 200
+      },
+      {
+        "fdc_id": 168409,
+        "grams": 200
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 50
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-coban-salata",
+    "name": "Çoban salata, az yağlı",
+    "aliases": [
+      "coban salata"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 170457,
+        "grams": 450
+      },
+      {
+        "fdc_id": 168409,
+        "grams": 300
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 120
+      },
+      {
+        "fdc_id": 170427,
+        "grams": 70
+      },
+      {
+        "fdc_id": 170416,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-mevsim-salata",
+    "name": "Mevsim salata, az yağlı",
+    "aliases": [
+      "mevsim salata",
+      "yesil salata",
+      "yesillikli salata"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 169249,
+        "grams": 350
+      },
+      {
+        "fdc_id": 170457,
+        "grams": 200
+      },
+      {
+        "fdc_id": 168409,
+        "grams": 200
+      },
+      {
+        "fdc_id": 170393,
+        "grams": 100
+      },
+      {
+        "fdc_id": 169975,
+        "grams": 100
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-bulgur-pilavi",
+    "name": "Bulgur pilavı",
+    "aliases": [
+      "bulgur pilavi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 15,
+    "ingredients": [
+      {
+        "fdc_id": 170287,
+        "grams": 800
+      },
+      {
+        "fdc_id": 170050,
+        "grams": 80
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 50
+      },
+      {
+        "fdc_id": 170459,
+        "grams": 20
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 35
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-pirinc-pilavi",
+    "name": "Pirinç pilavı, tereyağlı",
+    "aliases": [
+      "pirinc pilavi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 10,
+    "ingredients": [
+      {
+        "fdc_id": 168878,
+        "grams": 950
+      },
+      {
+        "fdc_id": 173410,
+        "grams": 40
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-tavuklu-pilav",
+    "name": "Tavuklu pilav",
+    "aliases": [
+      "tavuklu pilav"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 20,
+    "ingredients": [
+      {
+        "fdc_id": 168878,
+        "grams": 700
+      },
+      {
+        "fdc_id": 171477,
+        "grams": 250
+      },
+      {
+        "fdc_id": 173410,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-ton-eriste",
+    "name": "Yoğurtlu ton balıklı erişte",
+    "aliases": [
+      "yogurtlu ton balikli eriste"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 169737,
+        "grams": 500
+      },
+      {
+        "fdc_id": 173709,
+        "grams": 200
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 280
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce or bread is included. Finished weight is assumed; nutrient retention and water loss are not measured. Generic USDA ingredients can differ from Turkish varieties.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-coban-salata-yagsiz",
+    "name": "Çoban salata, yağsız",
+    "aliases": [],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 170457,
+        "grams": 470
+      },
+      {
+        "fdc_id": 168409,
+        "grams": 300
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 120
+      },
+      {
+        "fdc_id": 170427,
+        "grams": 70
+      },
+      {
+        "fdc_id": 170416,
+        "grams": 20
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "No added oil or dressing. Finished ingredient composition totals 1000 g. This is a reference composition, not a measured household recipe.",
+    "reference_recipe_url": null,
+    "oil_free_variant_of": "zindivo-recipe-coban-salata"
+  },
+  {
+    "id": "zindivo-recipe-mevsim-salata-yagsiz",
+    "name": "Mevsim salata, yağsız",
+    "aliases": [],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 169249,
+        "grams": 370
+      },
+      {
+        "fdc_id": 170457,
+        "grams": 200
+      },
+      {
+        "fdc_id": 168409,
+        "grams": 200
+      },
+      {
+        "fdc_id": 170393,
+        "grams": 100
+      },
+      {
+        "fdc_id": 169975,
+        "grams": 100
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; edible ingredient weights in their specified USDA preparation states. Not a measured household recipe.",
+    "assumptions": "No added oil or dressing. Finished ingredient composition totals 1000 g. This is a reference composition, not a measured household recipe.",
+    "reference_recipe_url": null,
+    "oil_free_variant_of": "zindivo-recipe-mevsim-salata"
+  },
+  {
+    "id": "zindivo-recipe-tavuk-sis",
+    "name": "Tavuk şiş, et kısmı",
+    "aliases": [
+      "tavuk sis"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 171477,
+        "grams": 950
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 20
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 10
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; ingredient preparation states are specified by USDA records. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce, bread or garnish. Finished weight is assumed; water loss and nutrient retention are not measured. Cheese and meat types are generic references.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-bademli-tavuk",
+    "name": "Bademli tavuk, kremasız",
+    "aliases": [
+      "bademli tavuk"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 170,
+    "ingredients": [
+      {
+        "fdc_id": 171477,
+        "grams": 500
+      },
+      {
+        "fdc_id": 170567,
+        "grams": 80
+      },
+      {
+        "fdc_id": 169967,
+        "grams": 150
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 80
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; ingredient preparation states are specified by USDA records. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce, bread or garnish. Finished weight is assumed; water loss and nutrient retention are not measured. Cheese and meat types are generic references.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-peynirli-tost",
+    "name": "Peynirli tost, mozzarella referansı",
+    "aliases": [
+      "peynirli tost"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 174924,
+        "grams": 650
+      },
+      {
+        "fdc_id": 170845,
+        "grams": 320
+      },
+      {
+        "fdc_id": 173410,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; ingredient preparation states are specified by USDA records. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce, bread or garnish. Finished weight is assumed; water loss and nutrient retention are not measured. Cheese and meat types are generic references.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-tahinli-piyaz",
+    "name": "Tahinli piyaz",
+    "aliases": [
+      "tahinli piyaz"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 110,
+    "ingredients": [
+      {
+        "fdc_id": 175203,
+        "grams": 600
+      },
+      {
+        "fdc_id": 168604,
+        "grams": 70
+      },
+      {
+        "fdc_id": 170457,
+        "grams": 100
+      },
+      {
+        "fdc_id": 170000,
+        "grams": 60
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 30
+      },
+      {
+        "fdc_id": 167747,
+        "grams": 30
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; ingredient preparation states are specified by USDA records. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce, bread or garnish. Finished weight is assumed; water loss and nutrient retention are not measured. Cheese and meat types are generic references.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-kofte-corbasi",
+    "name": "Yoğurtlu köfte çorbası",
+    "aliases": [
+      "yogurtlu kofte corbasi"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 430,
+    "ingredients": [
+      {
+        "fdc_id": 174034,
+        "grams": 160
+      },
+      {
+        "fdc_id": 168878,
+        "grams": 80
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 300
+      },
+      {
+        "fdc_id": 173410,
+        "grams": 10
+      },
+      {
+        "fdc_id": 168894,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; ingredient preparation states are specified by USDA records. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce, bread or garnish. Finished weight is assumed; water loss and nutrient retention are not measured. Cheese and meat types are generic references.",
+    "reference_recipe_url": null
+  },
+  {
+    "id": "zindivo-recipe-yogurtlu-semizotu",
+    "name": "Yoğurtlu semizotu",
+    "aliases": [
+      "yogurtlu semizotu"
+    ],
+    "final_weight_g": 1000,
+    "water_g": 0,
+    "ingredients": [
+      {
+        "fdc_id": 169274,
+        "grams": 580
+      },
+      {
+        "fdc_id": 171284,
+        "grams": 400
+      },
+      {
+        "fdc_id": 171413,
+        "grams": 20
+      }
+    ],
+    "method": "ingredient_estimate",
+    "weight_basis": "Reference composition of 1000 g finished food; ingredient preparation states are specified by USDA records. Not a measured household recipe.",
+    "assumptions": "All listed oil is consumed. No extra oil, sauce, bread or garnish. Finished weight is assumed; water loss and nutrient retention are not measured. Cheese and meat types are generic references.",
+    "reference_recipe_url": null
+  }
+]

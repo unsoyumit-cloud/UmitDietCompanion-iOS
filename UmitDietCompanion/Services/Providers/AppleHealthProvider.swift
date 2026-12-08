@@ -528,16 +528,41 @@ final class AppleHealthProvider: HealthDataProvider {
 
     // MARK: - Incremental Raw Sleep Collection
 
-    /// Collects raw sleep-analysis samples for L1 persistence during a normal refresh.
-    /// The existing fetchDailyMetrics path remains temporarily available to HealthStore
-    /// while sleep screens are migrated to L2Repository.
-    func fetchSleepRawSamples(
-        from startDate: Date,
-        to endDate: Date
-    ) async throws -> [ActivityRawSample] {
-        guard startDate < endDate else { return [] }
+    func fetchSleepChanges(anchor: String?, initialImportStart: Date) async throws
+        -> (samples: [ActivityRawSample], deletedIDs: Set<UUID>, nextAnchor: String) {
         try await healthKit.requestAuthorization()
-        return try await fetchRawSleepSamples(from: startDate, to: endDate)
+        let previous: HKQueryAnchor?
+        if let anchor {
+            guard let data = Data(base64Encoded: anchor),
+                  let decoded = try NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: data) else {
+                throw CocoaError(.coderReadCorrupt)
+            }
+            previous = decoded
+        } else {
+            previous = nil
+        }
+
+        // Keep the predicate stable. Limit the initial import locally, then
+        // accept incremental changes even when their dates are historical.
+        let query = HKAnchoredObjectQueryDescriptor(
+            predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis))],
+            anchor: previous
+        )
+        let result = try await query.result(for: HKHealthStore())
+        let samples = result.addedSamples.filter {
+            previous != nil || $0.endDate > initialImportStart
+        }.map { sample in
+            ActivityRawSample(
+                id: sample.uuid, metricType: HKCategoryTypeIdentifier.sleepAnalysis.rawValue,
+                value: Double(sample.value), unit: "HKCategoryValueSleepAnalysis",
+                startDate: sample.startDate, endDate: sample.endDate,
+                sourceName: sample.sourceRevision.source.name,
+                sourceBundleIdentifier: sample.sourceRevision.source.bundleIdentifier,
+                metadataJSON: Self.metadataJSON(sample.metadata)
+            )
+        }
+        let next = try NSKeyedArchiver.archivedData(withRootObject: result.newAnchor, requiringSecureCoding: true)
+        return (samples, Set(result.deletedObjects.map(\.uuid)), next.base64EncodedString())
     }
 
     // MARK: - Historical Raw Sleep Categories

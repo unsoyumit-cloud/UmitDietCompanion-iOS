@@ -1,0 +1,13 @@
+{
+  "version": "2026.11.06.1",
+  "owner": "Zindivo",
+  "food_count": "271",
+  "recipe_count": "177",
+  "data_license": "USDA ingredient/reference facts: CC0-1.0; original Zindivo reference compositions.",
+  "source_release": "USDA SR Legacy April 2018",
+  "personal_records_included": "false",
+  "research_tables_included": "false",
+  "units": "All nutrient values per 100 g edible food. No implicit g/ml conversion.",
+  "recipe_notice": "Recipe nutrition and serving weights are estimates, not measured household recipes.",
+  "sha256": "7faf0029ede63bdea600369cc6f961978e75acdeadfac04fbd585a7994ef5d74"
+}

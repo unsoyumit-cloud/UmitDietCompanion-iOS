@@ -49,10 +49,10 @@ struct SleepMetricTrendChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(title).font(.headline)
+                Text(L10n.text(title)).font(.headline)
                 Picker("Period", selection: $period) {
                     ForEach(Period.allCases) { item in
-                        Text(item.rawValue).tag(item)
+                        Text(L10n.text(item.rawValue)).tag(item)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -147,7 +147,7 @@ struct SleepMetricTrendChart: View {
 
     private func stat(title: String, value: Double?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
+            Text(L10n.text(title))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(value.map(formatted) ?? "—")

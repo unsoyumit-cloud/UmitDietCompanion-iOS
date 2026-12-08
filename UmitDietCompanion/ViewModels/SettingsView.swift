@@ -19,6 +19,11 @@ struct SettingsView: View {
     @AppStorage(PreferredHealthDevice.defaultsKey)
     private var preferredHealthDevice = PreferredHealthDevice.automatic.rawValue
 
+    @AppStorage(AppHealthSync.key) private var appleHealthSync = true
+    @AppStorage(LocalDataReset.pendingKey) private var resetPending = false
+    @State private var confirmReset = false
+    @AppStorage(AppLanguage.defaultsKey) private var appLanguage = AppLanguage.system.rawValue
+
     // MARK: - Initialization
 
     init(profile: UserProfile) {
@@ -38,6 +43,24 @@ struct SettingsView: View {
     var body: some View {
 
         Form {
+
+            Section {
+                NavigationLink {
+                    AccountView()
+                } label: {
+                    Label("Zindivo Account", systemImage: "person.crop.circle")
+                }
+            }
+
+            Section("Language") {
+                Picker("App language", selection: $appLanguage) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(L10n.text(language.title)).tag(language.rawValue)
+                    }
+                }
+                Text("Changes apply immediately. System default follows your iPhone language.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
 
             // MARK: Personal
 
@@ -160,6 +183,8 @@ struct SettingsView: View {
 
             Section("Goals") {
 
+                MonthlyEnergyGoalPicker(value: $viewModel.monthlyWeightLossGoal)
+
                 HStack {
 
                     Text("Target Weight")
@@ -183,13 +208,7 @@ struct SettingsView: View {
                     Text("kg")
                 }
 
-                Button(
-                    "Start New Goal"
-                ) {
 
-                    // Goal history will be connected
-                    // in the next step.
-                }
             }
 
             // MARK: Lifestyle
@@ -443,139 +462,70 @@ struct SettingsView: View {
                 )
             }
             
-            // MARK: Connected Health Sources
-
             Section("Connected Health Sources") {
-
-                Button {
-                    // Apple Health connection details
-                } label: {
-                    HStack(spacing: 12) {
-
-                        Image(systemName: "heart.fill")
-                            .font(.title3)
-                            .frame(width: 28)
-
-                        VStack(
-                            alignment: .leading,
-                            spacing: 2
-                        ) {
-                            Text("Apple Health")
-
-                            Text("Connected")
-                                .font(.caption)
+                NavigationLink {
+                    Form {
+                        Section("Sync") {
+                            Toggle("Sync with Apple Health", isOn: $appleHealthSync)
+                            Text("Turning sync off stops new Apple Health reads and writes in Zindivo. Previously imported data stays on this device.")
                                 .foregroundStyle(.secondary)
                         }
-
-                        Spacer()
-
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
+                        Section("Manage access") {
+                            Text("Open the Health app, tap your profile picture, then Apps and Services. Choose Zindivo to review or change the data it can read.")
+                        }
+                        Section("Data availability") {
+                            Text("Health data shown in Zindivo depends on the permissions and measurements available on this device.")
+                        }
+                    }
+                    .navigationTitle("Apple Health")
+                } label: {
+                    LabeledContent {
+                        Text(appleHealthSync ? "Sync on" : "Sync off")
+                    } label: {
+                        Label("Apple Health", systemImage: "heart.fill")
                     }
                 }
-                .buttonStyle(.plain)
 
                 NavigationLink {
                     GarminConnectView()
                 } label: {
-                    HStack(spacing: 12) {
-
-                        Image(systemName: "figure.run")
-                            .font(.title3)
-                            .frame(width: 28)
-
-                        VStack(
-                            alignment: .leading,
-                            spacing: 2
-                        ) {
-                            Text("Garmin Connect")
-
-                            Text("Not Connected")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Spacer()
+                    LabeledContent {
+                        Text(GarminConnectClient.shared.isAuthenticated ? "Connected" : "Not connected")
+                    } label: {
+                        Label("Garmin Connect", systemImage: "figure.run")
                     }
                 }
-
-                Button {
-                    // Zepp Life connection will be added later
+            }
+            Section("Notifications") {
+                NavigationLink { DailyReviewSettingsView() } label: {
+                    Label("Daily review", systemImage: "doc.text")
+                }
+                NavigationLink {
+                    ReminderSettingsView()
                 } label: {
-                    HStack(spacing: 12) {
-
-                        Image(systemName: "waveform.path.ecg")
-                            .font(.title3)
-                            .frame(width: 28)
-
-                        VStack(
-                            alignment: .leading,
-                            spacing: 2
-                        ) {
-                            Text("Zepp Life")
-
-                            Text("Not Connected")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Spacer()
-
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(.secondary)
-                    }
+                    Label("Water & Meal Reminders", systemImage: "bell")
                 }
-                .buttonStyle(.plain)
             }
-            
-            // MARK: Preferences
-
-            Section("Preferences") {
-
-                Toggle(
-                    "Notifications",
-                    isOn:
-                        .constant(
-                            viewModel
-                                .updatedProfile
-                                .preferences
-                                .notificationsEnabled
-                        )
-                )
-
-                Toggle(
-                    "Use Metric System",
-                    isOn:
-                        .constant(
-                            viewModel
-                                .updatedProfile
-                                .preferences
-                                .useMetricSystem
-                        )
-                )
-
-                Toggle(
-                    "Short Coach Messages",
-                    isOn:
-                        .constant(
-                            viewModel
-                                .updatedProfile
-                                .preferences
-                                .prefersShortMessages
-                        )
-                )
-
-                Toggle(
-                    "Coach Emojis",
-                    isOn:
-                        .constant(
-                            viewModel
-                                .updatedProfile
-                                .preferences
-                                .prefersEmoji
-                        )
-                )
+            Section("Location Suggestions") {
+                NavigationLink {
+                    MarketCoachSettingsView()
+                } label: {
+                    Label("Grocery Suggestions", systemImage: "cart")
+                }
             }
+            Section("Privacy") {
+                Button("Delete My Data", role: .destructive) { confirmReset = true }
+            }
+        }
+        .alert("Delete all Zindivo data?", isPresented: $confirmReset) {
+            Button("Delete My Data", role: .destructive) {
+                resetPending = true
+                MarketCoachService.shared.configure()
+                Task { await ReminderService.shared.refresh() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This permanently deletes your Zindivo records, settings and saved Garmin sign-in from this device when you reopen the app. Your original Apple Health and Garmin records stay in those services.")
         }
         .onChange(of: preferredHealthDevice) { _ in
             Task { await HealthStore.shared.refresh() }
@@ -636,7 +586,7 @@ struct SettingsView: View {
 
         HStack {
 
-            Text(title)
+            Text(L10n.text(title))
 
             Spacer()
 

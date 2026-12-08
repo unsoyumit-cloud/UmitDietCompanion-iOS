@@ -1,1 +1,11 @@
 .DS_Store
+
+# Private local imports: diet history, source documents, and personal images.
+/LocalData/
+
+__pycache__/
+
+*.py[cod]
+
+# Local Firebase project configuration.
+/UmitDietCompanion/GoogleService-Info.plist

@@ -41,7 +41,7 @@ struct LiquidsCard: View {
                 height: 54
             )
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(
                     .system(
                         size: 19,

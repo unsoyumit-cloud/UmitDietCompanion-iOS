@@ -9,7 +9,15 @@ struct MealDetailView: View {
 
     // MARK: - Input
 
-    let meal: Meal
+    @State private var meal: Meal
+    @State private var showingEdit = false
+    @State private var editedType: MealType
+    @State private var editError: String?
+
+    init(meal: Meal) {
+        _meal = State(initialValue: meal)
+        _editedType = State(initialValue: meal.type)
+    }
 
     // MARK: - State
 
@@ -42,9 +50,67 @@ struct MealDetailView: View {
         )
         .navigationTitle("Meal")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Edit") {
+                    editedType = meal.type
+                    editError = nil
+                    showingEdit = true
+                }
+            }
+        }
+        .sheet(isPresented: $showingEdit) {
+            if let items = CatalogMealBuilder.editableItems(from: analysis?.nutrition, foods: FoodCatalogStore.shared.foods) {
+                MealEntryView(editingMeal: meal, initialItems: items) { updated in
+                    meal = updated
+                    analysis = PersistenceService.loadMealAnalysis(for: updated.id)
+                }
+            } else {
+            NavigationStack {
+                Form {
+                    Section("Meal type") {
+                        Picker("Meal", selection: $editedType) {
+                            ForEach([MealType.breakfast, .lunch, .dinner, .snack], id: \.rawValue) { type in
+                                Text(L10n.text(type.rawValue.capitalized)).tag(type)
+                            }
+                        }.pickerStyle(.inline)
+                    }
+                    Section {
+                        Text("Foods, portions, nutrition values and the original date are preserved.")
+                            .foregroundStyle(.secondary)
+                    }
+                    if let editError { Text(editError).foregroundStyle(.red) }
+                }
+                .navigationTitle("Edit Meal")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { showingEdit = false }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") { saveMealType() }
+                            .disabled(editedType == meal.type)
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
+            }
+        }
+
         .task {
             await waitForAnalysis()
         }
+    }
+
+    private func saveMealType() {
+        guard PersistenceService.updateMealType(id: meal.id, type: editedType) else {
+            editError = "Couldn't save the change. Please try again."
+            return
+        }
+        meal = Meal(id: meal.id, type: editedType, source: meal.source,
+                    foodDescription: meal.foodDescription, createdAt: meal.createdAt)
+        MealLogState.shared.didChange()
+        showingEdit = false
     }
 
     // MARK: - Meal Header
@@ -489,7 +555,7 @@ struct MealDetailView: View {
             )
 
             Text(
-                "We couldn't analyze this meal right now."
+                "This older meal has no saved nutrition. Add it again using the Food Library to calculate its nutrition offline."
             )
             .font(
                 .subheadline
@@ -497,6 +563,7 @@ struct MealDetailView: View {
             .foregroundStyle(
                 .secondary
             )
+
         }
         .padding()
         .frame(
@@ -517,57 +584,8 @@ struct MealDetailView: View {
     // MARK: - Wait For Analysis
 
     private func waitForAnalysis() async {
-
-        isLoading =
-            true
-
-        for _ in 0..<120 {
-
-            if Task.isCancelled {
-                return
-            }
-
-            if let loadedAnalysis =
-                PersistenceService
-                    .loadMealAnalysis(
-                        for:
-                            meal.id
-                    ) {
-
-                analysis =
-                    loadedAnalysis
-                
-                print(
-                    "🍴 Component nutrition count:",
-                    loadedAnalysis.nutrition?
-                        .componentNutrition?
-                        .count as Any
-                )
-
-                isLoading =
-                    false
-
-                print(
-                    "✅ MealDetailView analysis loaded:",
-                    meal.id.uuidString
-                )
-
-                return
-            }
-
-            try? await Task.sleep(
-                nanoseconds:
-                    500_000_000
-            )
-        }
-
-        isLoading =
-            false
-
-        print(
-            "⚠️ MealDetailView analysis timeout:",
-            meal.id.uuidString
-        )
+        analysis = PersistenceService.loadMealAnalysis(for: meal.id)
+        isLoading = false
     }
     // MARK: - Meal Type
 
@@ -638,6 +656,12 @@ struct MealDetailView: View {
             spacing:
                 8
         ) {
+
+            if let sourceName = component.sourceName {
+                if let sourceURL = component.sourceURL, let url = URL(string: sourceURL) {
+                    Link("\(sourceName) · estimated", destination: url).font(.caption)
+                } else { Text(sourceName).font(.caption).foregroundStyle(.secondary) }
+            }
 
             HStack(
                 spacing:
@@ -738,13 +762,13 @@ struct MealDetailView: View {
 
     private func breakdownValue(
         _ value:
-            Double,
+            Double?,
         label:
             String
     ) -> some View {
 
         Text(
-            "\(formattedNumber(value))g \(label)"
+            value.map { "\(formattedNumber($0))g \(label)" } ?? "— \(label)"
         )
         .font(
             .caption

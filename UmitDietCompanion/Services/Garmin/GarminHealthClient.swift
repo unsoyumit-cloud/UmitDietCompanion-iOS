@@ -35,6 +35,7 @@ final class GarminHealthClient {
         cancelled=\(Task.isCancelled)
         """)
 
+        let session = await GarminConnectClient.shared.session
         let token: String
         print("🧪 [GARMIN-HTTP \(requestID)] BEFORE token cancelled=\(Task.isCancelled)")
         do {
@@ -122,6 +123,9 @@ final class GarminHealthClient {
             throw error
         }
 
+        guard await GarminConnectClient.shared.session == session else {
+            throw GarminAuthenticationError.notAuthenticated
+        }
         let (data, response) = result
 
         guard let httpResponse =
@@ -267,6 +271,12 @@ final class GarminHealthClient {
         }
     }
 
+    /// HTTP 204/empty bodies are valid no-data outcomes, not malformed JSON.
+    static func decodeNightMetricsObject(from data: Data) throws -> [String: Any]? {
+        guard !data.isEmpty else { return nil }
+        return try JSONSerialization.jsonObject(with: data) as? [String: Any]
+    }
+
     /// Fetches last-night metrics directly from Garmin Connect and persists the
     /// untouched JSON through `get(path:queryItems:)`. Apple Health remains the
     /// preferred source when it actually has a value; HealthStore applies Garmin
@@ -279,9 +289,12 @@ final class GarminHealthClient {
         // HRV is date-addressed and does not depend on the Garmin display name.
         do {
             let data = try await get(path: "/hrv-service/hrv/\(dateString)")
-            let root = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            hrvSummary = root?["hrvSummary"] as? [String: Any]
-            print("✅ Garmin NightMetrics HRV response parsed for \(dateString).")
+            if let root = try Self.decodeNightMetricsObject(from: data) {
+                hrvSummary = root["hrvSummary"] as? [String: Any]
+                print("✅ Garmin NightMetrics HRV response parsed for \(dateString).")
+            } else {
+                print("ℹ️ Garmin NightMetrics HRV: no data for \(dateString).")
+            }
         } catch {
             print("⚠️ Garmin NightMetrics HRV fetch failed: \(error)")
         }
@@ -298,9 +311,13 @@ final class GarminHealthClient {
                     path: "/wellness-service/wellness/dailySleepData/\(displayName)",
                     queryItems: [URLQueryItem(name: "date", value: dateString)]
                 )
-                let root = try JSONSerialization.jsonObject(with: sleepData) as? [String: Any]
-                sleepDTO = root?["dailySleepDTO"] as? [String: Any]
-                print("✅ Garmin NightMetrics sleep response parsed for \(dateString).")
+                if let root = try Self.decodeNightMetricsObject(from: sleepData) {
+                    sleepDTO = (root["dailySleepDTO"] as? [String: Any])
+                        ?? (root["dailySleepDTO"] as? [[String: Any]])?.first
+                    print("✅ Garmin NightMetrics sleep response parsed for \(dateString).")
+                } else {
+                    print("ℹ️ Garmin NightMetrics sleep: no data for \(dateString).")
+                }
             } else {
                 print("⚠️ Garmin NightMetrics sleep fetch skipped: no displayName/userName.")
             }
@@ -354,14 +371,6 @@ final class GarminHealthClient {
         cancelled=\(Task.isCancelled)
         """)
         print("🔄 Garmin Dashboard L1 refresh started for: \(dateString)")
-
-        // Daily summary is fetched independently of the user's display name.
-        do {
-            _ = try await fetchDailySummary(date: date)
-            print("✅ Garmin L1 daily summary fetched and persisted.")
-        } catch {
-            print("❌ Garmin L1 daily summary refresh failed: \(error)")
-        }
 
         // The daily heart-rate endpoint requires Garmin's displayName.
         do {
@@ -1449,17 +1458,33 @@ final class GarminHealthClient {
     /// This does not add production scheduling/synchronization. It performs one test run
     /// across current data and a 28-calendar-day history wherever the endpoint is date-scoped.
 
-    // MARK: - Initial 28-Day Historical Backfill
+    // MARK: - 28-Day Historical Maintenance
 
-    /// One-time/manual initial collection. Normal dashboard refresh cadence is
-    /// untouched. Existing date-indexed records are skipped; empty or failed
+    /// Periodic gap filling. Existing date-indexed records are skipped. Empty or failed
     /// responses never delete or replace previously saved records.
-    func runInitialHistoricalBackfill28Days(endDate: Date = Date()) async {
+    func backfillMissingHistory28Days(endDate: Date, session: UUID) async throws {
+        func checkSession() async throws {
+            try Task.checkCancellation()
+            guard await GarminConnectClient.shared.session == session else {
+                throw GarminAuthenticationError.notAuthenticated
+            }
+        }
+
+        func checkRecoverable(_ error: Error) async throws {
+            try await checkSession()
+            if error is URLError || error is GarminAuthenticationError { throw error }
+            if case let GarminHealthClientError.httpError(status, _) = error,
+               status == 401 || status == 429 || status >= 500 {
+                throw error
+            }
+        }
+
+        try await checkSession()
         let calendar = Calendar.current
         let normalizedEnd = calendar.startOfDay(for: endDate)
         guard let startDate = calendar.date(byAdding: .day, value: -27, to: normalizedEnd) else {
             print("❌ Could not calculate initial 28-day Garmin backfill range.")
-            return
+            throw GarminHealthClientError.invalidResponse
         }
 
         let startString = Self.dateFormatter.string(from: startDate)
@@ -1474,18 +1499,11 @@ final class GarminHealthClient {
         print("===================================")
 
         let profilePath = "/userprofile-service/socialProfile"
-        var displayName: String?
-        do {
-            let data = try await get(path: profilePath)
-            let profile = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            displayName = (profile?["displayName"] as? String) ?? (profile?["userName"] as? String)
-        } catch {
-            print("❌ Backfill stopped: Garmin profile lookup failed: \(error)")
-            return
-        }
-        guard let displayName, !displayName.isEmpty else {
-            print("❌ Backfill stopped: Garmin displayName/userName unavailable.")
-            return
+        let data = try await get(path: profilePath)
+        let profile = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        guard let displayName = (profile?["displayName"] as? String) ?? (profile?["userName"] as? String),
+              !displayName.isEmpty else {
+            throw GarminHealthClientError.invalidResponse
         }
 
         var fetched = 0
@@ -1512,7 +1530,8 @@ final class GarminHealthClient {
             }
         }
 
-        func fetchDay(label: String, endpoint: String, date: String, queryItems: [URLQueryItem] = []) async {
+        func fetchDay(label: String, endpoint: String, date: String, queryItems: [URLQueryItem] = []) async throws {
+            try await checkSession()
             if alreadyIndexed(endpoint: endpoint, date: date) {
                 skipped += 1
                 return
@@ -1528,27 +1547,28 @@ final class GarminHealthClient {
                     print("⚠️ BACKFILL RESPONSE RECEIVED BUT DATE INDEX NOT VERIFIED:", label, date)
                 }
             } catch {
+                try await checkRecoverable(error)
                 failed += 1
                 print("❌ BACKFILL FAILED:", label, date, error)
             }
             // Keep requests serial and give Garmin's API a small breathing gap.
-            try? await Task.sleep(nanoseconds: 100_000_000)
+            try await Task.sleep(for: .milliseconds(100))
         }
 
         for day in days {
-            await fetchDay(
+            try await fetchDay(
                 label: "Daily Summary",
                 endpoint: dailySummaryPath,
                 date: day,
                 queryItems: [URLQueryItem(name: "calendarDate", value: day)]
             )
-            await fetchDay(
+            try await fetchDay(
                 label: "Heart Rate",
                 endpoint: "/wellness-service/wellness/dailyHeartRate/\(displayName)",
                 date: day,
                 queryItems: [URLQueryItem(name: "date", value: day)]
             )
-            await fetchDay(
+            try await fetchDay(
                 label: "Sleep",
                 endpoint: "/wellness-service/wellness/dailySleepData/\(displayName)",
                 date: day,
@@ -1567,23 +1587,26 @@ final class GarminHealthClient {
                 ("Health Age", "/fitnessage-service/fitnessage/\(day)")
             ]
             for (label, endpoint) in dateEndpoints {
-                await fetchDay(label: label, endpoint: endpoint, date: day)
+                try await fetchDay(label: label, endpoint: endpoint, date: day)
             }
         }
 
         // Steps supports a maximum 28-day range and is intentionally queried
         // once as a range endpoint; its per-day objects are indexed from JSON.
         let stepsPath = "/usersummary-service/stats/steps/daily/\(startString)/\(endString)"
+        try await checkSession()
         do {
             _ = try await get(path: stepsPath)
             print("✅ BACKFILL RANGE RESPONSE RECEIVED: Steps \(startString) → \(endString)")
         } catch {
+            try await checkRecoverable(error)
             failed += 1
             print("❌ BACKFILL RANGE FAILED: Steps", error)
         }
 
         // Resting heart rate is exposed as metricId=60 and may return multiple
         // date-bearing records for the requested range.
+        try await checkSession()
         do {
             _ = try await get(
                 path: "/userstats-service/wellness/daily/\(displayName)",
@@ -1595,6 +1618,7 @@ final class GarminHealthClient {
             )
             print("✅ BACKFILL RANGE RESPONSE RECEIVED: Resting Heart Rate")
         } catch {
+            try await checkRecoverable(error)
             failed += 1
             print("❌ BACKFILL RANGE FAILED: Resting Heart Rate", error)
         }

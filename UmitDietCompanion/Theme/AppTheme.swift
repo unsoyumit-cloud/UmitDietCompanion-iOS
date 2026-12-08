@@ -147,4 +147,19 @@ enum AppTheme {
                 .opacity(0.06)
         }
     }
+    enum BodyBattery {
+        static func color(for level: Int) -> Color {
+            switch level {
+            case ...20: return Color(red: 0.95, green: 0.34, blue: 0.34)
+            case ...70: return Color(red: 1, green: 0.75, blue: 0.08)
+            default: return Color(red: 0.18, green: 0.77, blue: 0.34)
+            }
+        }
+
+        static func background(for level: Int?) -> Color {
+            guard let level else { return Color.secondary.opacity(0.06) }
+            return color(for: level).opacity(0.06)
+        }
+    }
+
 }

@@ -782,7 +782,7 @@ struct StepsDetailView: View {
                     .headline
                 )
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(
                     .caption
                 )

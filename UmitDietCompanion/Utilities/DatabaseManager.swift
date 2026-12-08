@@ -21,7 +21,7 @@ final class DatabaseManager {
         "UmitDietCompanion.sqlite"
 
     private let currentSchemaVersion =
-        13
+        16
 
     // MARK: - Database
 
@@ -596,15 +596,15 @@ final class DatabaseManager {
 
                 meal_id TEXT PRIMARY KEY,
 
-                calories REAL NOT NULL,
+                calories REAL,
 
-                protein REAL NOT NULL,
+                protein REAL,
 
-                carbohydrates REAL NOT NULL,
+                carbohydrates REAL,
 
-                fat REAL NOT NULL,
+                fat REAL,
 
-                fiber REAL NOT NULL,
+                fiber REAL,
 
                 confidence TEXT NOT NULL,
 
@@ -722,6 +722,60 @@ final class DatabaseManager {
             }
         }
 
+        if version < 14 && !columnExists(table: "user_profile_history", column: "monthly_weight_loss_goal") {
+            guard execute("ALTER TABLE user_profile_history ADD COLUMN monthly_weight_loss_goal REAL NOT NULL DEFAULT 0;") else { return false }
+        }
+
+        if version < 15 {
+            guard migrateToVersion15() else { return false }
+        }
+        if version < 16 {
+            guard migrateToVersion16() else { return false }
+        }
+        return true
+    }
+
+    private func migrateToVersion16() -> Bool {
+        execute("""
+        CREATE TABLE IF NOT EXISTS custom_foods (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            calories_per100g REAL NOT NULL,
+            protein_per100g REAL NOT NULL,
+            carbohydrates_per100g REAL NOT NULL,
+            fat_per100g REAL NOT NULL,
+            fiber_per100g REAL,
+            payload TEXT NOT NULL,
+            created_at REAL NOT NULL
+        );
+        """)
+    }
+
+    private func migrateToVersion15() -> Bool {
+        // Rebuild in one transaction so absent nutrients remain SQL NULL.
+        let sql = """
+        BEGIN IMMEDIATE;
+        CREATE TABLE meal_analysis_nullable (
+            meal_id TEXT PRIMARY KEY REFERENCES meals(id) ON DELETE CASCADE,
+            calories REAL, protein REAL, carbohydrates REAL, fat REAL, fiber REAL,
+            confidence TEXT NOT NULL,
+            protein_score INTEGER NOT NULL, fiber_score INTEGER NOT NULL, overall_score INTEGER NOT NULL,
+            detected_foods_json TEXT NOT NULL, component_nutrition_json TEXT
+        );
+        INSERT INTO meal_analysis_nullable
+        SELECT meal_id, calories, protein, carbohydrates, fat, fiber, confidence,
+               protein_score, fiber_score, overall_score, detected_foods_json, component_nutrition_json
+        FROM meal_analysis;
+        DROP TABLE meal_analysis;
+        ALTER TABLE meal_analysis_nullable RENAME TO meal_analysis;
+        CREATE INDEX idx_meal_analysis_meal_id ON meal_analysis(meal_id);
+        COMMIT;
+        """
+        guard execute(sql) else {
+            _ = execute("ROLLBACK;")
+            return false
+        }
         return true
     }
 

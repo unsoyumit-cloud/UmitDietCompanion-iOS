@@ -1,0 +1,7 @@
+# Meal contents editing and bread search
+
+Meal Detail → Edit now opens the food/portion editor for records with a complete saved gram-level breakdown. Existing component quantities, nutrients and provenance are restored from the saved record; a catalog update cannot silently change previously logged nutrition. Users can add/remove foods, change amounts or meal type, and save back to the same meal ID and original timestamp/source. A transaction updates the meal description/type and analysis together. Successful changes publish MealLogState revision so energy calculations refresh. Legacy meals without reconstructable gram-level components retain the safe meal-type-only editor.
+
+Food searches now span all categories even when opened from a Main dish or Soup row; the screen explicitly says Searching all categories. Existing bread entries become discoverable without changing the category picker first. Added Tombik ekmek (pita referansı), using the existing USDA white-pita reference (174915) as an explicit generic proxy, not a measured Turkish tombik recipe. Grams are required; no assumed piece mass. The packaged library is version 2026.11.06.3 with 273 entries.
+
+Validation: 71 catalog/persistence checks, including edit identity/date/source, preserved stored nutrition, adding/removing food, portion changes, exactly-once calorie replacement, update notifications and transactional rollback on failed analysis writes. 296 food-library checks passed.

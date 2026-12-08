@@ -1,0 +1,15 @@
+{
+  "version": "2026.12.08.1",
+  "owner": "Zindivo",
+  "food_count": "393",
+  "recipe_count": "262",
+  "user_provided_count": "1",
+  "manufacturer_label_count": "4",
+  "data_license": "USDA facts: CC0-1.0; CoFID 2021: Open Government Licence v3.0 (contains public sector information); original Zindivo recipe estimates; attributed manufacturer facts; user-provided references.",
+  "source_release": "USDA SR Legacy April 2018; Public Health England CoFID 2021 red split lentils",
+  "personal_records_included": "false",
+  "research_tables_included": "false",
+  "units": "All nutrient values per 100 g edible food. No implicit g/ml conversion.",
+  "recipe_notice": "Recipe nutrition and serving weights are estimates, not measured household recipes.",
+  "sha256": "1fcda6af94af1d38b66451bf2af73dfaaacd2c1e0cc7d922fdb5e1bba157c6f3"
+}

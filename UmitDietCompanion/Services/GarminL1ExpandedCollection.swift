@@ -1,6 +1,6 @@
 //
 // GarminL1ExpandedCollection.swift
-// Ümit Diet Companion — expanded Garmin L1 collection/discovery
+// Zindivo — expanded Garmin L1 collection/discovery
 //
 // Collects raw Garmin responses through GarminHealthClient.
 // No L2 records or Apple Health data are modified.

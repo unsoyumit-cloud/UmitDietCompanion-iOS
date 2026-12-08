@@ -387,176 +387,50 @@ struct HealthScoreCalculator {
 
     // MARK: - Sleep
 
-    /// Sleep internal score = 100.
-    ///
-    /// Timing   = 50
-    /// Duration = 33
-    /// Quality  = 17
-    ///
-    /// Timing is based on the user's actual sleep overlap
-    /// with the 00:00–03:00 window.
-    ///
-    /// Timing curve:
-    ///
-    /// Sleep start <= 00:00 → 50
-    /// Sleep start 01:00    → 40
-    /// Sleep start 02:00    → 25
-    /// Sleep start 03:00+   → 0
-    ///
-    /// Between thresholds the score changes linearly.
-    ///
-    /// Prime Sleep represents the actual amount of sleep
-    /// inside the 00:00–03:00 window.
-    ///
-    /// Duration:
-    /// 7 hours or more = full 33 points.
-    ///
-    /// Quality:
-    /// HRV, SpO2 and Respiratory Rate are reserved for the
-    /// quality component. Missing data does not punish the user.
-
+    /// Sleep score v2. Components with unavailable inputs are excluded from
+    /// the denominator. Night metrics require seven prior valid same-source nights.
     static func sleepScore(
         sleepHours: Double,
-        primeSleepHours: Double,
-        hasHRVData: Bool,
-        hrv: Double,
-        hasSpO2Data: Bool,
-        spo2: Double,
-        hasRespiratoryRateData: Bool,
-        respiratoryRate: Double
+        primeSleepHours: Double?,
+        remMinutes: Double?,
+        hrv: Double?,
+        hrvBaseline: Double?,
+        heartRate: Double?,
+        heartRateBaseline: Double?
     ) -> Int {
-
-        // MARK: - Timing
-
-        let primeHours =
-            min(
-                max(
-                    primeSleepHours,
-                    0
-                ),
-                3.0
-            )
-
-        let timingPoints: Double
-
-        if primeHours >= 3.0 {
-
-            // Sleep started at or before 00:00.
-            timingPoints = 50.0
-
-        } else if primeHours >= 2.0 {
-
-            // 00:00–01:00 sleep start:
-            // 3h prime sleep = 50
-            // 2h prime sleep = 40
-
-            timingPoints =
-                40.0 +
-                (
-                    (
-                        primeHours -
-                        2.0
-                    ) /
-                    1.0
-                ) * 10.0
-
-        } else if primeHours >= 1.0 {
-
-            // 01:00–02:00 sleep start:
-            // 2h prime sleep = 40
-            // 1h prime sleep = 25
-
-            timingPoints =
-                25.0 +
-                (
-                    (
-                        primeHours -
-                        1.0
-                    ) /
-                    1.0
-                ) * 15.0
-
-        } else {
-
-            // 02:00–03:00 sleep start:
-            // 1h prime sleep = 25
-            // 0h prime sleep = 0
-
-            timingPoints =
-                primeHours * 25.0
+        guard sleepHours.isFinite, sleepHours > 0 else { return 0 }
+        var earned = min(sleepHours / 7, 1) * 30
+        var available = 30.0
+        if let primeSleepHours, primeSleepHours.isFinite {
+            let hours = min(max(primeSleepHours, 0), 3)
+            let timing: Double
+            if hours >= 2 {
+                timing = 24 + (hours - 2) * 6
+            } else if hours >= 1 {
+                timing = 15 + (hours - 1) * 9
+            } else {
+                timing = hours * 15
+            }
+            earned += timing
+            available += 30
         }
-
-        // MARK: - Duration
-
-        // 7 hours or more = full 33 points.
-        //
-        // This is continuous, so 6h58m is only marginally
-        // below 7h rather than being treated as a hard failure.
-
-        let durationPoints =
-            min(
-                max(
-                    sleepHours / 7.0,
-                    0
-                ),
-                1.0
-            ) * 33.0
-
-        // MARK: - Quality
-
-        // Quality has 17 points reserved for:
-        // HRV, SpO2 and Respiratory Rate.
-        //
-        // These signals are currently not scored because
-        // HealthKit is returning no data for them.
-        //
-        // Missing data must not punish the user.
-
-        _ = hasHRVData
-        _ = hrv
-        _ = hasSpO2Data
-        _ = spo2
-        _ = hasRespiratoryRateData
-        _ = respiratoryRate
-
-        // Currently available:
-        // Timing   = 50
-        // Duration = 33
-        //
-        // Quality = 17 is reserved until reliable data and
-        // formal thresholds are implemented.
-
-        let availablePoints =
-            50.0 +
-            33.0
-
-        let earnedPoints =
-            timingPoints +
-            durationPoints
-
-        guard availablePoints > 0 else {
-            return 0
+        if let remMinutes, remMinutes.isFinite, remMinutes >= 0 {
+            earned += progress(current: remMinutes - 60, target: 60) * 20
+            available += 20
         }
-
-        // Normalize only against points that are currently
-        // available. This prevents missing HRV/SpO2/etc.
-        // from reducing today's score.
-
-        let normalizedScore =
-            (
-                earnedPoints /
-                availablePoints
-            ) * 100.0
-
-        return min(
-            max(
-                Int(
-                    normalizedScore.rounded()
-                ),
-                0
-            ),
-            100
-        )
+        if let hrv, let hrvBaseline, hrv.isFinite, hrv > 0,
+           hrvBaseline.isFinite, hrvBaseline > 0 {
+            // Full credit down to 90% of baseline, then linear to zero at 70%.
+            earned += progress(current: hrv / hrvBaseline - 0.7, target: 0.2) * 10
+            available += 10
+        }
+        if let heartRate, let heartRateBaseline, heartRate.isFinite, heartRate > 0,
+           heartRateBaseline.isFinite, heartRateBaseline > 0 {
+            // Full credit up to 110% of baseline, then linear to zero at 130%.
+            earned += progress(current: 1.3 - heartRate / heartRateBaseline, target: 0.2) * 10
+            available += 10
+        }
+        return Int((earned / available * 100).rounded())
     }
 
     // MARK: - Daily Health Score

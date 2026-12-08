@@ -10,12 +10,15 @@ import WebKit
 
 struct GarminConnectView: View {
     
+    @AppStorage(GarminConnectClient.syncEnabledKey) private var syncEnabled = true
     @State private var status =
     "Ready to connect your Garmin account."
     
     @State private var showGarminLogin = false
     @State private var isExchangingToken = false
-    @State private var isTestingAPI = false
+    @State private var confirmDisconnect = false
+    @State private var isDisconnecting = false
+    @State private var disconnectFailed = false
     
     var body: some View {
         
@@ -34,81 +37,63 @@ struct GarminConnectView: View {
             
             // MARK: - Connect Garmin
             
-            Button {
-                startGarminLogin()
-            } label: {
-                Text(
-                    isExchangingToken
-                    ? "Connecting..."
-                    : "Connect Garmin"
-                )
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity)
+            if GarminConnectClient.shared.isAuthenticated {
+                Toggle("Sync Garmin data", isOn: $syncEnabled)
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(
-                isExchangingToken ||
-                isTestingAPI
-            )
-            
-            Button {
-                runInitialGarminBackfill()
-            } label: {
-                HStack {
-                    Image(systemName: "arrow.down.to.line")
-                    Text(isTestingAPI ? "Running 28-Day Backfill..." : "Run 28-Day Garmin Backfill")
+            if GarminConnectClient.shared.isAuthenticated || disconnectFailed {
+                Button("Disconnect Garmin", role: .destructive) {
+                    confirmDisconnect = true
                 }
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(isExchangingToken || isTestingAPI)
-
-            // MARK: - Garmin API Test
-            
-            Button {
-                testFinalGarminWellnessEndpoints()
-            } label: {
-                HStack {
-                    Image(systemName: "network")
-                    
+                .buttonStyle(.bordered)
+                .disabled(isExchangingToken || isDisconnecting)
+            } else {
+                Button {
+                    startGarminLogin()
+                } label: {
                     Text(
-                        isTestingAPI
-                        ? "Testing Garmin API..."
-                        : "Test Garmin API"
+                        isExchangingToken
+                        ? "Connecting..."
+                        : "Connect Garmin"
                     )
-                }
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .disabled(
-                isExchangingToken ||
-                isTestingAPI
-            )
-            
-            Button {
-                testHRVSQLiteReadback()
-            } label: {
-                Label("Test HRV SQLite Readback", systemImage: "externaldrive")
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(
+                    isExchangingToken ||
+                    isDisconnecting
+                )
             }
-            .buttonStyle(.bordered)
-            .disabled(isExchangingToken || isTestingAPI)
-
-            Text(
-                "API tests use the stored Garmin token. " +
-                "A new Garmin login is not required."
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
         }
         .padding(24)
         .navigationTitle("Garmin")
+        .onChange(of: syncEnabled) { _, enabled in
+            if enabled {
+                GarminHistoryScheduler.schedule()
+            } else {
+                GarminHistoryScheduler.cancel()
+            }
+        }
         .onAppear {
             updateAuthenticationStatus()
+        }
+        .alert("Disconnect Garmin?", isPresented: $confirmDisconnect) {
+            Button("Disconnect", role: .destructive) {
+                isDisconnecting = true
+                let removedCredentials = GarminConnectClient.shared.disconnect()
+                updateAuthenticationStatus()
+                disconnectFailed = !removedCredentials
+                if disconnectFailed {
+                    status = "Zindivo couldn’t remove the saved Garmin sign-in. Try disconnecting again."
+                }
+                Task {
+                    await clearGarminWebsiteData()
+                    isDisconnecting = false
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Zindivo will stop Garmin sync. Previously imported records will stay in Zindivo.")
         }
         .sheet(isPresented: $showGarminLogin) {
             GarminLoginWebView { serviceTicket, serviceURL in
@@ -130,8 +115,7 @@ struct GarminConnectView: View {
         if GarminConnectClient.shared.isAuthenticated {
             
             status =
-            "Garmin connected ✓\n" +
-            "You can test Garmin APIs without logging in again."
+            "Garmin connected ✓"
             
             print("🔐 Garmin credentials already available.")
             
@@ -193,14 +177,14 @@ struct GarminConnectView: View {
                 await MainActor.run {
                     
                     status =
-                    "Garmin connected successfully ✓\n" +
-                    "You can now test Garmin APIs."
+                    "Garmin connected ✓"
                     
                     isExchangingToken = false
                 }
                 
+                UserDefaults.standard.set(true, forKey: GarminConnectClient.syncEnabledKey)
                 print("✅ Garmin authentication completed.")
-                print("🧪 API tests are now independent from login.")
+                GarminHistoryScheduler.schedule()
                 
             } catch {
                 
@@ -220,292 +204,8 @@ struct GarminConnectView: View {
             }
         }
     }
-    
-    
-    // MARK: - Garmin API Tests
-    
-    private func runInitialGarminBackfill() {
-        guard GarminConnectClient.shared.isAuthenticated else {
-            status = "Garmin is not connected.\nPlease connect Garmin first."
-            return
-        }
-        isTestingAPI = true
-        status = "Fetching missing Garmin history for the last 28 days... Check Xcode console for progress."
-        Task {
-            await GarminHealthClient.shared.runInitialHistoricalBackfill28Days()
-            await MainActor.run {
-                status = "28-day Garmin backfill finished. Check Xcode console for fetched, skipped, and failed counts."
-                isTestingAPI = false
-            }
-        }
-    }
-
-    private func testHRVSQLiteReadback() {
-        guard GarminConnectClient.shared.isAuthenticated else {
-            status = "Garmin is not connected.\nPlease connect Garmin first."
-            return
-        }
-
-        isTestingAPI = true
-        status = "Testing HRV SQLite readback..."
-
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = Calendar.current.timeZone
-        formatter.dateFormat = "yyyy-MM-dd"
-        let date = formatter.string(from: Date())
-
-        Task {
-            await GarminHealthClient.shared.testEndpoint(
-                path: "/hrv-service/hrv/\(date)"
-            )
-
-            let responses = PersistenceService.loadGarminRawResponses(
-                dataType: "/hrv-service/hrv/\(date)",
-                startDate: date,
-                endDate: date
-            )
-
-            print("")
-            print("========== HRV SQLITE READBACK ==========")
-            print("Date:", date)
-            print("SQLite response count:", responses.count)
-
-            for response in responses {
-                print("Data type:", response.dataType)
-                print("Endpoint:", response.endpoint)
-                print("Calendar date:", response.calendarDate)
-                print("JSON length:", response.rawJSON.count)
-            }
-
-            print(
-                responses.isEmpty
-                    ? "❌ HRV SQLITE QUERY FAILED"
-                    : "✅ HRV SQLITE QUERY PASSED"
-            )
-            print("=========================================")
-
-            await MainActor.run {
-                status = responses.isEmpty
-                    ? "HRV SQLite readback failed. Check Xcode console."
-                    : "HRV SQLite records found. Check exact-match result in console."
-                isTestingAPI = false
-            }
-        }
-    }
-
-    private func testFinalGarminWellnessEndpoints() {
-        
-        guard GarminConnectClient.shared.isAuthenticated else {
-            
-            status =
-            "Garmin is not connected.\n" +
-            "Please connect Garmin first."
-            
-            print(
-                "❌ Garmin API test skipped: " +
-                "Garmin is not authenticated."
-            )
-            
-            return
-        }
-        
-        isTestingAPI = true
-        
-        status =
-        "Testing final Garmin wellness endpoints..."
-        
-        let testDate = Date()
-
-        let dateFormatter = DateFormatter()
-        dateFormatter.calendar = Calendar(identifier: .gregorian)
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dateFormatter.timeZone = Calendar.current.timeZone
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-
-        let date = dateFormatter.string(from: testDate)
-        
-        Task {
-            
-            print("")
-            print("===================================")
-            print("🧪 GARMIN FINAL WELLNESS TEST")
-            print("===================================")
-            print("🔐 Using stored Garmin credentials.")
-            print("📅 Date:", date)
-            print("")
-            
-            
-            // MARK: 9A - Garmin Profile Discovery
-
-            print("")
-            print("-----------------------------------")
-            print("👤 9A - GARMIN PROFILE")
-            print("-----------------------------------")
-
-            await GarminHealthClient.shared.testEndpoint(
-                path: "/userprofile-service/socialProfile"
-            )
-            
-            // MARK: 9B - Garmin Sleep Data Discovery
-
-            print("")
-            print("-----------------------------------")
-            print("😴 9B - GARMIN SLEEP DATA")
-            print("-----------------------------------")
-
-            // Geçici test: profil yanıtında bulunan profileId.
-            // Başarılı olursa sonraki adımda dinamik hale getireceğiz.
-            let garminProfileId = "143223256"
-
-            await GarminHealthClient.shared.testEndpoint(
-                path: "/wellness-service/wellness/dailySleepData/\(garminProfileId)",
-                queryItems: [
-                    URLQueryItem(name: "date", value: date),
-                    URLQueryItem(name: "nonSleepBufferMinutes", value: "60")
-                ]
-            )
-            
-            // MARK: 9C - HRV
-            
-            print("-----------------------------------")
-            print("❤️ 9C - HRV")
-            print("-----------------------------------")
-            
-            await GarminHealthClient.shared.testEndpoint(
-                path:
-                    "/hrv-service/hrv/\(date)"
-            )
-            
-            
-
-            // MARK: - Verify Garmin Raw Response Query
-
-            let sqliteHRVDataType = "/hrv-service/hrv/\(date)"
-
-            let sqliteHRVResponses = PersistenceService.loadGarminRawResponses(
-                dataType: sqliteHRVDataType,
-                startDate: date,
-                endDate: date
-            )
-
-            print("")
-            print("===================================")
-            print("🔍 GARMIN RAW RESPONSE SQLITE TEST")
-            print("===================================")
-            print("Expected data type:", sqliteHRVDataType)
-            print("Expected calendar date:", date)
-            print("Loaded response count:", sqliteHRVResponses.count)
-
-            for response in sqliteHRVResponses {
-                print("📦 Data type:", response.dataType)
-                print("🔗 Endpoint:", response.endpoint)
-                print("📅 Calendar date:", response.calendarDate)
-                print("🧾 JSON length:", response.rawJSON.count)
-            }
-
-            if sqliteHRVResponses.isEmpty {
-                print("⚠️ No matching Garmin raw responses found.")
-            } else {
-                print("✅ GARMIN RAW RESPONSE QUERY PASSED")
-            }
-
-            print("===================================")
-
-            
-
-            
-            // MARK: 9D - SpO2
-
-            print("")
-            print("-----------------------------------")
-            print("💧 9D - SPO2")
-            print("-----------------------------------")
-
-            await GarminHealthClient.shared.testEndpoint(
-                path:
-                    "/wellness-service/wellness/daily/spo2acclimation/\(date)"
-            )
-
-            // MARK: 9E - Respiration
-
-            print("")
-            print("-----------------------------------")
-            print("🫁 9E - RESPIRATION")
-            print("-----------------------------------")
-
-            await GarminHealthClient.shared.testEndpoint(
-                path:
-                    "/wellness-service/wellness/daily/respiration/\(date)"
-            )
-            
-            // MARK: 9F - Body Composition / Weight
-            
-            print("")
-            print("-----------------------------------")
-            print("⚖️ 9F - BODY COMPOSITION / WEIGHT")
-            print("-----------------------------------")
-            
-            await GarminHealthClient.shared.testEndpoint(
-                path:
-                    "/weight-service/weight/dateRange",
-                queryItems: [
-                    URLQueryItem(
-                        name: "startDate",
-                        value: date
-                    ),
-                    URLQueryItem(
-                        name: "endDate",
-                        value: date
-                    )
-                ]
-            )
-            
-            // MARK: 9G - Calories / Energy
-            
-            print("")
-            print("-----------------------------------")
-            print("🔥 9G - CALORIES / ENERGY")
-            print("-----------------------------------")
-            
-            do {
-                
-                try await GarminHealthClient.shared
-                    .debugDailySummary(
-                        date: testDate
-                    )
-                
-            } catch {
-                
-                print(
-                    "❌ Garmin Calories / Energy test error:",
-                    error
-                )
-            }
-            
-            
-            // Body Battery empty-response investigation is intentionally deferred.
-            // Run the missing L1 endpoint calls from the Discovery coverage matrix.
-            await GarminHealthClient.shared
-                .testMissingL1DiscoveryEndpoints(date: testDate)
-
-            
-            print("")
-            print("===================================")
-            print("🧪 END GARMIN FINAL WELLNESS TEST")
-            print("===================================")
-            
-            await MainActor.run {
-                status =
-                "Garmin L1 endpoint discovery calls completed. Check Xcode console for HTTP status and raw responses."
-                
-                isTestingAPI = false
-            }
-        }
-    }
 }
-    
+
     // MARK: - Garmin Login WebView
     
     private struct GarminLoginWebView: UIViewRepresentable {
@@ -531,7 +231,7 @@ struct GarminConnectView: View {
             WKWebViewConfiguration()
             
             configuration.websiteDataStore =
-            WKWebsiteDataStore.default()
+            WKWebsiteDataStore.nonPersistent()
             
             let webView =
             WKWebView(

@@ -1,2218 +1,329 @@
-//
-//  MealEntryView.swift
-//  UmitDietCompanion
-//
-
 import SwiftUI
-import PhotosUI
-import UIKit
 
 struct MealEntryView: View {
-
-    // MARK: - Environment
-
-    @Environment(\.dismiss)
-    private var dismiss
-
-    // MARK: - Save Callback
-
-    var onMealSaved:
-        (Meal) -> Void = { _ in }
-    
+    @Environment(\.dismiss) private var dismiss
+    var onMealSaved: (Meal) -> Void = { _ in }
     var mealDate: Date = Date()
+    var editingMeal: Meal? = nil
 
-    // MARK: - Meal State
+    init(mealDate: Date = Date(), editingMeal: Meal? = nil,
+         initialItems: [CatalogMealItem]? = nil, onMealSaved: @escaping (Meal) -> Void = { _ in }) {
+        self.onMealSaved = onMealSaved
+        self.mealDate = editingMeal?.createdAt ?? mealDate
+        self.editingMeal = editingMeal
+        _mealType = State(initialValue: editingMeal?.type ?? .lunch)
+        _items = State(initialValue: initialItems ?? FoodCategory.defaults(for: .lunch).map { CatalogMealItem(category: $0) })
+    }
+    @State private var mealType: MealType = .lunch
+    @State private var items = FoodCategory.defaults(for: .lunch).map { CatalogMealItem(category: $0) }
+    @State private var picker: FoodPickerRequest?
+    @State private var error: String?
+    @State private var isSaving = false
+    @State private var confirmDiscard = false
+    @State private var showAI = false
+    private var hasSelection: Bool { items.contains { $0.food != nil } }
+    private var canSave: Bool { hasSelection && items.filter { $0.food != nil }.allSatisfy { $0.grams != nil } && !isSaving }
 
-    @State private var selectedMealType:
-        MealType?
-
-    @State private var foodDescription:
-        String = ""
-
-    @State private var recognizedMealName:
-        String = ""
-
-    // MARK: - AI Food Components
-
-    @State private var detectedComponents:
-        [MealFoodComponent] = []
-    
-    @State private var confirmedComponentNames:
-        [UUID: String] = [:]
-
-    @State private var originalMealQuality:
-        Int = 0
-
-    @State private var isRefiningComponents:
-        Bool = false
-
-    @State private var refinementError:
-        String?
-
-    @State private var isEditingComponents:
-        Bool = false
-
-    // MARK: - Input State
-
-    @State private var inputSource:
-        MealSource = .manual
-
-    @State private var capturedMealImage:
-        UIImage?
-
-    @State private var isProcessingInput =
-        false
-
-    @State private var isAnalyzingMeal =
-        false
-
-    @State private var inputError:
-        String?
-
-    // MARK: - Photo Picker
-
-    @State private var showPhotoChoice =
-        false
-
-    @State private var showCamera =
-        false
-
-    @State private var showPhotoPicker =
-        false
-
-    @State private var selectedPhotoItem:
-        PhotosPickerItem?
-
-    // MARK: - Voice
-
-    @State private var showVoiceCapture =
-        false
-
-    // MARK: - Focus
-
-    @FocusState private var isTextFieldFocused:
-        Bool
-
-
-    // MARK: - Body
-
-    var body:
-        some View {
-
+    var body: some View {
         NavigationStack {
-
             ScrollView {
-
-                VStack(
-                    alignment:
-                        .leading,
-                    spacing:
-                        22
-                ) {
-
-                    // MARK: Meal Type
-
-                    VStack(
-                        spacing:
-                            0
-                    ) {
-
-                        HStack {
-
-                            Text(
-                                "Meal"
-                            )
-                            .font(
-                                .body
-                            )
-
-                            Spacer()
-
-                            Picker(
-                                "Meal",
-                                selection:
-                                    $selectedMealType
-                            ) {
-
-                                Text(
-                                    "Select meal"
-                                )
-                                .tag(
-                                    nil as MealType?
-                                )
-
-                                Text(
-                                    "Breakfast"
-                                )
-                                .tag(
-                                    MealType?.some(
-                                        .breakfast
-                                    )
-                                )
-
-                                Text(
-                                    "Lunch"
-                                )
-                                .tag(
-                                    MealType?.some(
-                                        .lunch
-                                    )
-                                )
-
-                                Text(
-                                    "Dinner"
-                                )
-                                .tag(
-                                    MealType?.some(
-                                        .dinner
-                                    )
-                                )
-
-                                Text(
-                                    "Snack"
-                                )
-                                .tag(
-                                    MealType?.some(
-                                        .snack
-                                    )
-                                )
-                            }
-                            .pickerStyle(
-                                .menu
-                            )
-                            .disabled(
-                                foodDescription
-                                    .trimmingCharacters(
-                                        in:
-                                            .whitespacesAndNewlines
-                                    )
-                                    .isEmpty ||
-                                isProcessingInput ||
-                                isAnalyzingMeal
-                            )
+                VStack(spacing: 18) {
+                    Text("Zindivo").font(.largeTitle.bold()).padding(.top, 8)
+                    Picker("Meal", selection: $mealType) {
+                        ForEach([MealType.breakfast, .lunch, .dinner, .snack], id: \.rawValue) { type in
+                            Text(L10n.text(type.rawValue.capitalized)).tag(type)
                         }
-                        .padding(
-                            .horizontal,
-                            20
-                        )
-                        .padding(
-                            .vertical,
-                            18
-                        )
-                        .background(
-                            Color(
-                                uiColor:
-                                    .secondarySystemBackground
-                            )
-                        )
-                        .clipShape(
-                            RoundedRectangle(
-                                cornerRadius:
-                                    28
-                            )
-                        )
+                    }.pickerStyle(.segmented)
+                        .onChange(of: mealType) { _, type in
+                            let selected = items.filter { $0.food != nil }
+                            let existing = Set(selected.map(\.category))
+                            items = selected + FoodCategory.defaults(for: type).filter { !existing.contains($0) }.map { CatalogMealItem(category: $0) }
+                        }
+                    Text("Choose foods and portions").foregroundStyle(.secondary)
+                    Text(mealDate.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
+                    ForEach($items) { item in foodCard(item: item) }
+                    Button { picker = FoodPickerRequest(rowID: nil, category: nil) } label: {
+                        Label("Add food", systemImage: "plus").font(.headline).padding(8)
                     }
-
-
-                    // MARK: What Did You Eat?
-
-                    VStack(
-                        alignment:
-                            .leading,
-                        spacing:
-                            12
-                    ) {
-
-                        Text(
-                            "What did you eat?"
-                        )
-                        .font(
-                            .title3
-                        )
-                        .fontWeight(
-                            .semibold
-                        )
-
-                        // MARK: Input Buttons
-
-                        HStack(
-                            spacing:
-                                12
-                        ) {
-
-                            Button {
-
-                                showPhotoChoice =
-                                    true
-
-                            } label: {
-
-                                Label(
-                                    "Photo",
-                                    systemImage:
-                                        "camera"
-                                )
-                                .frame(
-                                    maxWidth:
-                                        .infinity
-                                )
-                            }
-                            .buttonStyle(
-                                .bordered
-                            )
-                            .disabled(
-                                isProcessingInput ||
-                                isAnalyzingMeal
-                            )
-
-                            Button {
-
-                                showVoiceCapture =
-                                    true
-
-                            } label: {
-
-                                Label(
-                                    "Voice",
-                                    systemImage:
-                                        "mic"
-                                )
-                                .frame(
-                                    maxWidth:
-                                        .infinity
-                                )
-                            }
-                            .buttonStyle(
-                                .bordered
-                            )
-                            .disabled(
-                                isProcessingInput ||
-                                isAnalyzingMeal
-                            )
-                        }
-
-                        // MARK: AI Components
-
-                        if !detectedComponents.isEmpty {
-
-                            componentList
-
-                            // Edit / Done deliberately sits below
-                            // the complete food list so it is easy to find.
-
-                            Button {
-
-                                if isEditingComponents {
-
-                                    Task {
-                                        await refineChangedComponents()
-                                    }
-
-                                } else {
-
-                                    isEditingComponents =
-                                        true
-                                }
-
-                            } label: {
-
-                                Text(
-                                    isEditingComponents
-                                    ? "Done"
-                                    : "Edit"
-                                )
-                                .font(
-                                    .headline
-                                )
-                                .fontWeight(
-                                    .semibold
-                                )
-                                .frame(
-                                    maxWidth:
-                                        .infinity
-                                )
-                                .padding(
-                                    .vertical,
-                                    14
-                                )
-                            }
-                            .buttonStyle(
-                                .bordered
-                            )
-                            .disabled(
-                                isProcessingInput ||
-                                isAnalyzingMeal
-                            )
-                        }
-
-                        // MARK: Manual / Recognized Meal Name
-
-                        if detectedComponents.isEmpty {
-
-                            ZStack(
-                                alignment:
-                                    .topLeading
-                            ) {
-
-                                TextEditor(
-                                    text:
-                                        $foodDescription
-                                )
-                                .frame(
-                                    minHeight:
-                                        150
-                                )
-                                .padding(
-                                    12
-                                )
-                                .focused(
-                                    $isTextFieldFocused
-                                )
-                                .scrollContentBackground(
-                                    .hidden
-                                )
-                                .background(
-                                    Color(
-                                        uiColor:
-                                            .secondarySystemBackground
-                                    )
-                                )
-                                .clipShape(
-                                    RoundedRectangle(
-                                        cornerRadius:
-                                            24
-                                    )
-                                )
-
-                                if foodDescription
-                                    .trimmingCharacters(
-                                        in:
-                                            .whitespacesAndNewlines
-                                    )
-                                    .isEmpty {
-
-                                    Text(
-                                        "Tell me what you ate..."
-                                    )
-                                    .foregroundStyle(
-                                        .secondary
-                                    )
-                                    .padding(
-                                        .horizontal,
-                                        17
-                                    )
-                                    .padding(
-                                        .vertical,
-                                        20
-                                    )
-                                    .allowsHitTesting(
-                                        false
-                                    )
-                                }
-                            }
-                        }
-
-                        // MARK: Recognized Meal Name
-
-                        if !recognizedMealName
-                            .isEmpty {
-
-                            VStack(
-                                alignment:
-                                    .leading,
-                                spacing:
-                                    4
-                            ) {
-
-                                Text(
-                                    "AI meal name"
-                                )
-                                .font(
-                                    .caption
-                                )
-                                .foregroundStyle(
-                                    .secondary
-                                )
-
-                                Text(
-                                    recognizedMealName
-                                )
-                                .font(
-                                    .subheadline
-                                )
-                                .fontWeight(
-                                    .medium
-                                )
-                            }
-                            .padding(
-                                .top,
-                                4
-                            )
-                        }
+                    Button("Can’t find your food? Try AI analysis") { showAI = true }
+                        .font(.subheadline)
+                    Text("Drinks are recorded in Liquids. Portions are estimates; you can enter grams.")
+                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    if let error { Text(L10n.text(error)).font(.footnote).foregroundStyle(.red) }
+                    if let loadError = FoodCatalogStore.shared.loadError { Text(loadError).font(.footnote).foregroundStyle(.red) }
+                    VStack(spacing: 4) {
+                        Text("Zindivo food library")
+                        Link("Ingredient references: USDA FoodData Central", destination: URL(string: "https://fdc.nal.usda.gov/")!)
+                        Link("Red lentil reference: CoFID 2021 · OGL v3.0", destination: URL(string: "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid")!)
+                        Text("Branded foods use their named manufacturer labels. Recipes and portions are estimates. Fiber is shown when available.").foregroundStyle(.secondary)
+                    }.font(.caption)
+                }.padding()
+            }
+            .background(AppTheme.Colors.dashboardBackground)
+            .navigationTitle(editingMeal == nil ? "Add Meal" : "Edit Meal").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") { if hasSelection { confirmDiscard = true } else { dismiss() } }
+            } }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 8) {
+                    if let n = try? CatalogMealBuilder.nutrition(items: items) {
+                        Text("\(Int((n.calories ?? 0).rounded())) kcal · \(Int((n.protein ?? 0).rounded())) g protein")
+                            .font(.subheadline).foregroundStyle(.secondary)
                     }
-
-
-                    // MARK: Processing
-
-                    if isProcessingInput ||
-                        isAnalyzingMeal {
-
-                        HStack(
-                            spacing:
-                                10
-                        ) {
-
-                            ProgressView()
-
-                            Text(
-                                isProcessingInput
-                                ? "Understanding your meal..."
-                                : "Analyzing food and nutrition..."
-                            )
-                            .font(
-                                .subheadline
-                            )
-                            .foregroundStyle(
-                                .secondary
-                            )
-
-                            Spacer()
-                        }
-                        .padding(
-                            .horizontal,
-                            4
-                        )
+                    Button(action: save) { Text(isSaving ? "Saving…" : "Save Meal").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8) }
+                        .buttonStyle(.borderedProminent).controlSize(.large).disabled(!canSave)
+                }.padding().background(.regularMaterial)
+            }
+            .sheet(item: $picker) { request in
+                FoodLibraryPicker(initialCategory: request.category, onSelect: { food in
+                    if let id = request.rowID, let index = items.firstIndex(where: { $0.id == id }) { items[index].select(food) }
+                    else { var item = CatalogMealItem(category: food.category); item.select(food); items.append(item) }
+                }, onSelectAI: { estimatedItems in
+                    guard let first = estimatedItems.first else { return }
+                    if let id = request.rowID, let index = items.firstIndex(where: { $0.id == id }) {
+                        items[index] = first
+                        items.append(contentsOf: estimatedItems.dropFirst())
+                    } else {
+                        items.append(contentsOf: estimatedItems)
                     }
-
-
-                    // MARK: Input Summary
-
-                    if !foodDescription
-                        .trimmingCharacters(
-                            in:
-                                .whitespacesAndNewlines
-                        )
-                        .isEmpty &&
-                        detectedComponents.isEmpty {
-
-                        inputSummary
+                })
+            }
+            .sheet(isPresented: $showAI) {
+                CloudMealAnalysisView { estimatedItems in
+                    items = items.filter { $0.food != nil } + estimatedItems
+                }
+            }
+            .confirmationDialog("Discard this meal?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button("Discard", role: .destructive) { dismiss() }
+                Button("Keep editing", role: .cancel) {}
+            }
+            .interactiveDismissDisabled(hasSelection)
+        }
+    }
+    private func foodCard(item: Binding<CatalogMealItem>) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(item.wrappedValue.category.emoji).font(.title2)
+                Text(L10n.text(item.wrappedValue.category.title)).font(.title3.bold())
+                Spacer()
+                Button { let id = item.wrappedValue.id; items.removeAll { $0.id == id } } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }.accessibilityLabel("Remove \(item.wrappedValue.food?.name ?? item.wrappedValue.category.title)")
+            }
+            Button { picker = FoodPickerRequest(rowID: item.wrappedValue.id, category: item.wrappedValue.category) } label: {
+                HStack {
+                    Text(item.wrappedValue.food?.name ?? "Select a food (optional)")
+                        .foregroundStyle(item.wrappedValue.food == nil ? .secondary : .primary).multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down").foregroundStyle(.secondary)
+                }.padding(12).background(Color.secondary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.25)))
+            }.buttonStyle(.plain)
+            if let food = item.wrappedValue.food {
+                Text("Amount").font(.subheadline).foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    Button { adjust(item, direction: -1) } label: { Image(systemName: "minus.circle.fill").font(.title2) }.accessibilityLabel("Decrease amount")
+                    TextField("Amount", text: item.quantityText).keyboardType(.decimalPad).multilineTextAlignment(.center)
+                        .textFieldStyle(.roundedBorder).frame(minWidth: 48, maxWidth: 80)
+                    Button { adjust(item, direction: 1) } label: { Image(systemName: "plus.circle.fill").font(.title2) }.accessibilityLabel("Increase amount")
+                    Spacer(minLength: 0)
+                    Picker("Unit", selection: Binding(get: { item.wrappedValue.useGrams }, set: { item.wrappedValue.switchUnit(toGrams: $0) })) {
+                        if food.unit != "g" { Text(L10n.text(food.unit)).lineLimit(1).tag(false) }
+                        Text("g").tag(true)
                     }
-
-
-                    // MARK: Error
-
-                    if let inputError {
-
-                        Text(
-                            inputError
-                        )
-                        .font(
-                            .footnote
-                        )
-                        .foregroundStyle(
-                            .red
-                        )
-                        .padding(
-                            .horizontal,
-                            4
-                        )
+                    .pickerStyle(.menu)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(1)
+                    .accessibilityLabel("Portion unit")
+                }
+                if let grams = item.wrappedValue.grams, let calories = item.wrappedValue.calories {
+                    Text("≈ \(CatalogMealItem.format(grams)) g · \(Int(calories.rounded())) kcal").font(.caption).foregroundStyle(.secondary)
+                } else { Text("Enter a valid amount greater than zero.").font(.caption).foregroundStyle(.red) }
+                if food.method == "ai_estimate" {
+                    Text("AI estimate · check the food and adjust its portion before saving.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if food.method == "recipe_estimate" {
+                    Text("Reference recipe · actual preparation may vary.").font(.caption).foregroundStyle(.secondary)
+                }
+                if food.method == "manufacturer_label" {
+                    Text("Manufacturer label · this product only. Use the package label if it differs.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if food.method == "reference_proxy" {
+                    Text(food.referenceNotes ?? "Approximate reference. Enter the weighed amount in grams.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if item.wrappedValue.category == .salad {
+                    Text("Values follow the listed recipe. Add extra oil as a separate food.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }.padding(16).background(AppTheme.Colors.cardBackground, in: RoundedRectangle(cornerRadius: 22))
+    }
+    private func adjust(_ item: Binding<CatalogMealItem>, direction: Double) {
+        let step = item.wrappedValue.useGrams ? 5.0 : 0.5
+        item.wrappedValue.quantityText = CatalogMealItem.format(max(step, (item.wrappedValue.quantity ?? 0) + direction * step))
+    }
+    private func save() {
+        guard canSave else { return }
+        isSaving = true
+        do { let meal = try CatalogMealBuilder.save(items: items, type: mealType, date: mealDate, replacing: editingMeal); onMealSaved(meal); dismiss() }
+        catch { self.error = error.localizedDescription; isSaving = false }
+    }
+}
+private struct FoodPickerRequest: Identifiable {
+    let id = UUID()
+    let rowID: UUID?
+    let category: FoodCategory?
+}
+private struct FoodAIRequest: Identifiable {
+    let id = UUID()
+    let query: String
+}
+private struct FoodLibraryPicker: View {
+    @Environment(\.dismiss) private var dismiss
+    let initialCategory: FoodCategory?
+    let onSelect: (CatalogFood) -> Void
+    let onSelectAI: ([CatalogMealItem]) -> Void
+    @State private var aiRequest: FoodAIRequest?
+    @State private var pendingAIItems: [CatalogMealItem]?
+    @State private var search = ""
+    @State private var category: FoodCategory?
+    @State private var showCustom = false
+    @State private var foods: [CatalogFood] = []
+    private var filtered: [CatalogFood] {
+        foods.filter { (!search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || category == nil || $0.category == category) && $0.matches(search) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Picker("Category", selection: $category) {
+                        Text("All foods").tag(FoodCategory?.none)
+                        ForEach(FoodCategory.allCases) { Text("\($0.emoji) \($0.title)").tag(Optional($0)) }
                     }
-
-
-                    // MARK: Save
-
+                    Button { showCustom = true } label: { Label("Create custom food", systemImage: "plus.circle") }
+                }
+                if !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text("Searching all categories").font(.caption).foregroundStyle(.secondary)
+                }
+                if filtered.isEmpty {
+                    ContentUnavailableView("No matching foods", systemImage: "magnifyingglass",
+                        description: Text("Try another name, create a custom food, or review an AI estimate."))
                     Button {
-
-                        saveMeal()
-
+                        aiRequest = FoodAIRequest(query: search.trimmingCharacters(in: .whitespacesAndNewlines))
                     } label: {
-
-                        Text(
-                            "Save Meal"
-                        )
-                        .font(
-                            .headline
-                        )
-                        .fontWeight(
-                            .semibold
-                        )
-                        .frame(
-                            maxWidth:
-                                .infinity
-                        )
-                        .padding(
-                            .vertical,
-                            17
-                        )
+                        HStack(spacing: 10) {
+                            Image(systemName: "sparkles")
+                            Text("Analyze with AI")
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14))
+                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(
-                        .borderedProminent
-                    )
-                    .disabled(
-                        isProcessingInput ||
-                        isAnalyzingMeal ||
-                        isEditingComponents ||
-                        !hasMealContent ||
-                        selectedMealType == nil
-                    )
-                    .padding(
-                        .top,
-                        4
-                    )
+                    .buttonStyle(.plain)
+                    .disabled(search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("foodSearchAnalyzeWithAI")
                 }
-                .padding(
-                    20
-                )
+                ForEach(filtered) { food in
+                    Button { onSelect(food); dismiss() } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(food.name).foregroundStyle(.primary)
+                            Text("\(food.category.title) · \(Int(food.caloriesPer100g.rounded())) kcal / 100 g").font(.caption).foregroundStyle(.secondary)
+                            if food.method == "recipe_estimate" { Text("Recipe estimate").font(.caption2).foregroundStyle(.secondary) }
+                            if food.method == "manufacturer_label" { Text("Manufacturer label · named product").font(.caption2).foregroundStyle(.secondary) }
+                            if food.method == "reference_proxy" { Text("Approximate reference · enter grams").font(.caption2).foregroundStyle(.secondary) }
+                            if food.method == "user_provided" { Text("User-entered nutrition").font(.caption2).foregroundStyle(.secondary) }
+                        }.padding(.vertical, 3)
+                    }
+                }
+                Section {
+                    Text("Zindivo food library").font(.headline)
+                    Link("USDA FoodData Central", destination: URL(string: "https://fdc.nal.usda.gov/")!)
+                    Text("Reference recipes, not exact measurements of your meal.").font(.caption).foregroundStyle(.secondary)
+                }
             }
-            .background(
-                Color(
-                    uiColor:
-                        .systemGroupedBackground
-                )
-            )
-            .navigationTitle(
-                "Add Meal"
-            )
-            .navigationBarTitleDisplayMode(
-                .inline
-            )
+            .searchable(text: $search, prompt: "Search foods, e.g. salatalık or hıyar")
+            .navigationTitle("Food Library").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .onAppear { category = initialCategory; foods = FoodCatalogStore.shared.foods }
+            .sheet(item: $aiRequest, onDismiss: {
+                guard let selected = pendingAIItems else { return }
+                pendingAIItems = nil
+                onSelectAI(selected)
+                dismiss()
+            }) { request in
+                CloudMealAnalysisView(initialText: request.query) { selected in
+                    pendingAIItems = selected
+                }
+            }
+            .sheet(isPresented: $showCustom, onDismiss: { foods = FoodCatalogStore.shared.foods }) {
+                CustomCatalogFoodView(initialName: search) { food in onSelect(food); dismiss() }
+            }
+        }
+    }
+}
+private struct CustomCatalogFoodView: View {
+    @Environment(\.dismiss) private var dismiss
+    let initialName: String
+    let onSave: (CatalogFood) -> Void
+    @State private var name = ""
+    @State private var category: FoodCategory = .other
+    @State private var calories = ""
+    @State private var protein = ""
+    @State private var carbs = ""
+    @State private var fat = ""
+    @State private var fiber = ""
+    @State private var error: String?
+    private func number(_ text: String) -> Double? {
+        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")), value.isFinite, value >= 0 else { return nil }
+        return value
+    }
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Food") {
+                    TextField("Name", text: $name)
+                    Picker("Category", selection: $category) { ForEach(FoodCategory.allCases) { Text(L10n.text($0.title)).tag($0) } }
+                }
+                Section {
+                    field("Calories (kcal)", text: $calories)
+                    field("Protein (g)", text: $protein)
+                    field("Carbs (g)", text: $carbs)
+                    field("Fat (g)", text: $fat)
+                    field("Fiber (g, optional)", text: $fiber)
+                } header: { Text("Nutrition per 100 g") }
+                  footer: { Text("Use the package label or a known recipe. Leave fiber blank if unknown. Enter 0 for a real zero.") }
+                if let error { Text(L10n.text(error)).foregroundStyle(.red) }
+            }
+            .navigationTitle("Custom Food").navigationBarTitleDisplayMode(.inline)
+            .onAppear { name = initialName }
             .toolbar {
-
-                ToolbarItem(
-                    placement:
-                        .cancellationAction
-                ) {
-
-                    Button(
-                        "Cancel"
-                    ) {
-
-                        dismiss()
-                    }
-                }
-            }
-        }
-
-
-        // MARK: Photo Choice
-
-        .confirmationDialog(
-            "Choose a photo",
-            isPresented:
-                $showPhotoChoice,
-            titleVisibility:
-                .visible
-        ) {
-
-            Button(
-                "Take New Photo"
-            ) {
-
-                inputError =
-                    nil
-
-                showCamera =
-                    true
-            }
-
-            Button(
-                "Choose Existing Photo"
-            ) {
-
-                inputError =
-                    nil
-
-                showPhotoPicker =
-                    true
-            }
-
-            Button(
-                "Cancel",
-                role:
-                    .cancel
-            ) {
-            }
-        }
-
-
-        // MARK: Camera
-
-        .sheet(
-            isPresented:
-                $showCamera
-        ) {
-
-            PhotoMealCaptureView { image in
-
-                processPhoto(
-                    image
-                )
-            }
-        }
-
-
-        // MARK: Existing Photo Picker
-
-        .photosPicker(
-            isPresented:
-                $showPhotoPicker,
-            selection:
-                $selectedPhotoItem,
-            matching:
-                .images
-        )
-
-
-        // MARK: Voice
-
-        .sheet(
-            isPresented:
-                $showVoiceCapture
-        ) {
-
-            VoiceMealCaptureView { text in
-
-                processVoice(
-                    text
-                )
-            }
-        }
-
-
-        // MARK: Photo Picker Result
-
-        .onChange(
-            of:
-                selectedPhotoItem
-        ) { _, newItem in
-
-            guard let newItem
-            else {
-                return
-            }
-
-            Task {
-
-                await processExistingPhoto(
-                    newItem
-                )
-            }
-        }
-
-
-        // MARK: Initial Focus
-
-        .onAppear {
-
-            DispatchQueue.main.asyncAfter(
-                deadline:
-                    .now() + 0.3
-            ) {
-
-                isTextFieldFocused =
-                    true
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
             }
         }
     }
-
-
-    // MARK: - Has Meal Content
-
-    private var hasMealContent:
-        Bool {
-
-        if !detectedComponents.isEmpty {
-            return true
-        }
-
-        return !foodDescription
-            .trimmingCharacters(
-                in:
-                    .whitespacesAndNewlines
-            )
-            .isEmpty
+    private func field(_ label: String, text: Binding<String>) -> some View {
+        HStack { Text(label); TextField(label.hasPrefix("Fiber") ? "Optional" : "Required", text: text).keyboardType(.decimalPad).multilineTextAlignment(.trailing) }
     }
-
-
-    // MARK: - Component List
-
-    private var componentList:
-        some View {
-
-        VStack(
-            alignment:
-                .leading,
-            spacing:
-                10
-        ) {
-
-            ForEach(
-                $detectedComponents
-            ) { $component in
-
-                VStack(
-                    alignment:
-                        .leading,
-                    spacing:
-                        8
-                ) {
-
-                    HStack(
-                        spacing:
-                            10
-                    ) {
-
-                        componentIcon(
-                            component
-                        )
-
-                        if isEditingComponents {
-
-                            TextField(
-                                "Food",
-                                text:
-                                    $component.name
-                            )
-                            .textFieldStyle(
-                                .roundedBorder
-                            )
-
-                            Button {
-
-                                deleteComponent(
-                                    component.id
-                                )
-
-                            } label: {
-
-                                Image(
-                                    systemName:
-                                        "minus.circle.fill"
-                                )
-                                .foregroundStyle(
-                                    .red
-                                )
-                            }
-
-                        } else {
-
-                            Text(
-                                component.name
-                            )
-                            .font(
-                                .body
-                            )
-
-                            Spacer()
-                        }
-                    }
-
-                    // Per-food nutrition is visible immediately after analysis.
-                    HStack(
-                        spacing:
-                            10
-                    ) {
-
-                        componentNutritionValue(
-                            value:
-                                component.calories,
-                            suffix:
-                                "kcal"
-                        )
-
-                        componentNutritionValue(
-                            value:
-                                component.protein,
-                            suffix:
-                                "P"
-                        )
-
-                        componentNutritionValue(
-                            value:
-                                component.carbohydrates,
-                            suffix:
-                                "C"
-                        )
-
-                        componentNutritionValue(
-                            value:
-                                component.fat,
-                            suffix:
-                                "F"
-                        )
-
-                        componentNutritionValue(
-                            value:
-                                component.fiber,
-                            suffix:
-                                "fiber"
-                        )
-
-                        Spacer()
-                    }
-                    .padding(
-                        .leading,
-                        40
-                    )
-                }
-                .padding(
-                    .horizontal,
-                    14
-                )
-                .padding(
-                    .vertical,
-                    12
-                )
-                .background(
-                    Color(
-                        uiColor:
-                            .secondarySystemBackground
-                    )
-                )
-                .clipShape(
-                    RoundedRectangle(
-                        cornerRadius:
-                            16
-                    )
-                )
-            }
-
-            if isEditingComponents {
-
-                Button {
-
-                    addComponent()
-
-                } label: {
-
-                    Label(
-                        "Add food",
-                        systemImage:
-                            "plus.circle"
-                    )
-                    .font(
-                        .subheadline
-                    )
-                    .fontWeight(
-                        .medium
-                    )
-                }
-                .padding(
-                    .top,
-                    4
-                )
-            }
+    private func save() {
+        guard let kcal = number(calories), let p = number(protein), let c = number(carbs), let f = number(fat),
+              fiber.isEmpty || number(fiber) != nil, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            error = "Enter a name and valid nutrition values per 100 g."; return
         }
+        let food = CatalogFood(id: "custom-\(UUID().uuidString)", name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            category: category, aliases: [], unit: "g", gramsPerUnit: 1, defaultQuantity: 100,
+            caloriesPer100g: kcal, proteinPer100g: p, carbohydratesPer100g: c, fatPer100g: f,
+            fiberPer100g: fiber.isEmpty ? nil : number(fiber), sourceName: "Custom food", sourceURL: nil)
+        do { try FoodCatalogStore.shared.addCustom(food); onSave(food); dismiss() }
+        catch { self.error = error.localizedDescription }
     }
-
-    // MARK: - Component Nutrition Value
-
-    private func componentNutritionValue(
-        value:
-            Double,
-        suffix:
-            String
-    ) -> some View {
-
-        Text(
-            "\(formattedNumber(value)) \(suffix)"
-        )
-        .font(
-            .caption2
-        )
-        .foregroundStyle(
-            .secondary
-        )
-    }
-
-
-    // MARK: - Component Icon
-
-    private func componentIcon(
-        _ component:
-            MealFoodComponent
-    ) -> some View {
-
-        let category =
-            iconCategory(
-                for:
-                    component.name
-            )
-            ?? component.iconCategory
-
-        return Text(
-            iconEmoji(
-                category ?? .other
-            )
-        )
-        .font(
-            .title3
-        )
-        .frame(
-            width:
-                30
-        )
-    }
-
-
-    // MARK: - Food Name → Icon Category
-
-    private func iconCategory(
-        for name:
-            String
-    ) -> MealIconCategory? {
-
-        let text =
-            name
-                .trimmingCharacters(
-                    in:
-                        .whitespacesAndNewlines
-                )
-                .lowercased()
-                .folding(
-                    options:
-                        .diacriticInsensitive,
-                    locale:
-                        Locale(
-                            identifier:
-                                "tr_TR"
-                        )
-                )
-
-        if containsAny(
-            text,
-            [
-                "grape",
-                "grapes",
-                "uzum",
-                "üzüm",
-                "fruit",
-                "apple",
-                "banana",
-                "orange",
-                "strawberry"
-            ]
-        ) {
-            return .fruit
-        }
-
-        if containsAny(
-            text,
-            [
-                "cheese",
-                "peynir"
-            ]
-        ) {
-            return .cheese
-        }
-
-        if containsAny(
-            text,
-            [
-                "egg",
-                "eggs",
-                "yumurta",
-                "omelet",
-                "omelette",
-                "omlet"
-            ]
-        ) {
-            return .eggs
-        }
-
-        if containsAny(
-            text,
-            [
-                "coffee",
-                "kahve"
-            ]
-        ) {
-            return .coffee
-        }
-
-        if containsAny(
-            text,
-            [
-                "tea",
-                "çay",
-                "cay"
-            ]
-        ) {
-            return .tea
-        }
-
-        if containsAny(
-            text,
-            [
-                "toast",
-                "tost"
-            ]
-        ) {
-            return .toast
-        }
-
-        if containsAny(
-            text,
-            [
-                "bread",
-                "ekmek"
-            ]
-        ) {
-            return .bread
-        }
-
-        if containsAny(
-            text,
-            [
-                "tomato",
-                "tomatoes",
-                "domates",
-                "cucumber",
-                "cucumbers",
-                "salatalik",
-                "salatalık",
-                "olive",
-                "olives",
-                "zeytin",
-                "pepper",
-                "biber"
-            ]
-        ) {
-            return .vegetables
-        }
-
-        if containsAny(
-            text,
-            [
-                "honey",
-                "bal"
-            ]
-        ) {
-            return .honey
-        }
-
-        if containsAny(
-            text,
-            [
-                "butter",
-                "tereyağı",
-                "tereyagi"
-            ]
-        ) {
-            return .butter
-        }
-
-        if containsAny(
-            text,
-            [
-                "yogurt",
-                "yoğurt",
-                "yogurt"
-            ]
-        ) {
-            return .yogurt
-        }
-
-        if containsAny(
-            text,
-            [
-                "burger",
-                "hamburger"
-            ]
-        ) {
-            return .burger
-        }
-
-        if containsAny(
-            text,
-            [
-                "chicken",
-                "tavuk"
-            ]
-        ) {
-            return .chicken
-        }
-
-        if containsAny(
-            text,
-            [
-                "fish",
-                "balik",
-                "balık",
-                "salmon",
-                "tuna"
-            ]
-        ) {
-            return .fish
-        }
-
-        if containsAny(
-            text,
-            [
-                "meat",
-                "steak",
-                "beef",
-                "et",
-                "kofte",
-                "köfte"
-            ]
-        ) {
-            return .meat
-        }
-
-        if containsAny(
-            text,
-            [
-                "rice",
-                "pilav",
-                "pirinc",
-                "pirinç"
-            ]
-        ) {
-            return .rice
-        }
-
-        if containsAny(
-            text,
-            [
-                "bean",
-                "beans",
-                "fasulye",
-                "kurufasulye",
-                "kuru fasulye"
-            ]
-        ) {
-            return .beans
-        }
-
-        if containsAny(
-            text,
-            [
-                "salad",
-                "salata"
-            ]
-        ) {
-            return .salad
-        }
-
-        if containsAny(
-            text,
-            [
-                "soup",
-                "corba",
-                "çorba"
-            ]
-        ) {
-            return .soup
-        }
-
-        return nil
-    }
-
-    // MARK: - Refine Changed Components
-
-    private func refineChangedComponents() async {
-
-        let currentComponents =
-            detectedComponents
-
-        let changedComponents =
-            currentComponents.filter {
-
-                let currentName =
-                    $0.name
-                        .trimmingCharacters(
-                            in:
-                                .whitespacesAndNewlines
-                        )
-
-                guard !currentName.isEmpty
-                else {
-                    return false
-                }
-
-                guard let oldName =
-                    confirmedComponentNames[
-                        $0.id
-                    ]
-                else {
-                    // Newly added food
-                    return true
-                }
-
-                return oldName
-                    .trimmingCharacters(
-                        in:
-                            .whitespacesAndNewlines
-                    )
-                    .localizedCaseInsensitiveCompare(
-                        currentName
-                    ) != .orderedSame
-            }
-
-        let emptyIDs =
-            currentComponents
-                .filter {
-                    $0.name
-                        .trimmingCharacters(
-                            in:
-                                .whitespacesAndNewlines
-                        )
-                        .isEmpty
-                }
-                .map {
-                    $0.id
-                }
-
-        await MainActor.run {
-
-            detectedComponents.removeAll {
-                emptyIDs.contains(
-                    $0.id
-                )
-            }
-
-            refinementError =
-                nil
-        }
-
-        guard !changedComponents.isEmpty
-        else {
-
-            await MainActor.run {
-
-                isEditingComponents =
-                    false
-            }
-
-            return
-        }
-
-        await MainActor.run {
-
-            isRefiningComponents =
-                true
-        }
-
-        do {
-
-            // IMPORTANT:
-            // Each changed/new food gets its own small AI request.
-            // The original meal/photo is NEVER sent again.
-
-            for component in
-                changedComponents {
-
-                let name =
-                    component.name
-                        .trimmingCharacters(
-                            in:
-                                .whitespacesAndNewlines
-                        )
-
-                print(
-                    "🧠 Refining food only:",
-                    name
-                )
-
-                let result =
-                    try await MealAnalysisService
-                        .shared
-                        .analyzeSingleFood(
-                            name:
-                                name
-                        )
-
-                guard let analyzedFood =
-                    result.components.first
-                else {
-                    continue
-                }
-
-                await MainActor.run {
-
-                    guard let index =
-                        detectedComponents.firstIndex(
-                            where: {
-                                $0.id ==
-                                component.id
-                            }
-                        )
-                    else {
-                        return
-                    }
-
-                    detectedComponents[index]
-                        .name =
-                            analyzedFood.name
-
-                    detectedComponents[index]
-                        .quantity =
-                            analyzedFood.quantity
-
-                    detectedComponents[index]
-                        .unit =
-                            analyzedFood.unit
-
-                    detectedComponents[index]
-                        .calories =
-                            analyzedFood.calories
-
-                    detectedComponents[index]
-                        .protein =
-                            analyzedFood.protein
-
-                    detectedComponents[index]
-                        .carbohydrates =
-                            analyzedFood.carbohydrates
-
-                    detectedComponents[index]
-                        .fat =
-                            analyzedFood.fat
-
-                    detectedComponents[index]
-                        .fiber =
-                            analyzedFood.fiber
-
-                    detectedComponents[index]
-                        .iconCategory =
-                            analyzedFood.iconCategory
-
-                    confirmedComponentNames[
-                        component.id
-                    ] =
-                        analyzedFood.name
-                }
-            }
-
-            await MainActor.run {
-
-                isRefiningComponents =
-                    false
-
-                isEditingComponents =
-                    false
-            }
-
-        } catch {
-
-            await MainActor.run {
-
-                isRefiningComponents =
-                    false
-
-                refinementError =
-                    error.localizedDescription
-            }
-
-            print(
-                "⚠️ Single food refinement failed:",
-                error.localizedDescription
-            )
-        }
-    }
-    
-    // MARK: - Delete Component
-
-    private func deleteComponent(
-        _ id:
-            UUID
-    ) {
-
-        detectedComponents.removeAll {
-            $0.id == id
-        }
-    }
-
-
-    // MARK: - Add Component
-
-    private func addComponent() {
-
-        detectedComponents.append(
-            MealFoodComponent(
-                name:
-                    "",
-                quantity:
-                    nil,
-                unit:
-                    nil,
-                calories:
-                    0,
-                protein:
-                    0,
-                carbohydrates:
-                    0,
-                fat:
-                    0,
-                fiber:
-                    0,
-                iconCategory:
-                    .other
-            )
-        )
-    }
-
-
-    // MARK: - Input Summary
-
-    private var inputSummary:
-        some View {
-
-        HStack(
-            spacing:
-                12
-        ) {
-
-            Image(
-                systemName:
-                    inputSourceIcon
-            )
-            .font(
-                .title3
-            )
-
-            VStack(
-                alignment:
-                    .leading,
-                spacing:
-                    3
-            ) {
-
-                Text(
-                    inputSummaryTitle
-                )
-                .font(
-                    .subheadline
-                )
-                .fontWeight(
-                    .semibold
-                )
-
-                Text(
-                    "You can edit this before saving."
-                )
-                .font(
-                    .caption
-                )
-                .foregroundStyle(
-                    .secondary
-                )
-            }
-
-            Spacer()
-        }
-        .padding(
-            16
-        )
-        .background(
-            Color(
-                uiColor:
-                    .secondarySystemBackground
-            )
-        )
-        .clipShape(
-            RoundedRectangle(
-                cornerRadius:
-                    18
-            )
-        )
-    }
-
-
-    // MARK: - Input Summary Text
-
-    private var inputSummaryTitle:
-        String {
-
-        switch inputSource {
-
-        case .photo:
-            return "Added from photo"
-
-        case .voice:
-            return "Added from voice"
-
-        default:
-            return "Meal details"
-        }
-    }
-
-
-    // MARK: - Input Summary Icon
-
-    private var inputSourceIcon:
-        String {
-
-        switch inputSource {
-
-        case .photo:
-            return "camera.fill"
-
-        case .voice:
-            return "mic.fill"
-
-        default:
-            return "fork.knife"
-        }
-    }
-
-
-    // MARK: - Process Photo
-
-    private func processPhoto(
-        _ image:
-            UIImage
-    ) {
-
-        capturedMealImage =
-            image
-
-        inputSource =
-            .photo
-
-        foodDescription =
-            ""
-
-        recognizedMealName =
-            ""
-
-        detectedComponents =
-            []
-
-        isEditingComponents =
-            false
-
-        selectedMealType =
-            nil
-
-        inputError =
-            nil
-
-        isProcessingInput =
-            true
-
-        isAnalyzingMeal =
-            false
-
-        Task {
-
-            do {
-
-                // -------------------------------------------------
-                // Step 1: Fast recognition
-                // -------------------------------------------------
-
-                let mealName =
-                    try await MealAnalysisService
-                        .shared
-                        .recognizeMeal(
-                            image:
-                                image
-                        )
-
-                await MainActor.run {
-
-                    recognizedMealName =
-                        mealName
-
-                    foodDescription =
-                        mealName
-                }
-
-
-                // -------------------------------------------------
-                // Step 2: Full analysis
-                // -------------------------------------------------
-
-                await MainActor.run {
-
-                    isProcessingInput =
-                        false
-
-                    isAnalyzingMeal =
-                        true
-                }
-
-                let analysisInput =
-                    MealAnalysisInput(
-                        source:
-                            .photo,
-
-                        text:
-                            mealName,
-
-                        image:
-                            image
-                    )
-
-                let result =
-                    try await MealAnalysisService
-                        .shared
-                        .analyze(
-                            input:
-                                analysisInput
-                        )
-
-
-                // -------------------------------------------------
-                // Step 3: Show detected foods
-                // -------------------------------------------------
-
-                await MainActor.run {
-
-                    detectedComponents =
-                        result.components
-                    
-                    confirmedComponentNames =
-                        Dictionary(
-                            uniqueKeysWithValues:
-                                result.components.map {
-                                    (
-                                        $0.id,
-                                        $0.name
-                                    )
-                                }
-                        )
-
-                    originalMealQuality =
-                        Int(
-                            result.mealQuality.rounded()
-                        )
-
-                    isAnalyzingMeal =
-                        false
-
-                    isTextFieldFocused =
-                        false
-
-                    print(
-                        "🍴 AI detected components:",
-                        result.components.map {
-                            $0.name
-                        }
-                    )
-
-                    print(
-                        "🖼 Meal icon category:",
-                        result.iconCategory
-                    )
-                }
-
-            } catch {
-
-                await MainActor.run {
-
-                    isProcessingInput =
-                        false
-
-                    isAnalyzingMeal =
-                        false
-
-                    inputError =
-                        error.localizedDescription
-
-                    print(
-                        "⚠️ Photo analysis failed:",
-                        error.localizedDescription
-                    )
-                }
-            }
-        }
-    }
-
-
-    // MARK: - Process Existing Photo
-
-    private func processExistingPhoto(
-        _ item:
-            PhotosPickerItem
-    ) async {
-
-        do {
-
-            guard let data =
-                try await item
-                    .loadTransferable(
-                        type:
-                            Data.self
-                    )
-            else {
-
-                throw MealAnalysisError
-                    .imageEncodingFailed
-            }
-
-            guard let image =
-                UIImage(
-                    data:
-                        data
-                )
-            else {
-
-                throw MealAnalysisError
-                    .imageEncodingFailed
-            }
-
-            await MainActor.run {
-
-                processPhoto(
-                    image
-                )
-            }
-
-        } catch {
-
-            await MainActor.run {
-
-                isProcessingInput =
-                    false
-
-                isAnalyzingMeal =
-                    false
-
-                inputError =
-                    error.localizedDescription
-            }
-        }
-    }
-
-
-    // MARK: - Process Voice
-
-    private func processVoice(
-        _ text:
-            String
-    ) {
-
-        let cleanedText =
-            text.trimmingCharacters(
-                in:
-                    .whitespacesAndNewlines
-            )
-
-        guard
-            !cleanedText.isEmpty
-        else {
-            return
-        }
-
-        inputSource =
-            .voice
-
-        capturedMealImage =
-            nil
-
-        selectedMealType =
-            nil
-
-        recognizedMealName =
-            cleanedText
-
-        foodDescription =
-            cleanedText
-
-        detectedComponents =
-            []
-
-        isEditingComponents =
-            false
-
-        inputError =
-            nil
-
-        isProcessingInput =
-            false
-
-        isAnalyzingMeal =
-            true
-
-        isTextFieldFocused =
-            false
-
-        Task {
-
-            do {
-
-                let analysisInput =
-                    MealAnalysisInput(
-                        source:
-                            .voice,
-
-                        text:
-                            cleanedText,
-
-                        image:
-                            nil
-                    )
-
-                let result =
-                    try await MealAnalysisService
-                        .shared
-                        .analyze(
-                            input:
-                                analysisInput
-                        )
-
-                await MainActor.run {
-
-                    detectedComponents =
-                        result.components
-                    
-                    confirmedComponentNames =
-                        Dictionary(
-                            uniqueKeysWithValues:
-                                result.components.map {
-                                    (
-                                        $0.id,
-                                        $0.name
-                                    )
-                                }
-                        )
-
-                    originalMealQuality =
-                        Int(
-                            result.mealQuality.rounded()
-                        )
-
-                    isAnalyzingMeal =
-                        false
-
-                    print(
-                        "🍴 Voice AI detected components:",
-                        result.components.map {
-                            $0.name
-                        }
-                    )
-                }
-
-            } catch {
-
-                await MainActor.run {
-
-                    isAnalyzingMeal =
-                        false
-
-                    inputError =
-                        error.localizedDescription
-
-                    print(
-                        "⚠️ Voice analysis failed:",
-                        error.localizedDescription
-                    )
-                }
-            }
-        }
-    }
-
-
-    // MARK: - Final Food Description
-
-    private var finalFoodDescription:
-        String {
-
-        let names =
-            detectedComponents
-                .map {
-                    $0.name.trimmingCharacters(
-                        in:
-                            .whitespacesAndNewlines
-                    )
-                }
-                .filter {
-                    !$0.isEmpty
-                }
-
-        if !names.isEmpty {
-            return names.joined(
-                separator:
-                    ", "
-            )
-        }
-
-        return foodDescription
-            .trimmingCharacters(
-                in:
-                    .whitespacesAndNewlines
-            )
-    }
-
-
-    // MARK: - Save Meal
-
-    private func saveMeal() {
-
-        let cleanedDescription =
-            finalFoodDescription
-
-        guard
-            !cleanedDescription.isEmpty,
-            let selectedMealType
-        else {
-            return
-        }
-
-        let calendar =
-            Calendar.current
-
-        let now =
-            Date()
-
-        let finalMealDate =
-            calendar.date(
-                bySettingHour:
-                    calendar.component(
-                        .hour,
-                        from:
-                            now
-                    ),
-                minute:
-                    calendar.component(
-                        .minute,
-                        from:
-                            now
-                    ),
-                second:
-                    calendar.component(
-                        .second,
-                        from:
-                            now
-                    ),
-                of:
-                    mealDate
-            ) ?? mealDate
-        
-        let meal =
-            Meal(
-
-                id:
-                    UUID(),
-
-                type:
-                    selectedMealType,
-
-                source:
-                    inputSource,
-
-                foodDescription:
-                    recognizedMealName.isEmpty
-                    ? cleanedDescription
-                    : recognizedMealName,
-
-                createdAt:
-                    finalMealDate
-            )
-
-        PersistenceService.saveMeal(
-            meal
-        )
-
-        print(
-            "💾 Meal saved:",
-            meal.foodDescription
-        )
-
-        print(
-            "🍽 Meal type:",
-            selectedMealType
-        )
-
-        print(
-            "📥 Meal source:",
-            inputSource
-        )
-
-        print(
-            "🍴 Final food components:",
-            cleanedDescription
-        )
-
-        // ---------------------------------------------------------
-        // IMPORTANT:
-        //
-        // We send the user's final component list as TEXT.
-        //
-        // This means if the user changed:
-        //
-        // Black olives → Grapes
-        //
-        // the final nutrition analysis receives "Grapes"
-        // instead of the original AI guess.
-        // ---------------------------------------------------------
-
-        let analysisInput =
-            MealAnalysisInput(
-                source:
-                    inputSource,
-
-                text:
-                    cleanedDescription,
-
-                image:
-                    capturedMealImage
-            )
-
-        Task {
-
-            do {
-
-                let result =
-                    try await MealAnalysisService
-                        .shared
-                        .analyzeAndSave(
-                            input:
-                                analysisInput,
-                            for:
-                                meal
-                        )
-
-                print(
-                    "✅ Background meal analysis completed:",
-                    result.mealName
-                )
-
-                print(
-                    "🍴 Final analyzed components:",
-                    result.components.map {
-                        $0.name
-                    }
-                )
-
-            } catch {
-
-                print(
-                    "⚠️ Background meal analysis failed:",
-                    error.localizedDescription
-                )
-            }
-        }
-
-        onMealSaved(
-            meal
-        )
-
-        dismiss()
-    }
-}
-
-private func formattedNumber(_ value: Double) -> String {
-    if value.rounded() == value {
-        return String(format: "%.0f", value)
-    } else {
-        return String(format: "%.1f", value)
-    }
-}
-
-private func containsAny(
-    _ text: String,
-    _ values: [String]
-) -> Bool {
-    let lowercased = text.lowercased()
-
-    return values.contains {
-        lowercased.contains($0.lowercased())
-    }
-}
-
-private func iconEmoji(
-    _ category: MealIconCategory
-) -> String {
-    switch category {
-    case .burger:
-        return "🍔"
-        
-    case .pizza:
-        return "🍕"
-        
-    case .dessert:
-        return "🍰"
-        
-    case .fruit:
-        return "🍎"
-        
-    case .yogurt:
-        return "🥛"
-        
-    case .bread:
-        return "🍞"
-        
-    case .drink:
-        return "🥤"
-
-    case .breakfast:
-        return "🍳"
-
-    case .coffee:
-        return "☕"
-
-    case .tea:
-        return "🍵"
-
-    case .soup:
-        return "🍲"
-
-    case .cheese:
-        return "🧀"
-        
-    case .sandwich:
-        return "🥪"
-        
-    case .pasta:
-        return "🍝"
-        
-    case .meat:
-        return "🥩"
-        
-    case .chicken:
-        return "🍗"
-        
-    case .fish:
-        return "🐟"
-        
-    case .rice:
-        return "🍚"
-        
-    case .bulgur:
-        return "🌾"
-        
-    case .quinoa:
-        return "🥣"
-        
-    case .toast:
-        return "🍞"
-        
-    case .salad:
-        return "🥗"
-        
-    case .vegetables:
-        return "🥬"
-        
-    case .beans:
-        return "🫘"
-        
-    case .legumes:
-        return "🥣"
-        
-    case .eggs:
-        return "🥚"
-        
-    case .honey:
-        return "🍯"
-        
-    case .butter:
-        return "🧈"
-        
-    case .mixed:
-        return "🍽️"
-        
-    case .other:
-        return "🍽️"
-    }
-}
-
-// MARK: - Preview
-
-#Preview {
-
-    MealEntryView()
 }

@@ -4,6 +4,7 @@
 
 import Foundation
 import Observation
+import SwiftUI
 
 @Observable
 final class DashboardViewModel {
@@ -44,7 +45,7 @@ final class DashboardViewModel {
         """)
 
         print("🧪 [SYNC \(refreshID)] BEFORE HealthStore.refresh cancelled=\(Task.isCancelled)")
-        await healthStore.refresh()
+        await healthStore.refresh(includeGarminDailySummary: true)
         print("🧪 [SYNC \(refreshID)] AFTER HealthStore.refresh cancelled=\(Task.isCancelled)")
 
         print("🧪 [SYNC \(refreshID)] BEFORE Garmin.refreshDashboardL1 cancelled=\(Task.isCancelled)")
@@ -78,21 +79,6 @@ final class DashboardViewModel {
             healthStore.waterAmount =
                 newValue
         }
-    }
-
-    // MARK: - Water Ring Progress
-
-    var waterProgress: Double {
-
-        Double(
-            HealthScoreCalculator.liquidScore(
-                current:
-                    waterAmount,
-
-                target:
-                    targetWater
-            )
-        ) / 100.0
     }
 
     // MARK: - Current Values
@@ -194,76 +180,9 @@ final class DashboardViewModel {
         )
     }
 
-    // MARK: - Internal Category Scores
+    var dailyEnergyBalance: L2EnergyBalance { healthStore.dailyEnergyBalance }
 
-    var liquidScore: Int {
-
-        HealthScoreCalculator.liquidScore(
-            current:
-                waterAmount,
-
-            target:
-                targetWater
-        )
-    }
-
-    var activitiesScore: Int {
-
-        HealthScoreCalculator.activitiesScore(
-            currentSteps:
-                healthStore.steps,
-
-            targetSteps:
-                healthStore.stepsTarget
-        )
-    }
-
-    var sleepScore: Int {
-
-        HealthScoreCalculator.sleepScore(
-
-            sleepHours:
-                healthStore.sleepHours,
-
-            primeSleepHours:
-                healthStore.primeSleepHours,
-
-            hasHRVData:
-                healthStore.hasHRVData,
-
-            hrv:
-                healthStore.hrv,
-
-            hasSpO2Data:
-                healthStore.hasSpO2Data,
-
-            spo2:
-                healthStore.spo2,
-
-            hasRespiratoryRateData:
-                healthStore.hasRespiratoryRateData,
-
-            respiratoryRate:
-                healthStore.respiratoryRate
-        )
-    }
-
-    // MARK: - Daily Health Score
-
-    var totalScore: Int {
-
-        HealthScoreCalculator.totalScore(
-
-            liquidScore:
-                liquidScore,
-
-            activitiesScore:
-                activitiesScore,
-
-            sleepScore:
-                sleepScore
-        )
-    }
+    var dailyScores: L2HealthScores { healthStore.dailyScores }
 
     // MARK: - Snapshot
 
@@ -300,7 +219,7 @@ final class DashboardViewModel {
     var weightProgress: Double {
 
         let startWeight =
-            89.0
+            healthStore.profile.startWeight
 
         let targetWeight =
             healthStore.weightTarget
@@ -337,7 +256,12 @@ final class DashboardViewModel {
     var metrics:
         [HealthMetric] {
 
-        [
+        let scores = dailyScores
+        let energy = dailyEnergyBalance
+        let goal = healthStore.profile.dailyEnergyDeficitGoal
+        let hasEnergyData = energy.intake > 0 && energy.burned > 0
+        let energyAvailable = hasEnergyData && goal > 0
+        return [
 
             // MARK: Water
 
@@ -346,7 +270,7 @@ final class DashboardViewModel {
                     .water,
 
                 progress:
-                    waterProgress,
+                    Double(scores.water) / 100.0,
 
                 currentValue:
                     waterCurrentValue,
@@ -363,7 +287,7 @@ final class DashboardViewModel {
 
                 progress:
                     Double(
-                        activitiesScore
+                        scores.activity
                     ) / 100.0,
 
                 currentValue:
@@ -397,7 +321,7 @@ final class DashboardViewModel {
 
                 progress:
                     Double(
-                        sleepScore
+                        scores.sleep
                     ) / 100.0,
 
                 currentValue:
@@ -407,20 +331,15 @@ final class DashboardViewModel {
                     "8 sa"
             ),
 
-            // MARK: Weight
+            // MARK: Energy Balance
 
             HealthMetric(
-                type:
-                    .weight,
-
-                progress:
-                    weightProgress,
-
-                currentValue:
-                    weightCurrentValue,
-
-                targetValue:
-                    "75 kg"
+                type: .energy,
+                progress: energyAvailable ? HealthCalculator.progress(current: Double(energy.balance), target: Double(goal)) : 0,
+                currentValue: goal == 0 ? "Set goal" : (hasEnergyData ? "\(abs(energy.balance))" : (energy.burned > 0 ? "Log meal" : "No burn data")),
+                targetValue: goal > 0 ? "\(goal) kcal deficit" : nil,
+                displayColor: energyAvailable ? EnergyBalancePresentation.color(balance: energy.balance, target: goal) : .gray,
+                secondaryValue: energyAvailable ? (energy.balance > 0 ? "Deficit" : (energy.balance < 0 ? "Surplus" : "Balanced")) : nil
             ),
 
             // MARK: Heart

@@ -224,7 +224,7 @@ struct SoftDrinksDetailView: View {
             Text(value)
                 .font(.system(size: 18, weight: .bold))
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

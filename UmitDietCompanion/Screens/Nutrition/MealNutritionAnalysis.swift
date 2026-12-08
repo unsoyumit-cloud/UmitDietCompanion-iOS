@@ -152,7 +152,10 @@ struct MealFoodNutritionBreakdown:
 
     let fat: Double
 
-    let fiber: Double
+    let fiber: Double?
+
+    let sourceName: String?
+    let sourceURL: String?
 
     let iconCategory: MealIconCategory
 
@@ -165,8 +168,10 @@ struct MealFoodNutritionBreakdown:
         protein: Double,
         carbohydrates: Double,
         fat: Double,
-        fiber: Double,
-        iconCategory: MealIconCategory
+        fiber: Double?,
+        iconCategory: MealIconCategory,
+        sourceName: String? = nil,
+        sourceURL: String? = nil
     ) {
 
         self.id = id
@@ -179,6 +184,8 @@ struct MealFoodNutritionBreakdown:
         self.fat = fat
         self.fiber = fiber
         self.iconCategory = iconCategory
+        self.sourceName = sourceName
+        self.sourceURL = sourceURL
     }
 }
 

@@ -93,7 +93,7 @@ private struct SleepHeartRateStatCard: View {
                 Image(systemName: icon)
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(.red)
-                Text(title).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                Text(L10n.text(title)).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
             }
             Text(value).font(.title2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
             Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)

@@ -77,16 +77,7 @@ enum NightMetricChartDataProvider {
     }
 
     static func latestGarminMinimum(metricKey: String, now: Date = Date()) -> Double? {
-        let calendar = Calendar.autoupdatingCurrent
-        let today = calendar.startOfDay(for: now)
-        guard let start = calendar.date(byAdding: .day, value: -2, to: today),
-              let end = calendar.date(byAdding: .day, value: 1, to: today) else { return nil }
-        return L2Repository().load(from: start, to: end)
-            .filter {
-                $0.calculationVersion == L2NightMetricsEngine.calculationVersion &&
-                $0.metricKey == "night.\(metricKey).minimum" && $0.source == "GarminConnect"
-            }
-            .max(by: { $0.periodEnd < $1.periodEnd })?.value
+        garminMinimum(metricKey: metricKey, on: now)
     }
 
     static func garminMinimum(metricKey: String, on date: Date) -> Double? {
@@ -96,16 +87,22 @@ enum NightMetricChartDataProvider {
         return L2Repository().load(from: day, to: nextDay)
             .filter {
                 $0.calculationVersion == L2NightMetricsEngine.calculationVersion &&
-                $0.metricKey == "night.\(metricKey).minimum" && $0.source == "GarminConnect"
+                $0.metricKey == "night.\(metricKey).minimum" && $0.source == "GarminConnect" &&
+                recordDay($0, calendar: calendar) == day
             }
             .max(by: { $0.calculatedAt < $1.calculatedAt })?.value
     }
 
     private static func hourlyPoints(records: [L2MetricRecord], metricKey: String, now: Date) -> [NightMetricChartDatum] {
-        let summaries = records.filter { $0.metricKey == "\(metricKey).average" && $0.periodEnd <= now }
+        let calendar = Calendar.autoupdatingCurrent
+        let day = calendar.startOfDay(for: now)
+        let summaries = records.filter {
+            $0.metricKey == "\(metricKey).average" && $0.periodEnd <= now &&
+            recordDay($0, calendar: calendar) == day
+        }
             .sorted { lhs, rhs in
-                if lhs.periodEnd != rhs.periodEnd { return lhs.periodEnd > rhs.periodEnd }
                 if sourceRank(lhs.source) != sourceRank(rhs.source) { return sourceRank(lhs.source) < sourceRank(rhs.source) }
+                if lhs.periodEnd != rhs.periodEnd { return lhs.periodEnd > rhs.periodEnd }
                 return lhs.calculatedAt > rhs.calculatedAt
             }
         guard let session = summaries.first else { return [] }

@@ -30,6 +30,7 @@ final class SettingsViewModel: ObservableObject {
     @Published var waterGoal: Int
     @Published var stepGoal: Int
     @Published var sleepGoal: Double
+    @Published var monthlyWeightLossGoal: Double
 
     // MARK: - Coaching
 
@@ -61,6 +62,7 @@ final class SettingsViewModel: ObservableObject {
         self.waterGoal = profile.waterGoal
         self.stepGoal = profile.stepGoal
         self.sleepGoal = profile.sleepGoal
+        self.monthlyWeightLossGoal = profile.monthlyWeightLossGoal
 
         self.coachPersonality =
             profile.coaching.coachPersonality
@@ -87,6 +89,7 @@ final class SettingsViewModel: ObservableObject {
         waterGoal != originalProfile.waterGoal ||
         stepGoal != originalProfile.stepGoal ||
         sleepGoal != originalProfile.sleepGoal ||
+        monthlyWeightLossGoal != originalProfile.monthlyWeightLossGoal ||
         coachPersonality !=
             originalProfile.coaching.coachPersonality ||
         opportunityCoachingEnabled !=
@@ -115,6 +118,7 @@ final class SettingsViewModel: ObservableObject {
         profile.waterGoal = waterGoal
         profile.stepGoal = stepGoal
         profile.sleepGoal = sleepGoal
+        profile.monthlyWeightLossGoal = monthlyWeightLossGoal
 
         profile.coaching.coachPersonality =
             coachPersonality
@@ -146,6 +150,7 @@ final class SettingsViewModel: ObservableObject {
         waterGoal = originalProfile.waterGoal
         stepGoal = originalProfile.stepGoal
         sleepGoal = originalProfile.sleepGoal
+        monthlyWeightLossGoal = originalProfile.monthlyWeightLossGoal
 
         coachPersonality =
             originalProfile

@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-06",
+  "scope": "Source review and unsigned Release package build; no App Store Connect upload or fresh-install UI verification",
+  "decision": "Not ready to submit to App Store",
+  "releaseBuild": "passed",
+  "releaseLog": "/private/tmp/zindivo-app-store-release-audit.log",
+  "package": {
+    "sdk": "iphoneos27.1",
+    "minimumOS": "26.5",
+    "deviceFamilies": [
+      "iPhone",
+      "iPad"
+    ],
+    "privacyManifestCount": 0,
+    "foodCount": 306,
+    "personalArchiveFilesBundled": 0,
+    "bundledMarkdownFiles": 71
+  },
+  "evidence": {
+    "privacy_settings": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/ViewModels/SettingsView.swift",
+      "line": 8
+    },
+    "fixed_connected": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/ViewModels/SettingsView.swift",
+      "line": 467
+    },
+    "fixed_disconnected": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/ViewModels/SettingsView.swift",
+      "line": 495
+    },
+    "empty_goal_button": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/ViewModels/SettingsView.swift",
+      "line": 189
+    },
+    "constant_preferences": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/ViewModels/SettingsView.swift",
+      "line": 540
+    },
+    "profile_seed": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/HealthStore.swift",
+      "line": 101
+    },
+    "first_launch": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/ContentView.swift",
+      "line": 11
+    },
+    "health_permissions": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/HealthKitService.swift",
+      "line": 82
+    },
+    "health_read_only": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/HealthKitService.swift",
+      "line": 327
+    },
+    "garmin_identity": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/Garmin/GarminConnectClient.swift",
+      "line": 55
+    },
+    "garmin_sso": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/Garmin/GarminConnectView.swift",
+      "line": 516
+    },
+    "garmin_test_ui": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/Garmin/GarminConnectView.swift",
+      "line": 59
+    },
+    "garmin_disconnect": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/Garmin/GarminConnectClient.swift",
+      "line": 545
+    },
+    "garmin_keychain": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/Garmin/GarminConnectClient.swift",
+      "line": 739
+    },
+    "garmin_raw_logs": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/Garmin/GarminHealthClient.swift",
+      "line": 596
+    },
+    "dashboard_logs": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Screens/Dashboard/DashboardView.swift",
+      "line": 238
+    },
+    "database_storage": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Utilities/DatabaseManager.swift",
+      "line": 53
+    },
+    "food_only_export": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Screens/Nutrition/FoodCatalog.swift",
+      "line": 272
+    },
+    "offline_save": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Screens/Nutrition/FoodCatalog.swift",
+      "line": 280
+    },
+    "legacy_ai": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Screens/Nutrition/MealAnalysisService.swift",
+      "line": 23
+    },
+    "active_meal_screen": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Screens/Nutrition/MealEntryView.swift",
+      "line": 3
+    },
+    "sleep_score": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Services/Providers/L2/L2SleepScoreEngine.swift",
+      "line": 22
+    },
+    "coach_rules": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Models/Coach/Engine/CoachPriorityEngine.swift",
+      "line": 64
+    },
+    "goal_estimate": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Screens/Energy/MonthlyEnergyGoalPicker.swift",
+      "line": 22
+    },
+    "debug_audit": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/UmitDietCompanionApp.swift",
+      "line": 28
+    },
+    "header_logo": {
+      "path": "/Users/uunsoy/Documents/GitHub/UmitDietCompanion-iOS/UmitDietCompanion/UmitDietCompanion/Components/Header/DashboardHeaderView.swift",
+      "line": 29
+    }
+  },
+  "notVerified": [
+    "App Store Connect privacy declarations and listing",
+    "Garmin distribution authorization",
+    "clean-install and permission-denied flows",
+    "real iPad layout",
+    "signed archive / App Store validation",
+    "network traffic and backup behavior on physical device"
+  ]
+}

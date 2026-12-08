@@ -17,7 +17,7 @@ struct StatusBadge: View {
                 .fill(status.color)
                 .frame(width: 10, height: 10)
 
-            Text(status.title)
+            Text(L10n.text(status.title))
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 .foregroundStyle(.primary)

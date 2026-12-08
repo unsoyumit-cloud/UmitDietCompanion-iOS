@@ -7,16 +7,82 @@
 
 import Foundation
 
+/// A complete persisted sleep snapshot for a source and local wake day.
+/// Empty scopes require independently verified, successfully persisted empty L1.
+struct L2SleepReplacementScope {
+    let source: String
+    let dayStart: Date
+    let dayEnd: Date
+}
+
 struct L2Repository {
 
     /// Persists L2 results while retaining their source and calculation lineage.
-    func save(_ records: [L2MetricRecord]) {
+    @discardableResult
+    func save(_ records: [L2MetricRecord]) -> Bool {
         PersistenceService.saveL2MetricRecords(records)
+    }
+
+    /// Replace all sleep-v2 stages/sessions for the days represented by totals.
+    /// Call only after loading complete local-day inputs, including overnight context.
+    /// Unknown/failed/empty input preserves old results unless independently confirmed.
+    @discardableResult
+    func replaceSleepResults(
+        _ records: [L2MetricRecord],
+        confirmedEmptyDays: [L2SleepReplacementScope] = []
+    ) -> Bool {
+        guard records.allSatisfy({ $0.calculationVersion == "sleep-v2" && $0.metricKey.hasPrefix("sleep.") }) else { return false }
+        let calendar = Calendar.autoupdatingCurrent
+        var scopes = confirmedEmptyDays
+        for record in records where record.metricKey == "sleep.total_seconds" {
+            let start = calendar.startOfDay(for: record.periodEnd.addingTimeInterval(-0.001))
+            guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return false }
+            if !scopes.contains(where: { $0.source == record.source && $0.dayStart == start }) {
+                scopes.append(.init(source: record.source, dayStart: start, dayEnd: end))
+            }
+        }
+        return PersistenceService.saveL2MetricRecords(records, replacingSleepDays: scopes)
     }
 
     /// Reads persisted L2 results whose measurement periods overlap the requested range.
     func load(from startDate: Date, to endDate: Date) -> [L2MetricRecord] {
         PersistenceService.loadL2MetricRecords(from: startDate, to: endDate)
+    }
+
+    func loadVersionedRecords(from start: Date, to end: Date, source: String, version: String) -> [L2MetricRecord] {
+        PersistenceService.loadVersionedRecords(from: start, to: end, source: source, version: version)
+    }
+
+    typealias DailyInput = (metrics: [(key: String, value: Double, unit: String)], ids: [String])
+
+    func materializeDailyValues(
+        for date: Date, source: String, version: String, input: (Date, Date) -> DailyInput?
+    ) -> [String: Double] {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: date)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return [:] }
+
+        let stored = loadVersionedRecords(from: start, to: end, source: source, version: version)
+        let exactDay = stored.filter { $0.periodStart == start && $0.periodEnd == end }
+        let byKey = Dictionary(exactDay.map { ($0.metricKey, $0) }, uniquingKeysWith: {
+            $0.calculatedAt > $1.calculatedAt ? $0 : $1
+        })
+        let previous = byKey.mapValues(\.value)
+        guard let input = input(start, end) else { return previous }
+        let ids = input.ids.sorted()
+        let records = input.metrics.map { field in
+            L2MetricRecord(
+                metricKey: field.key, value: field.value.isFinite ? field.value : 0,
+                unit: field.unit, periodStart: start, periodEnd: end, source: source,
+                inputRecordIDs: ids, calculationVersion: version
+            )
+        }
+        guard records.contains(where: {
+            byKey[$0.metricKey]?.value != $0.value ||
+                byKey[$0.metricKey]?.inputRecordIDs != ids
+        }) else { return previous }
+        guard save(records) else { return previous }
+        return Dictionary(uniqueKeysWithValues: records.map { ($0.metricKey, $0.value) })
     }
 
     /// Loads the persisted L2 sleep summary for a local calendar day.

@@ -23,7 +23,7 @@ struct MetricCard: View {
                 Text(icon)
                     .font(.title2)
 
-                Text(title)
+                Text(L10n.text(title))
                     .font(.headline)
 
                 Spacer()

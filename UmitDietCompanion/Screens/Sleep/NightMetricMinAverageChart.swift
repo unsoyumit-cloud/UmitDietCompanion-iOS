@@ -34,7 +34,7 @@ struct NightMetricMinAverageChart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(title).font(.headline)
+            Text(L10n.text(title)).font(.headline)
             Picker("Period", selection: $period) {
                 Text("Daily").tag(Period.daily)
                 Text("Weekly").tag(Period.weekly)
@@ -222,13 +222,13 @@ struct NightMetricMinAverageChart: View {
         HStack(spacing: 5) {
             Rectangle().fill(color).frame(width: 16, height: 3)
                 .overlay { if dashed { Rectangle().fill(Color(.secondarySystemBackground)).frame(width: 3, height: 5) } }
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.text(title)).font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private func stat(_ title: String, _ value: Double?) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(L10n.text(title)).font(.caption).foregroundStyle(.secondary)
             Text(value.map(formatted) ?? "—").font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

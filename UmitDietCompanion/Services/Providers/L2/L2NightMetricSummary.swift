@@ -56,9 +56,9 @@ extension L2Repository {
                 periodEnd: Date(timeIntervalSince1970: key.end)
             )
         }
+        // Match sleep's requested wake day; never label an older night as today.
         let forDay = candidates.filter { calendar.isDate($0.periodEnd.addingTimeInterval(-0.001), inSameDayAs: day) }
-        let pool = forDay.isEmpty ? candidates : forDay
-        return pool.sorted { lhs, rhs in
+        return forDay.sorted { lhs, rhs in
             let lhsApple = lhs.source.hasPrefix("AppleHealth:")
             let rhsApple = rhs.source.hasPrefix("AppleHealth:")
             if lhsApple != rhsApple { return lhsApple }

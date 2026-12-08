@@ -94,24 +94,22 @@ extension DayPhase {
 
     // MARK: - Greeting
 
-    var greeting: String {
-
+    func greeting(for name: String) -> String {
+        let salutation: String
         switch self {
-
         case .morning:
-            return "🌅 Good morning, Ümit"
-
+            salutation = "☀️ Good morning"
         case .midday:
-            return "☀️ Good afternoon, Ümit"
-
+            salutation = "🌞 Good afternoon"
         case .afternoon:
-            return "🌤️ Hope your afternoon is going well, Ümit"
-
+            salutation = "🌤️ Good afternoon"
         case .evening:
-            return "🌆 Good evening, Ümit"
-
+            salutation = "🌥️ Good evening"
         case .night:
-            return "🌙 Good night, Ümit"
+            salutation = "🌙 Good night"
         }
+        let displayName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let localizedSalutation = L10n.text(salutation)
+        return displayName.isEmpty ? localizedSalutation : "\(localizedSalutation), \(displayName)"
     }
 }

@@ -1,0 +1,11 @@
+{
+  "name": "zindivo-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "zindivo-db",
+    "database_id": "ac8a93bb-2010-4f05-a724-223278504443"
+  }],
+  "observability": { "enabled": false }
+}

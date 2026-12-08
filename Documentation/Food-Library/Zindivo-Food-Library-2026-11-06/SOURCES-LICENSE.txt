@@ -1,0 +1,10 @@
+Zindivo Food Library — 2026.11.06.1
+
+Food selection, Turkish display names, search aliases and reference-recipe compositions are maintained by Zindivo.
+Reference food and ingredient nutrient facts: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, SR Legacy April 2018.
+https://fdc.nal.usda.gov/
+USDA facts are public domain, CC0 1.0: https://fdc.nal.usda.gov/api-guide/
+
+Zindivo recipes are ingredient-based estimates with assumed edible finished weights. They are not laboratory analyses or reconstructions of an individual's meal. Ingredient IDs, preparation descriptions, weights and recipe assumptions are included in ZindivoFoodLibrary.sqlite. Default serving weights are estimates except where a USDA serving is explicitly used. Unknown fiber remains NULL. All values are per 100 g; grams and milliliters are not interchanged.
+
+This bundle contains no personal conversations, photos, historical meal records, QuickCalo nutrition tables or redistribution-unverified web tables. Previously saved user meals retain their original values and provenance.

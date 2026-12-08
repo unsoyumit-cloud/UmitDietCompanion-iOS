@@ -725,7 +725,7 @@ struct ActiveCaloriesDetailView: View {
                     .headline
                 )
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(
                     .caption
                 )
@@ -757,7 +757,7 @@ struct ActiveCaloriesDetailView: View {
                     height: 10
                 )
 
-            Text(title)
+            Text(L10n.text(title))
 
             Spacer()
 

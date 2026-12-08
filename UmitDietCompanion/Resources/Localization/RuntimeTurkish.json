@@ -1,0 +1,98 @@
+[
+  {
+    "source": "Time for a glass of water 💧",
+    "translation": "Bir bardak su içme zamanı 💧"
+  },
+  {
+    "source": "Don't forget to log your breakfast 🍽️",
+    "translation": "Kahvaltınızı kaydetmeyi unutmayın 🍽️"
+  },
+  {
+    "source": "Don't forget to log your lunch 🍽️",
+    "translation": "Öğle yemeğinizi kaydetmeyi unutmayın 🍽️"
+  },
+  {
+    "source": "Don't forget to log your dinner 🍽️",
+    "translation": "Akşam yemeğinizi kaydetmeyi unutmayın 🍽️"
+  },
+  {
+    "source": "Don't forget to log your snack 🍽️",
+    "translation": "Ara öğününüzü kaydetmeyi unutmayın 🍽️"
+  },
+  {
+    "source": "Your recorded Body Battery is low ({*}/100). Leave intense activity goals aside and make room for rest.",
+    "translation": "Kayıtlı Body Battery değeriniz düşük ({1}/100). Yoğun hareket hedeflerine ara verip dinlenmeye zaman ayırın."
+  },
+  {
+    "source": "Your latest recorded Body Battery is {*}/100. Consider it alongside sleep and how you feel, rather than as a requirement to exercise.",
+    "translation": "Son Body Battery değeriniz {1}/100. Bunu egzersiz zorunluluğu olarak değil, uykunuz ve nasıl hissettiğinizle birlikte değerlendirin."
+  },
+  {
+    "source": "You've logged {*} ml against a {*} ml daily goal. A small glass with your next meal is a practical next step; record any drinks you've missed.",
+    "translation": "Günlük {2} ml hedefinize karşılık {1} ml kaydettiniz. Sonraki öğününüzle küçük bir bardak su içebilir, eksik içecek kayıtlarını tamamlayabilirsiniz."
+  },
+  {
+    "source": "You've logged {*} ml against your {*} ml daily goal. Spread your usual drinking routine through the day.",
+    "translation": "Günlük {2} ml hedefinize karşılık {1} ml kaydettiniz. Olağan su tüketiminizi gün içine yayın."
+  },
+  {
+    "source": "Last night's recorded sleep was {*} h against your {*} h goal. Keep today's effort manageable and protect time for sleep tonight.",
+    "translation": "Son gece {2} saatlik hedefinize karşılık {1} saat uyku kaydedildi. Bugün kendinizi zorlamayın ve bu gece uykuya zaman ayırın."
+  },
+  {
+    "source": "Latest recorded weight: {*} kg. Use a consistent routine and the longer-term trend; distance from a goal does not mean today's weight increased.",
+    "translation": "Son kayıtlı kilo: {1} kg. Tutarlı bir ölçüm düzenini ve uzun dönem eğilimini izleyin; hedeften uzak olmak bugünkü kilonuzun arttığı anlamına gelmez."
+  },
+  {
+    "source": "Recorded balance so far: {*} kcal deficit. It changes as meals and expenditure accumulate; a larger deficit is not automatically better.",
+    "translation": "Şu ana kadar kayıtlı denge: {1} kcal açık. Öğün ve harcama kayıtları arttıkça değişir; daha büyük açık her zaman daha iyi değildir."
+  },
+  {
+    "source": "Recorded balance so far: {*} kcal deficit. It changes as meals and expenditure accumulate; a larger deficit is not automatically better. Check for meals or portions not yet logged before trying to increase the gap.",
+    "translation": "Şu ana kadar kayıtlı denge: {1} kcal açık. Öğün ve harcama kayıtları arttıkça değişir; daha büyük açık her zaman daha iyi değildir. Açığı artırmaya çalışmadan önce kaydedilmemiş öğün veya porsiyonları kontrol edin."
+  },
+  {
+    "source": "Recorded balance so far: {*} kcal surplus. It changes as meals and expenditure accumulate; a larger deficit is not automatically better.",
+    "translation": "Şu ana kadar kayıtlı denge: {1} kcal fazla. Öğün ve harcama kayıtları arttıkça değişir; daha büyük açık her zaman daha iyi değildir."
+  },
+  {
+    "source": "Recorded balance so far: {*} kcal surplus. It changes as meals and expenditure accumulate; a larger deficit is not automatically better. Check for meals or portions not yet logged before trying to increase the gap.",
+    "translation": "Şu ana kadar kayıtlı denge: {1} kcal fazla. Öğün ve harcama kayıtları arttıkça değişir; daha büyük açık her zaman daha iyi değildir. Açığı artırmaya çalışmadan önce kaydedilmemiş öğün veya porsiyonları kontrol edin."
+  },
+  {
+    "source": "Your recorded Body Battery is low ({*}/100). Consider a lighter day if you feel tired; this estimate alone does not determine whether you should exercise.",
+    "translation": "Kayıtlı Body Battery değeriniz düşük ({1}/100). Yorgun hissediyorsanız daha hafif bir gün planlayabilirsiniz; bu tahmin tek başına egzersiz yapıp yapmamanızı belirlemez."
+  },
+  {
+    "source": "Recorded balance so far: {*} kcal deficit. It changes as meals and expenditure accumulate; a larger deficit is not automatically better. Have you logged all meals, snacks and portions today? Missing entries may explain this large recorded gap; it does not establish that you ate too little.",
+    "translation": "Şu ana kadar kayıtlı denge: {1} kcal açık. Öğün ve harcama kayıtları arttıkça değişir; daha büyük açık her zaman daha iyi değildir. Bugünkü tüm öğünleri, ara öğünleri ve porsiyonları kaydettiniz mi? Eksik kayıtlar bu büyük açığı açıklayabilir; bu değer gerçekten az yediğinizi kanıtlamaz."
+  },
+  {
+    "source": "Recorded balance so far: {*} kcal surplus. It changes as meals and expenditure accumulate; a larger deficit is not automatically better. Have you logged all meals, snacks and portions today? Missing entries may explain this large recorded gap; it does not establish that you ate too little.",
+    "translation": "Şu ana kadar kayıtlı denge: {1} kcal fazla. Öğün ve harcama kayıtları arttıkça değişir; daha büyük açık her zaman daha iyi değildir. Bugünkü tüm öğünleri, ara öğünleri ve porsiyonları kaydettiniz mi? Eksik kayıtlar bu büyük açığı açıklayabilir; bu değer gerçekten az yediğinizi kanıtlamaz."
+  },
+  {
+    "source": "{*} ml recorded against your current {*} ml goal. Did you record everything you drank?",
+    "translation": "Güncel {2} ml hedefinize karşılık {1} ml kayıtlı. İçtiğiniz her şeyi kaydettiniz mi?"
+  },
+  {
+    "source": "{*} steps recorded. If you feel well today, consider a short comfortable walk; there is no need to make up yesterday's steps.",
+    "translation": "{1} adım kayıtlı. Bugün iyi hissediyorsanız kısa ve rahat bir yürüyüş yapabilirsiniz; dünkü adımları telafi etmeniz gerekmiyor."
+  },
+  {
+    "source": "Recorded expenditure: {*} kcal. Meal intake: {*} kcal. Difference: {*} kcal. Check meals, portions and separately logged drinks before interpreting this estimate.",
+    "translation": "Kayıtlı harcama: {1} kcal. Öğün tüketimi: {2} kcal. Fark: {3} kcal. Bu tahmini değerlendirmeden önce öğünleri, porsiyonları ve ayrı kaydedilen içecekleri kontrol edin."
+  },
+  {
+    "source": "Last saved Body Battery for this day: {*}/100. This is not today's live reading; consider how you feel today too.",
+    "translation": "Bu güne ait son kayıtlı Body Battery: {1}/100. Bugünün anlık değeri değildir; bugün nasıl hissettiğinizi de değerlendirin."
+  },
+  {
+    "source": "Recorded resting heart rate: {*} bpm. Compare with your usual trend; a single reading does not establish your health status.",
+    "translation": "Kayıtlı dinlenme nabzı: {1} bpm. Kendi olağan eğiliminizle karşılaştırın; tek bir ölçüm sağlık durumunuzu belirlemez."
+  },
+  {
+    "source": "Recorded sleep: {*} h. This belongs to the selected wake day; duration alone does not establish sleep quality.",
+    "translation": "Kayıtlı uyku: {1} saat. Seçili uyanış gününe aittir; süre tek başına uyku kalitesini belirlemez."
+  }
+]

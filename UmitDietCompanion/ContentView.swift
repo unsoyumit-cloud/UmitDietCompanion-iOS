@@ -8,11 +8,23 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
     private let historyBackfillKey = "appleHealthL1History28DayBackfillCompleted"
 
     var body: some View {
         DashboardView()
+            .task(id: scenePhase) {
+                guard scenePhase == .active else {
+                    MarketCoachService.shared.configure()
+                    return
+                }
+                MarketCoachService.shared.configure()
+                GarminHistoryScheduler.schedule()
+                DailyReviewScheduler.schedule()
+                await ReminderService.shared.refresh()
+            }
             .task {
+                guard AppHealthSync.isEnabled else { return }
                 guard !UserDefaults.standard.bool(forKey: historyBackfillKey) else {
                     print("ℹ️ Apple Health historical L1 import already completed; skipping startup backfill.")
                     return

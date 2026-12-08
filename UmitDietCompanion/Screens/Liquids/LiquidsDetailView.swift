@@ -8,37 +8,11 @@ import SwiftUI
 
 struct LiquidsDetailView: View {
 
-    private var todayConsumptions: [LiquidConsumption] {
-        LiquidsStore.shared.consumptions.filter {
-            Calendar.current.isDate($0.date, inSameDayAs: Date())
-        }
-    }
-
-    private var totalBeverages: Int {
-        todayConsumptions.count
-    }
-
-    private var totalCaffeine: Double {
-        todayConsumptions.reduce(0) {
-            $0 + $1.nutrition.caffeine
-        }
-    }
-
-    private var totalSugar: Double {
-        todayConsumptions.reduce(0) {
-            $0 + $1.nutrition.sugar
-        }
-    }
-
-    private var totalCalories: Double {
-        todayConsumptions.reduce(0) {
-            $0 + $1.nutrition.calories
-        }
-    }
-
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
+                EndpointCoachCard(domain: .liquids)
+
 
                 todayLiquidIntakeCard
 
@@ -122,7 +96,8 @@ struct LiquidsDetailView: View {
     // MARK: - Today's Liquid Intake
 
     private var todayLiquidIntakeCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let totals = LiquidsStore.shared.todayTotals()
+        return VStack(alignment: .leading, spacing: 16) {
 
             HStack {
                 Text("Today's Liquid Intake")
@@ -130,7 +105,7 @@ struct LiquidsDetailView: View {
 
                 Spacer()
 
-                Text("\(totalBeverages) beverages")
+                Text("\(totals.beverageCount) beverages")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
@@ -139,19 +114,19 @@ struct LiquidsDetailView: View {
 
                 intakeValue(
                     icon: "☕️",
-                    value: "\(Int(totalCaffeine)) mg",
+                    value: "\(Int(totals.nutrition.caffeine)) mg",
                     title: "Caffeine"
                 )
 
                 intakeValue(
                     icon: "🍬",
-                    value: "\(Int(totalSugar)) g",
+                    value: "\(Int(totals.nutrition.sugar)) g",
                     title: "Sugar"
                 )
 
                 intakeValue(
                     icon: "🔥",
-                    value: "\(Int(totalCalories)) kcal",
+                    value: "\(Int(totals.nutrition.calories)) kcal",
                     title: "Calories"
                 )
             }
@@ -178,7 +153,7 @@ struct LiquidsDetailView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

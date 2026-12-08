@@ -7,7 +7,10 @@
 
 import Foundation
 import Security
+import Observation
 
+@MainActor
+@Observable
 final class GarminConnectClient {
 
     static let shared = GarminConnectClient()
@@ -16,11 +19,17 @@ final class GarminConnectClient {
         loadStoredTokens()
     }
 
+    static let syncEnabledKey = "garminSyncEnabled"
+    var isSyncEnabled: Bool {
+        UserDefaults.standard.object(forKey: Self.syncEnabledKey) as? Bool ?? true
+    }
+
     // MARK: - Authentication
 
     private(set) var accessToken: String?
     private(set) var refreshToken: String?
 
+    private(set) var session = UUID()
     private var accessTokenExpiresAt: Date?
     private var refreshTokenExpiresAt: Date?
 
@@ -34,7 +43,7 @@ final class GarminConnectClient {
     /// 15 minutes, the refresh token is used automatically.
     func validAccessToken() async throws -> String {
 
-        guard let accessToken else {
+        guard isSyncEnabled, let accessToken else {
             throw GarminAuthenticationError.notAuthenticated
         }
 
@@ -117,8 +126,10 @@ final class GarminConnectClient {
 
         request.httpBody = body
 
+        let currentSession = session
         let response =
             try await performTokenRequest(request)
+        guard currentSession == session else { throw GarminAuthenticationError.notAuthenticated }
 
         let token =
             try decodeTokenResponse(
@@ -204,8 +215,10 @@ final class GarminConnectClient {
 
         do {
 
+            let currentSession = session
             let response =
                 try await performTokenRequest(request)
+            guard currentSession == session else { throw GarminAuthenticationError.notAuthenticated }
 
             let token =
                 try decodeTokenResponse(
@@ -540,43 +553,64 @@ final class GarminConnectClient {
         }
     }
 
-    // MARK: - Disconnect
+    private let historyAttemptKey = "garminHistoryLastAttempt"
+    private let historyCompletionKey = "garminHistoryLastCompletion"
+    private var isBackfillingHistory = false
 
-    func disconnect() {
-
-        clearStoredTokens()
-
-        print(
-            "🔌 Garmin connection cleared."
-        )
+    var nextHistoryAttempt: Date {
+        let defaults = UserDefaults.standard
+        let completion = defaults.object(forKey: historyCompletionKey) as? Date
+        let attempt = defaults.object(forKey: historyAttemptKey) as? Date
+        let due = completion.flatMap { Calendar.current.date(byAdding: .day, value: 10, to: $0) }
+        return max(due ?? .distantPast, attempt?.addingTimeInterval(3600) ?? .distantPast)
     }
 
-    private func clearStoredTokens() {
+    func backfillHistoryIfDue(now: Date = Date()) async -> Bool {
+        guard AccountService.shared.canUseLocalData, isSyncEnabled, isAuthenticated, !isBackfillingHistory, !Task.isCancelled,
+              now >= nextHistoryAttempt else { return false }
 
+        let defaults = UserDefaults.standard
+        isBackfillingHistory = true
+        defaults.set(now, forKey: historyAttemptKey)
+        defer { isBackfillingHistory = false }
+
+        let currentSession = session
+        do {
+            try await GarminHealthClient.shared.backfillMissingHistory28Days(
+                endDate: now, session: currentSession
+            )
+            guard session == currentSession, !Task.isCancelled else { return false }
+            defaults.set(Date(), forKey: historyCompletionKey)
+            return true
+        } catch {
+            print("Garmin history maintenance paused:", error)
+            return false
+        }
+    }
+
+    // MARK: - Disconnect
+
+    @discardableResult
+    func disconnect() -> Bool {
+        session = UUID()
+        GarminHistoryScheduler.cancel()
+        UserDefaults.standard.removeObject(forKey: historyAttemptKey)
+        UserDefaults.standard.removeObject(forKey: historyCompletionKey)
+        return clearStoredTokens()
+    }
+
+    @discardableResult
+    private func clearStoredTokens() -> Bool {
         accessToken = nil
         refreshToken = nil
         accessTokenExpiresAt = nil
         refreshTokenExpiresAt = nil
 
-        KeychainStore.delete(
-            forKey:
-                KeychainKey.accessToken
-        )
-
-        KeychainStore.delete(
-            forKey:
-                KeychainKey.refreshToken
-        )
-
-        KeychainStore.delete(
-            forKey:
-                KeychainKey.accessTokenExpiresAt
-        )
-
-        KeychainStore.delete(
-            forKey:
-                KeychainKey.refreshTokenExpiresAt
-        )
+        let results = [
+            KeychainKey.accessToken, KeychainKey.refreshToken,
+            KeychainKey.accessTokenExpiresAt, KeychainKey.refreshTokenExpiresAt
+        ].map { KeychainStore.delete(forKey: $0) }
+        return results.allSatisfy { $0 == errSecSuccess || $0 == errSecItemNotFound }
     }
 }
 
@@ -610,7 +644,7 @@ private struct GarminTokenResponse:
 
 // MARK: - Garmin Authentication Errors
 
-private enum GarminAuthenticationError:
+enum GarminAuthenticationError:
     LocalizedError {
 
     case notAuthenticated
@@ -839,7 +873,7 @@ private enum KeychainStore {
 
     static func delete(
         forKey key: String
-    ) {
+    ) -> OSStatus {
 
         let query:
             [String: Any] = [
@@ -854,8 +888,6 @@ private enum KeychainStore {
                     key
             ]
 
-        SecItemDelete(
-            query as CFDictionary
-        )
+        return SecItemDelete(query as CFDictionary)
     }
 }

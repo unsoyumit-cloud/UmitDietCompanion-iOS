@@ -11,6 +11,22 @@ struct SleepDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                EndpointCoachCard(domain: .sleep)
+
+                let score = healthStore.sleepScoreSummary
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Sleep Score · \(score.score)/100")
+                        .font(.headline)
+                    if score.isPreliminary {
+                        Text(score.referenceMessage)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+
                 // MARK: - Total Sleep
                 TotalSleepCard(
                     totalSleep: formatDuration(healthStore.sleepHours * 3600),

@@ -69,6 +69,8 @@ struct ActivitiesView: View {
                 VStack(
                     spacing: 18
                 ) {
+                EndpointCoachCard(domain: .activity)
+
 
                     // MARK: Hero
 
@@ -1338,7 +1340,7 @@ struct ActivitiesView: View {
                     height: 8
                 )
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(
                     .system(
                         size: 15,

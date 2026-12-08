@@ -1,0 +1,1422 @@
+{
+  "catalogCount": 306,
+  "categories": {
+    "produce": 55,
+    "dairy": 10,
+    "eggs": 7,
+    "sides": 15,
+    "main": 112,
+    "bread": 29,
+    "cereal": 7,
+    "dessert": 21,
+    "other": 2,
+    "salad": 33,
+    "soup": 15
+  },
+  "methods": {
+    "reference_food": 123,
+    "reference_proxy": 1,
+    "recipe_estimate": 177,
+    "manufacturer_label": 4,
+    "user_provided": 1
+  },
+  "units": {
+    "g": 133,
+    "Piece": 41,
+    "Plate": 117,
+    "Bowl": 15
+  },
+  "emptyAliases": 157,
+  "unknownFiber": 6,
+  "checklist": [
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "beyaz ekmek",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-174924",
+          "name": "Beyaz ekmek",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-usda-174925",
+          "name": "Beyaz ekmek (kızarmış)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "tam buğday ekmeği",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-172688",
+          "name": "Tam buğday ekmeği",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "tombik",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-proxy-tombik-bread",
+          "name": "Tombik ekmek (pita referansı)",
+          "method": "reference_proxy"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "lavaş",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-174915",
+          "name": "Lavaş (USDA pita referansı)",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-lavas",
+          "name": "Lavaş",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "bazlama",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-bazlama",
+          "name": "Bazlama",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "çavdar ekmeği",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-172684",
+          "name": "Çavdar ekmeği",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "kepek ekmeği",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-172676",
+          "name": "Yulaf kepekli ekmek",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "tost ekmeği",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "sandviç ekmeği",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-172796",
+          "name": "Hamburger / sandviç ekmeği (sade)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "hamburger ekmeği",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-172796",
+          "name": "Hamburger / sandviç ekmeği (sade)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "galeta",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Ekmek ve tamamlayıcılar",
+      "query": "grissini",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "beyaz peynir",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-173420",
+          "name": "Beyaz peynir (feta referansı)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "kaşar peyniri",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170845",
+          "name": "Kaşar tipi peynir (mozzarella referansı)",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-label-pinar-taze-kasar",
+          "name": "Pınar Taze Kaşar",
+          "method": "manufacturer_label"
+        }
+      ]
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "lor",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170851",
+          "name": "Lor peyniri (ricotta referansı)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "tulum peyniri",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "labne",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-label-pinar-labne",
+          "name": "Pınar Labne",
+          "method": "manufacturer_label"
+        }
+      ]
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "krem peynir",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-label-pinar-krem-peynir",
+          "name": "Pınar Krem Peynir",
+          "method": "manufacturer_label"
+        }
+      ]
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "süzme peynir",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-label-pinar-suzme-peynir",
+          "name": "Pınar Süzme Peynir",
+          "method": "manufacturer_label"
+        }
+      ]
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "yoğurt",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-171284",
+          "name": "Yoğurt",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-usda-171304",
+          "name": "Süzme yoğurt",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-kabak",
+          "name": "Yoğurtlu kabak",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-patlican",
+          "name": "Yoğurtlu patlıcan",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-mantar",
+          "name": "Yoğurtlu mantar",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-pazi",
+          "name": "Yoğurtlu pazı",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-ispanak",
+          "name": "Yoğurtlu ıspanak",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-bakla",
+          "name": "Yoğurtlu bakla",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-atom",
+          "name": "Atom, yoğurtlu meze",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-havuc-tarator",
+          "name": "Havuç tarator",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-ton-eriste",
+          "name": "Yoğurtlu ton balıklı erişte",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-kofte-corbasi",
+          "name": "Yoğurtlu köfte çorbası",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-yogurtlu-semizotu",
+          "name": "Yoğurtlu semizotu",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-manti",
+          "name": "Mantı (yoğurtlu)",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-tuna-meze",
+          "name": "Yoğurtlu ton balığı mezesi",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-cilbir",
+          "name": "Çılbır",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-otlu-yogurt",
+          "name": "Yoğurtlu ıspanak-ot mezesi (referans)",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-coleslaw",
+          "name": "Yoğurtlu lahana salatası",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-terbiyeli-corba",
+          "name": "Terbiyeli çorba (yoğurt-un-yumurta)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "süzme yoğurt",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-171304",
+          "name": "Süzme yoğurt",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "kefir",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "sucuk",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "pastırma",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "sucuklu yumurta",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Kahvaltı ve süt ürünleri",
+      "query": "tahin pekmez",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "yulaf",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169705",
+          "name": "Yulaf ezmesi",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-usda-172676",
+          "name": "Yulaf kepekli ekmek",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-yulaf-bal-kurabiye",
+          "name": "Yulaflı ballı kurabiye",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "granola",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-171646",
+          "name": "Granola (ev yapımı referans)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "müsli",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "mısır gevreği",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "kinoa",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168917",
+          "name": "Kinoa (pişmiş)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "karabuğday",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170686",
+          "name": "Karabuğday (kavrulmuş, pişmiş)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "chia",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170554",
+          "name": "Chia tohumu (kuru)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "keten tohumu",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169414",
+          "name": "Keten tohumu",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "bulgur",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170287",
+          "name": "Bulgur, sade haşlanmış",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-bulgur-pilavi",
+          "name": "Bulgur pilavı",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "pirinç",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168878",
+          "name": "Pirinç, sade haşlanmış",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-usda-170250",
+          "name": "Pirinç patlağı (esmer pirinç, tuzsuz)",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-kabak-yemegi",
+          "name": "Zeytinyağlı kabak yemeği, pirinçsiz",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-ispanak-yemegi",
+          "name": "Ispanak yemeği, pirinçli",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-pirinc-pilavi",
+          "name": "Pirinç pilavı, tereyağlı",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "nohut",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-173757",
+          "name": "Nohut, tuzsuz haşlanmış",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-nohutlu-borulce",
+          "name": "Nohutlu börülce, zeytinyağlı",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-nohut-yemegi",
+          "name": "Nohut yemeği",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-pirinc-nohut",
+          "name": "Nohutlu pilav",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "mercimek",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-172421",
+          "name": "Mercimek, tuzsuz haşlanmış",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-mercimek-yemegi",
+          "name": "Yeşil mercimek yemeği",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-mercimek-eristeli",
+          "name": "Erişteli yeşil mercimek yemeği",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-mercimek-corbasi",
+          "name": "Mercimek çorbası",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-mercimek-koftesi",
+          "name": "Mercimek köftesi",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Tahıllar ve bakliyat",
+      "query": "kırmızı fasulye",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "elma",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-171688",
+          "name": "Elma, kabuklu",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "muz",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-173944",
+          "name": "Muz",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "hurma",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-171726",
+          "name": "Hurma, Deglet Noor",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "armut",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169118",
+          "name": "Armut (çiğ)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "şeftali",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169928",
+          "name": "Şeftali (çiğ)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "kayısı",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-171697",
+          "name": "Kayısı (taze)",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-usda-173941",
+          "name": "Kuru kayısı (kükürtlü, şeker eklenmemiş)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "erik",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169949",
+          "name": "Erik (çiğ)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "kivi",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168153",
+          "name": "Kivi (yeşil)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "ananas",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169124",
+          "name": "Ananas (çiğ)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "kuru kayısı",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-173941",
+          "name": "Kuru kayısı (kükürtlü, şeker eklenmemiş)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "kuru üzüm",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168165",
+          "name": "Kuru üzüm (koyu renk, çekirdeksiz)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "leblebi",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "patlamış mısır",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170246",
+          "name": "Patlamış mısır (yağsız, tuzsuz)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "pirinç patlağı",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170250",
+          "name": "Pirinç patlağı (esmer pirinç, tuzsuz)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "kabak çekirdeği",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170556",
+          "name": "Kabak çekirdeği içi, kuru",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "ay çekirdeği",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170154",
+          "name": "Ay çekirdeği içi (tuzsuz, kavrulmuş)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "fındık",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170581",
+          "name": "Fındık",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-lahmacun",
+          "name": "Lahmacun",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Meyve ve atıştırmalık",
+      "query": "ceviz",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170187",
+          "name": "Ceviz içi",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-kabak-tatlisi",
+          "name": "Kabak tatlısı (cevizli referans)",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-baklava",
+          "name": "Baklava (cevizli referans)",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-kadayif",
+          "name": "Tel kadayıf (cevizli referans)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "domates",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170457",
+          "name": "Domates",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-domates-corbasi",
+          "name": "Domates çorbası",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "salatalık",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168409",
+          "name": "Salatalık",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-usda-168558",
+          "name": "Salatalık turşusu (dereotlu referans)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "biber",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170427",
+          "name": "Yeşil biber",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-biber-dolmasi",
+          "name": "Biber dolması (zeytinyağlı)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "roka",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169387",
+          "name": "Roka (çiğ)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "tere",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-173410",
+          "name": "Tereyağı, tuzlu",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-usda-168407",
+          "name": "Tere (çiğ)",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-pirinc-pilavi",
+          "name": "Pirinç pilavı, tereyağlı",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-karides-tereyag",
+          "name": "Tereyağlı karides",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "turp",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169276",
+          "name": "Turp (çiğ)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "pazı",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-yogurtlu-pazi",
+          "name": "Yoğurtlu pazı",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "enginar",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168386",
+          "name": "Enginar (haşlanmış, yağsız)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "bamya",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-169260",
+          "name": "Bamya (çiğ)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "patates kızartması",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "turşu",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168558",
+          "name": "Salatalık turşusu (dereotlu referans)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "kornişon",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168558",
+          "name": "Salatalık turşusu (dereotlu referans)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "ketçap",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-168556",
+          "name": "Ketçap (genel referans)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "mayonez",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-171009",
+          "name": "Mayonez (standart, light değil)",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-rus-salatasi",
+          "name": "Rus salatası (mayonezli referans)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "hardal",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-172234",
+          "name": "Hardal (sarı, hazırlanmış)",
+          "method": "reference_food"
+        }
+      ]
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "nar ekşisi",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "pekmez",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Sebze ve eklemeler",
+      "query": "fındık ezmesi",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "bezelye",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-usda-170420",
+          "name": "Bezelye (haşlanmış)",
+          "method": "reference_food"
+        },
+        {
+          "id": "zindivo-recipe-kiymali-bezelye",
+          "name": "Kıymalı bezelye",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-etli-bezelye",
+          "name": "Etli bezelye",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "kuru fasulye",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-kuru-fasulye",
+          "name": "Kuru fasulye (etsiz)",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-etli-fasulye",
+          "name": "Etli kuru fasulye",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "nohut yemeği",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-nohut-yemegi",
+          "name": "Nohut yemeği",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "biber dolması",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-biber-dolmasi",
+          "name": "Biber dolması (zeytinyağlı)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "yaprak sarma",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-yaprak-sarma",
+          "name": "Yaprak sarma (zeytinyağlı)",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-etli-yaprak-sarma",
+          "name": "Etli yaprak sarma",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "karnıyarık",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-karniyarik",
+          "name": "Karnıyarık",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "imam bayıldı",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-imam-bayildi",
+          "name": "İmam bayıldı",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "mantı",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-manti",
+          "name": "Mantı (yoğurtlu)",
+          "method": "recipe_estimate"
+        },
+        {
+          "id": "zindivo-recipe-manti-sossuz",
+          "name": "Mantı (sossuz)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "tavuk döner",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-tavuk-doner",
+          "name": "Tavuk döner (ekmeksiz referans)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "et döner",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-et-doner",
+          "name": "Et döner (ekmeksiz referans)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "tavuk şiş",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-tavuk-sis",
+          "name": "Tavuk şiş, et kısmı",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "mercimek çorbası",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-mercimek-corbasi",
+          "name": "Mercimek çorbası",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "ezogelin",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-ezogelin",
+          "name": "Ezogelin çorbası",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "tarhana",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-tarhana-corbasi",
+          "name": "Tarhana çorbası (referans tarif)",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "şehriye çorbası",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-tavuk-sehriye-corbasi",
+          "name": "Şehriyeli tavuk çorbası",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "bamya yemeği",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "enginar yemeği",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "türlü",
+      "searchStatus": "match_requires_review",
+      "matches": [
+        {
+          "id": "zindivo-recipe-turulu",
+          "name": "Türlü",
+          "method": "recipe_estimate"
+        }
+      ]
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "sucuklu tost",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Türk yemekleri",
+      "query": "tavuklu sandviç",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Birleşik yemek şablonları",
+      "query": "tombik tavuk döner",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Birleşik yemek şablonları",
+      "query": "ekmek arası köfte",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Birleşik yemek şablonları",
+      "query": "tavuk dürüm",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Birleşik yemek şablonları",
+      "query": "et dürüm",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Birleşik yemek şablonları",
+      "query": "döner dürüm",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Birleşik yemek şablonları",
+      "query": "peynirli sandviç",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Birleşik yemek şablonları",
+      "query": "ton balıklı sandviç",
+      "searchStatus": "not_found",
+      "matches": []
+    },
+    {
+      "group": "Birleşik yemek şablonları",
+      "query": "kahvaltı tabağı",
+      "searchStatus": "not_found",
+      "matches": []
+    }
+  ],
+  "piece50RecipeIDs": [
+    "zindivo-recipe-lavas",
+    "zindivo-recipe-bazlama",
+    "zindivo-recipe-simit",
+    "zindivo-recipe-ramazan-pide",
+    "zindivo-recipe-lahmacun",
+    "zindivo-recipe-kiymali-pide",
+    "zindivo-recipe-kasarli-pide",
+    "zindivo-recipe-kusbasili-pide",
+    "zindivo-recipe-peynirli-borek",
+    "zindivo-recipe-kiymali-borek",
+    "zindivo-recipe-ispanakli-borek",
+    "zindivo-recipe-patatesli-borek",
+    "zindivo-recipe-sigara-borek",
+    "zindivo-recipe-su-borek",
+    "zindivo-recipe-gozleme",
+    "zindivo-recipe-patates-gozleme",
+    "zindivo-recipe-peynir-pogaca",
+    "zindivo-recipe-acma",
+    "zindivo-recipe-pisi",
+    "zindivo-recipe-sutlac",
+    "zindivo-recipe-muhallebi",
+    "zindivo-recipe-kazandibi",
+    "zindivo-recipe-tavuk-gogsu-tatli",
+    "zindivo-recipe-keskül",
+    "zindivo-recipe-irmik-helva",
+    "zindivo-recipe-kabak-tatlisi",
+    "zindivo-recipe-baklava",
+    "zindivo-recipe-fistikli-baklava",
+    "zindivo-recipe-kunefe",
+    "zindivo-recipe-kadayif",
+    "zindivo-recipe-cekme-helva",
+    "zindivo-recipe-asure",
+    "zindivo-recipe-revanı",
+    "zindivo-recipe-kek",
+    "zindivo-recipe-yulaf-bal-kurabiye",
+    "zindivo-recipe-cikolatali-pasta",
+    "zindivo-recipe-lokma",
+    "zindivo-recipe-zeytinyagli-ekmek"
+  ],
+  "aliasReview": [
+    {
+      "query": "erişte",
+      "problem": "Arpa şehriye pilavı kaydına bağlanan erişte adı, farklı bir yemeği seçtirebilir.",
+      "action": "Erişteyi bağımsız tarif olarak doğrula; bu aliası kaldır."
+    },
+    {
+      "query": "tulumlu salata",
+      "problem": "Feta referanslı peynirli salataya eşleniyor; tulum peynirinin doğrulandığı anlamına gelmez.",
+      "action": "Peynir türünü bileşen olarak seçtir veya yaklaşık eşleşmeyi açıkça etiketle."
+    },
+    {
+      "query": "dil peyniri / çeçil / tel peyniri",
+      "problem": "Mozzarella referanslı kaşar kaydının aliasları. Bunlar aynı ürün değildir.",
+      "action": "Ayrı referanslar araştır; kesin eşanlamlı olarak sunma."
+    },
+    {
+      "query": "normal Susurluk tostu",
+      "problem": "Yalnızca peynirli referansa yönleniyor; olası et/sucuk/sos içerikleri temsil edilmiyor.",
+      "action": "İçerikleri değiştirilebilir şablona dönüştür."
+    },
+    {
+      "query": "lavaş",
+      "problem": "Hem doğrudan pita referansı hem de ayrı lavaş tarif modeli var.",
+      "action": "Silmeden önce kapsam/isim ayrımını netleştir; gerçek alternatifleri koru."
+    }
+  ]
+}

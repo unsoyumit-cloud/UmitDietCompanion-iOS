@@ -14,6 +14,10 @@ final class MealAnalysisService {
 
     private init() {}
 
+    private(set) var mealFailures: [UUID: String] = [:]
+
+    private(set) var activeMealIDs: Set<UUID> = []
+
     // MARK: - Configuration
 
     private let backendURL =
@@ -40,10 +44,7 @@ final class MealAnalysisService {
         print("📸 Image:", image.size)
 
         guard let imageData =
-            image.jpegData(
-                compressionQuality:
-                    0.85
-            )
+            MealUploadImage.jpegData(for: image)
         else {
             throw MealAnalysisError.imageEncodingFailed
         }
@@ -123,6 +124,8 @@ final class MealAnalysisService {
             "🌐 Sending meal recognition request to:",
             recognitionURL.absoluteString
         )
+
+        try NutritionQueryQuota.shared.consume()
 
         let (
             data,
@@ -311,10 +314,7 @@ final class MealAnalysisService {
             input.image {
 
             guard let imageData =
-                image.jpegData(
-                    compressionQuality:
-                        0.85
-                )
+                MealUploadImage.jpegData(for: image)
             else {
 
                 throw MealAnalysisError
@@ -360,6 +360,8 @@ final class MealAnalysisService {
 
 
         // MARK: Network
+
+        try NutritionQueryQuota.shared.consume()
 
         let (
             data,
@@ -1025,7 +1027,29 @@ final class MealAnalysisService {
     
     // MARK: - Analyze Existing Meal
 
-    func analyzeAndSave(
+    func analyzeAndSave(input: MealAnalysisInput, for meal: Meal) async throws -> MealAnalysisResult {
+        guard !activeMealIDs.contains(meal.id) else {
+            throw MealAnalysisError.analysisFailed("This meal is already being analyzed.")
+        }
+        activeMealIDs.insert(meal.id)
+        mealFailures[meal.id] = nil
+        defer { activeMealIDs.remove(meal.id) }
+        do {
+            return try await performAnalysisAndSave(input: input, for: meal)
+        } catch {
+            let message: String
+            if let urlError = error as? URLError,
+               [.cannotConnectToHost, .cannotFindHost, .timedOut, .networkConnectionLost, .notConnectedToInternet].contains(urlError.code) {
+                message = "Unable to reach the nutrition analysis service. Check your connection and try again later. Your meal has been saved."
+            } else {
+                message = error.localizedDescription
+            }
+            mealFailures[meal.id] = message
+            throw error
+        }
+    }
+
+    private func performAnalysisAndSave(
         input:
             MealAnalysisInput,
         for meal:

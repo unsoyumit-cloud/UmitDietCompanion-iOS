@@ -25,6 +25,74 @@ struct PersistenceService {
 
     // MARK: - Water
 
+    // MARK: - User-created food library
+
+    static func loadCustomFoods() throws -> [CatalogFood] {
+        guard let foods = try database.withDatabase({ db -> [CatalogFood] in
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, "SELECT payload FROM custom_foods ORDER BY created_at, id", -1, &statement, nil) == SQLITE_OK else {
+                throw FoodCatalogError.customSaveFailed
+            }
+            defer { sqlite3_finalize(statement) }
+            var foods: [CatalogFood] = []
+            var result = sqlite3_step(statement)
+            while result == SQLITE_ROW {
+                guard let text = sqlite3_column_text(statement, 0),
+                      let data = String(cString: text).data(using: .utf8) else { throw FoodCatalogError.invalidCatalog }
+                let food = try JSONDecoder().decode(CatalogFood.self, from: data)
+                guard food.isValid, food.sourceName == "Custom food" else { throw FoodCatalogError.invalidCatalog }
+                foods.append(food)
+                result = sqlite3_step(statement)
+            }
+            guard result == SQLITE_DONE else { throw FoodCatalogError.customSaveFailed }
+            return foods
+        }) else { throw FoodCatalogError.customSaveFailed }
+        return foods
+    }
+
+    /// Import is atomic and idempotent. A legacy preference cannot overwrite a newer row.
+    static func saveCustomFoods(_ foods: [CatalogFood], ignoringExisting: Bool = false) throws {
+        guard foods.allSatisfy({ $0.isValid && $0.sourceName == "Custom food" }),
+              Set(foods.map(\.id)).count == foods.count else { throw FoodCatalogError.invalidCatalog }
+        guard let _ = try database.withDatabase({ db -> Bool in
+            guard sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else { throw FoodCatalogError.customSaveFailed }
+            var committed = false
+            defer { if !committed { sqlite3_exec(db, "ROLLBACK", nil, nil, nil) } }
+            let sql = """
+            INSERT INTO custom_foods
+            (id, name, category, calories_per100g, protein_per100g, carbohydrates_per100g, fat_per100g, fiber_per100g, payload, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """ + (ignoringExisting ? " ON CONFLICT(id) DO NOTHING" : "")
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw FoodCatalogError.customSaveFailed }
+            defer { sqlite3_finalize(statement) }
+            for original in foods {
+                var food = original
+                food.method = "user_provided"
+                food.referenceNotes = "User-entered nutrition per 100 g. Not an independently measured reference."
+                let data = try JSONEncoder().encode(food)
+                guard let payload = String(data: data, encoding: .utf8) else { throw FoodCatalogError.invalidCatalog }
+                sqlite3_reset(statement)
+                sqlite3_clear_bindings(statement)
+                bindText(statement, index: 1, value: food.id)
+                bindText(statement, index: 2, value: food.name)
+                bindText(statement, index: 3, value: food.category.rawValue)
+                bindDouble(statement, index: 4, value: food.caloriesPer100g)
+                bindDouble(statement, index: 5, value: food.proteinPer100g)
+                bindDouble(statement, index: 6, value: food.carbohydratesPer100g)
+                bindDouble(statement, index: 7, value: food.fatPer100g)
+                if let fiber = food.fiberPer100g { bindDouble(statement, index: 8, value: fiber) }
+                else { sqlite3_bind_null(statement, 8) }
+                bindText(statement, index: 9, value: payload)
+                bindDate(statement, index: 10, date: Date())
+                guard sqlite3_step(statement) == SQLITE_DONE else { throw FoodCatalogError.customSaveFailed }
+            }
+            guard sqlite3_exec(db, "COMMIT", nil, nil, nil) == SQLITE_OK else { throw FoodCatalogError.customSaveFailed }
+            committed = true
+            return true
+        }) else { throw FoodCatalogError.customSaveFailed }
+    }
+
     private static let waterKey =
         "waterAmount"
 
@@ -53,7 +121,7 @@ struct PersistenceService {
         )
     }
 
-    static func loadWater() -> Double {
+    static func loadWater(for date: Date = Date()) -> Double {
 
         let defaults =
             UserDefaults.standard
@@ -71,7 +139,7 @@ struct PersistenceService {
 
         let today =
             calendarDateString(
-                Date()
+                date
             )
 
         guard
@@ -89,9 +157,64 @@ struct PersistenceService {
 
     // MARK: - Meals
 
+    /// Save both records atomically; a partial save never appears as a completed catalog meal.
+    static func saveCatalogMeal(_ meal: Meal, analysis: MealAnalysis) -> Bool {
+        defer { ReminderService.mealsChanged() }
+        return database.withDatabase { db in
+            guard analysis.nutrition != nil,
+                  sqlite3_exec(db, "BEGIN IMMEDIATE;", nil, nil, nil) == SQLITE_OK else { return false }
+            var committed = false
+            defer { if !committed { sqlite3_exec(db, "ROLLBACK;", nil, nil, nil) } }
+            saveMeal(meal)
+            guard sqlite3_changes(db) == 1 else { return false }
+            saveMealAnalysis(analysis, for: meal.id)
+            guard loadMealAnalysis(for: meal.id) != nil,
+                  sqlite3_exec(db, "COMMIT;", nil, nil, nil) == SQLITE_OK else { return false }
+            committed = true
+            return true
+        } ?? false
+    }
+
+    /// A single transaction replaces the contents of an existing meal, never its identity/date.
+    static func updateCatalogMeal(_ meal: Meal, analysis: MealAnalysis) -> Bool {
+        defer { ReminderService.mealsChanged() }
+        return database.withDatabase { db in
+            guard analysis.nutrition != nil,
+                  sqlite3_exec(db, "BEGIN IMMEDIATE;", nil, nil, nil) == SQLITE_OK else { return false }
+            var committed = false
+            defer { if !committed { sqlite3_exec(db, "ROLLBACK;", nil, nil, nil) } }
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, "UPDATE meals SET meal_type = ?, food_description = ? WHERE id = ?;", -1, &statement, nil) == SQLITE_OK else { return false }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: meal.type.rawValue)
+            bindText(statement, index: 2, value: meal.foodDescription)
+            bindText(statement, index: 3, value: meal.id.uuidString)
+            guard sqlite3_step(statement) == SQLITE_DONE, sqlite3_changes(db) == 1 else { return false }
+            saveMealAnalysis(analysis, for: meal.id)
+            guard sqlite3_changes(db) == 1,
+                  sqlite3_exec(db, "COMMIT;", nil, nil, nil) == SQLITE_OK else { return false }
+            committed = true
+            return true
+        } ?? false
+    }
+
+    /// Update only the grouping; retain the meal identity, timestamp and nutrition analysis.
+    static func updateMealType(id: UUID, type: MealType) -> Bool {
+        defer { ReminderService.mealsChanged() }
+        return database.withDatabase { db in
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, "UPDATE meals SET meal_type = ? WHERE id = ?;", -1, &statement, nil) == SQLITE_OK else { return false }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: type.rawValue)
+            bindText(statement, index: 2, value: id.uuidString)
+            return sqlite3_step(statement) == SQLITE_DONE && sqlite3_changes(db) == 1
+        } ?? false
+    }
+
     static func saveMeal(
         _ meal: Meal
     ) {
+        defer { ReminderService.mealsChanged() }
 
         let sql =
             """
@@ -546,106 +669,35 @@ struct PersistenceService {
         } ?? []
     }
 
-    // MARK: - Today's Nutrition Calories
+    // MARK: - Meal inputs for daily L2 totals
 
-    static func loadTodayNutritionCalories() -> Int {
-
-        let sql =
+    static func loadMealIntake(from start: Date, to end: Date) -> [L1MealIntake]? {
+        let sql = """
+            SELECT m.id, a.calories, a.protein, a.carbohydrates, a.fat, a.fiber
+            FROM meals m LEFT JOIN meal_analysis a ON a.meal_id = m.id
+            WHERE m.created_at >= ? AND m.created_at < ?
+            ORDER BY m.id;
             """
-            SELECT
-                COALESCE(
-                    SUM(a.calories),
-                    0
-                )
-            FROM meals m
-            LEFT JOIN meal_analysis a
-                ON a.meal_id = m.id
-            WHERE m.created_at >= ?
-              AND m.created_at < ?;
-            """
-
-        let calendar =
-            Calendar.current
-
-        let startOfDay =
-            calendar.startOfDay(
-                for:
-                    Date()
-            )
-
-        guard
-            let endOfDay =
-                calendar.date(
-                    byAdding:
-                        .day,
-                    value:
-                        1,
-                    to:
-                        startOfDay
-                )
-        else {
-
-            return 0
-        }
-
-        return database.withDatabase {
-            database -> Int in
-
-            var statement:
-                OpaquePointer?
-
-            guard sqlite3_prepare_v2(
-                database,
-                sql,
-                -1,
-                &statement,
-                nil
-            ) == SQLITE_OK
-            else {
-
-                print(
-                    "❌ Failed to prepare today's nutrition calorie query."
-                )
-
-                return 0
+        return database.withDatabase { db -> [L1MealIntake]? in
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return nil }
+            defer { sqlite3_finalize(statement) }
+            bindDate(statement, index: 1, date: start)
+            bindDate(statement, index: 2, date: end)
+            var meals: [L1MealIntake] = []
+            var result = sqlite3_step(statement)
+            while result == SQLITE_ROW {
+                guard let id = sqlite3_column_text(statement, 0) else { return nil }
+                meals.append(L1MealIntake(
+                    id: String(cString: id), calories: sqlite3_column_double(statement, 1),
+                    protein: sqlite3_column_double(statement, 2),
+                    carbohydrates: sqlite3_column_double(statement, 3),
+                    fat: sqlite3_column_double(statement, 4), fiber: sqlite3_column_double(statement, 5)
+                ))
+                result = sqlite3_step(statement)
             }
-
-            defer {
-                sqlite3_finalize(
-                    statement
-                )
-            }
-
-            bindDate(
-                statement,
-                index: 1,
-                date:
-                    startOfDay
-            )
-
-            bindDate(
-                statement,
-                index: 2,
-                date:
-                    endOfDay
-            )
-
-            guard sqlite3_step(
-                statement
-            ) == SQLITE_ROW
-            else {
-
-                return 0
-            }
-
-            return Int(
-                sqlite3_column_double(
-                    statement,
-                    0
-                )
-            )
-
-        } ?? 0
+            return result == SQLITE_DONE ? meals : nil
+        } ?? nil
     }
 
     // MARK: - Nutrition History
@@ -869,6 +921,7 @@ struct PersistenceService {
     static func deleteMeal(
         _ meal: Meal
     ) {
+        defer { ReminderService.mealsChanged() }
 
         // First delete the related nutrition analysis.
         let analysisSQL =
@@ -982,6 +1035,7 @@ struct PersistenceService {
 
             } else {
 
+                MealLogState.shared.didChange()
                 print(
                     "🗑️ Meal deleted:",
                     meal.id.uuidString
@@ -993,6 +1047,7 @@ struct PersistenceService {
     // MARK: - Delete All Meals
 
     static func deleteAllMeals() {
+        defer { ReminderService.mealsChanged() }
 
         database.withDatabase { database in
 
@@ -1178,45 +1233,14 @@ struct PersistenceService {
                     mealID.uuidString
             )
 
-            bindDouble(
-                statement,
-                index: 2,
-                value:
-                    nutrition.calories
-                    ?? 0
-            )
-
-            bindDouble(
-                statement,
-                index: 3,
-                value:
-                    nutrition.protein
-                    ?? 0
-            )
-
-            bindDouble(
-                statement,
-                index: 4,
-                value:
-                    nutrition.carbohydrates
-                    ?? 0
-            )
-
-            bindDouble(
-                statement,
-                index: 5,
-                value:
-                    nutrition.fat
-                    ?? 0
-            )
-
-            bindDouble(
-                statement,
-                index: 6,
-                value:
-                    nutrition.fiber
-                    ?? 0
-            )
+            let nutrients = [nutrition.calories, nutrition.protein, nutrition.carbohydrates, nutrition.fat, nutrition.fiber]
+            for (offset, value) in nutrients.enumerated() {
+                if let value {
+                    bindDouble(statement, index: Int32(offset + 2), value: value)
+                } else {
+                    sqlite3_bind_null(statement, Int32(offset + 2))
+                }
+            }
 
             bindText(
                 statement,
@@ -1375,35 +1399,14 @@ struct PersistenceService {
                 return nil
             }
 
-            let calories =
-                sqlite3_column_double(
-                    statement,
-                    0
-                )
-
-            let protein =
-                sqlite3_column_double(
-                    statement,
-                    1
-                )
-
-            let carbohydrates =
-                sqlite3_column_double(
-                    statement,
-                    2
-                )
-
-            let fat =
-                sqlite3_column_double(
-                    statement,
-                    3
-                )
-
-            let fiber =
-                sqlite3_column_double(
-                    statement,
-                    4
-                )
+            func optionalNutrient(_ index: Int32) -> Double? {
+                sqlite3_column_type(statement, index) == SQLITE_NULL ? nil : sqlite3_column_double(statement, index)
+            }
+            let calories = optionalNutrient(0)
+            let protein = optionalNutrient(1)
+            let carbohydrates = optionalNutrient(2)
+            let fat = optionalNutrient(3)
+            let fiber = optionalNutrient(4)
 
             guard
                 let confidenceCString =
@@ -1631,9 +1634,10 @@ struct PersistenceService {
 
     // MARK: - User Profile History
 
+    @discardableResult
     static func saveProfileHistory(
         _ history: UserProfileHistory
-    ) {
+    ) -> Bool {
 
         let sql =
             """
@@ -1656,16 +1660,17 @@ struct PersistenceService {
                 sleep_goal,
                 coach_personality,
                 opportunity_coaching_enabled,
-                allow_habit_learning
+                allow_habit_learning,
+                monthly_weight_loss_goal
 
             )
             VALUES (
                 ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                ?, ?, ?, ?, ?, ?, ?, ?, ?
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             );
             """
 
-        database.withDatabase { database in
+        return database.withDatabase { database -> Bool in
 
             var statement:
                 OpaquePointer?
@@ -1683,7 +1688,7 @@ struct PersistenceService {
                     "❌ Failed to prepare profile history INSERT."
                 )
 
-                return
+                return false
             }
 
             defer {
@@ -1836,6 +1841,8 @@ struct PersistenceService {
                         .allowHabitLearning
             )
 
+            bindDouble(statement, index: 19, value: profile.monthlyWeightLossGoal)
+
             let result =
                 sqlite3_step(
                     statement
@@ -1855,8 +1862,33 @@ struct PersistenceService {
                     history.id.uuidString
                 )
             }
-        }
+            return result == SQLITE_DONE
+        } ?? false
     }
+    /// A retried or concurrent setup cannot overwrite a previously saved profile.
+    static func createInitialProfile(_ profile: UserProfile) throws -> UserProfileHistory {
+        guard let history = try database.withDatabase({ db -> UserProfileHistory in
+            guard sqlite3_exec(db, "BEGIN IMMEDIATE;", nil, nil, nil) == SQLITE_OK else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            var committed = false
+            defer { if !committed { sqlite3_exec(db, "ROLLBACK;", nil, nil, nil) } }
+            let history: UserProfileHistory
+            if let existing = loadCurrentProfileHistory() {
+                history = existing
+            } else {
+                history = UserProfileHistory(id: UUID(), validFrom: Date(), validTo: nil, profile: profile)
+                guard saveProfileHistory(history) else { throw CocoaError(.fileWriteUnknown) }
+            }
+            guard sqlite3_exec(db, "COMMIT;", nil, nil, nil) == SQLITE_OK else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            committed = true
+            return history
+        }) else { throw CocoaError(.fileWriteUnknown) }
+        return history
+    }
+
     // MARK: - Load Current Profile History
 
     static func loadCurrentProfileHistory()
@@ -1882,7 +1914,8 @@ struct PersistenceService {
                 sleep_goal,
                 coach_personality,
                 opportunity_coaching_enabled,
-                allow_habit_learning
+                allow_habit_learning,
+                monthly_weight_loss_goal
 
             FROM user_profile_history
 
@@ -2203,6 +2236,7 @@ struct PersistenceService {
                         sleepGoal
                 )
 
+            profile.monthlyWeightLossGoal = sqlite3_column_double(statement, 18)
             profile.coaching =
                 coaching
 
@@ -2223,6 +2257,33 @@ struct PersistenceService {
 
         } ?? nil
     }
+    /// The source-selected expenditure saved by each normal daily refresh.
+    static func loadEnergyExpenditureHistory(from start: Date, to end: Date) -> [(date: Date, active: Int, resting: Int)] {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let sql = """
+            SELECT s.date, m.active_calories_burned, m.resting_calories_burned
+            FROM daily_health_snapshots s
+            JOIN daily_health_metrics m ON m.snapshot_id = s.id
+            WHERE s.date >= ? AND s.date <= ? ORDER BY s.date;
+            """
+        return database.withDatabase { db in
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: formatter.string(from: start))
+            bindText(statement, index: 2, value: formatter.string(from: end))
+            var result: [(date: Date, active: Int, resting: Int)] = []
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let text = sqlite3_column_text(statement, 0),
+                      let date = formatter.date(from: String(cString: text)) else { continue }
+                result.append((date, Int(sqlite3_column_int(statement, 1)), Int(sqlite3_column_int(statement, 2))))
+            }
+            return result
+        } ?? []
+    }
+
     // MARK: - Daily Snapshot
 
     static func saveDailySnapshot(
@@ -2692,155 +2753,192 @@ struct PersistenceService {
 
     // MARK: - Raw Samples
 
-    static func saveRawSamples(
-        _ samples: [ActivityRawSample]
-    ) {
-
-        guard !samples.isEmpty else {
-            return
-        }
-
-        let sql =
-            """
-            INSERT OR REPLACE INTO activity_raw_samples (
-                id,
-                metric_type,
-                value,
-                unit,
-                start_date,
-                end_date,
-                source_name,
-                source_bundle_identifier,
-                metadata_json
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
-            """
-
-        let saveStart = Date()
-        var savedCount = 0
-        var failedCount = 0
-
-        database.withDatabase { database in
-
-            // A single transaction prevents SQLite from committing each sample
-            // separately. This is especially important for the initial L1 import
-            // containing tens of thousands of HealthKit samples.
-            var transactionError: UnsafeMutablePointer<CChar>?
-            let beginResult = sqlite3_exec(
-                database,
-                "BEGIN IMMEDIATE TRANSACTION;",
-                nil,
-                nil,
-                &transactionError
-            )
-
-            guard beginResult == SQLITE_OK else {
-                let message = transactionError.map { String(cString: $0) } ?? "unknown error"
-                print("❌ Failed to begin raw sample transaction: \(message)")
-                sqlite3_free(transactionError)
-                return
-            }
-            sqlite3_free(transactionError)
-
-            var statement: OpaquePointer?
-            guard sqlite3_prepare_v2(
-                database,
-                sql,
-                -1,
-                &statement,
-                nil
-            ) == SQLITE_OK else {
-                print("❌ Failed to prepare raw Activity sample INSERT.")
-                sqlite3_exec(database, "ROLLBACK;", nil, nil, nil)
-                return
-            }
-
-            defer {
-                sqlite3_finalize(statement)
-            }
-
-            for sample in samples {
-                sqlite3_reset(statement)
-                sqlite3_clear_bindings(statement)
-
-                bindText(statement, index: 1, value: sample.id.uuidString)
-                bindText(statement, index: 2, value: sample.metricType)
-
-                if let value = sample.value {
-                    bindDouble(statement, index: 3, value: value)
-                } else {
-                    sqlite3_bind_null(statement, 3)
-                }
-
-                if let unit = sample.unit {
-                    bindText(statement, index: 4, value: unit)
-                } else {
-                    sqlite3_bind_null(statement, 4)
-                }
-
-                bindDate(statement, index: 5, date: sample.startDate)
-                bindDate(statement, index: 6, date: sample.endDate)
-
-                if let sourceName = sample.sourceName {
-                    bindText(statement, index: 7, value: sourceName)
-                } else {
-                    sqlite3_bind_null(statement, 7)
-                }
-
-                if let sourceBundleIdentifier = sample.sourceBundleIdentifier {
-                    bindText(statement, index: 8, value: sourceBundleIdentifier)
-                } else {
-                    sqlite3_bind_null(statement, 8)
-                }
-
-                if let metadataJSON = sample.metadataJSON {
-                    bindText(statement, index: 9, value: metadataJSON)
-                } else {
-                    sqlite3_bind_null(statement, 9)
-                }
-
-                let result = sqlite3_step(statement)
-                if result == SQLITE_DONE {
-                    savedCount += 1
-                } else {
-                    failedCount += 1
-                    print(
-                        "❌ Failed to save raw Activity sample:",
-                        sample.id.uuidString,
-                        "SQLite result:", result,
-                        "message:", String(cString: sqlite3_errmsg(database))
-                    )
-                }
-            }
-
-            if failedCount == 0 {
-                var commitError: UnsafeMutablePointer<CChar>?
-                let commitResult = sqlite3_exec(
-                    database,
-                    "COMMIT;",
-                    nil,
-                    nil,
-                    &commitError
-                )
-
-                guard commitResult == SQLITE_OK else {
-                    let message = commitError.map { String(cString: $0) } ?? "unknown error"
-                    print("❌ Failed to commit raw sample transaction: \(message)")
-                    sqlite3_free(commitError)
-                    sqlite3_exec(database, "ROLLBACK;", nil, nil, nil)
-                    return
-                }
-                sqlite3_free(commitError)
-            } else {
-                // Avoid committing a partially written batch when any insert fails.
-                sqlite3_exec(database, "ROLLBACK;", nil, nil, nil)
-            }
-        }
-
-        let elapsed = Date().timeIntervalSince(saveStart)
-        print("💾 Raw samples save result: \(savedCount)/\(samples.count), failed=\(failedCount), elapsed=\(String(format: "%.2f", elapsed))s (single transaction)")
+    static func saveRawSamples(_ samples: [ActivityRawSample]) {
+        guard !samples.isEmpty else { return }
+        let saved = database.withDatabase { db in
+            guard sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else { return false }
+            if writeRawSamples(samples, in: db),
+               sqlite3_exec(db, "COMMIT", nil, nil, nil) == SQLITE_OK { return true }
+            sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+            return false
+        } ?? false
+        if !saved { print("❌ Raw sample batch rolled back.") }
     }
-    
+
+    private static func writeRawSamples(_ samples: [ActivityRawSample], in db: OpaquePointer) -> Bool {
+        guard !samples.isEmpty else { return true }
+        guard sqlite3_exec(db, sleepTombstoneSchema, nil, nil, nil) == SQLITE_OK else { return false }
+        let sql = """
+            INSERT OR REPLACE INTO activity_raw_samples
+            (id, metric_type, value, unit, start_date, end_date, source_name, source_bundle_identifier, metadata_json)
+            SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9
+            WHERE ?2 != 'HKCategoryTypeIdentifierSleepAnalysis'
+               OR NOT EXISTS (SELECT 1 FROM apple_sleep_deleted_samples WHERE id = ?1);
+            """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return false }
+        defer { sqlite3_finalize(statement) }
+        for sample in samples {
+            sqlite3_reset(statement)
+            sqlite3_clear_bindings(statement)
+            bindText(statement, index: 1, value: sample.id.uuidString)
+            bindText(statement, index: 2, value: sample.metricType)
+            if let value = sample.value { bindDouble(statement, index: 3, value: value) }
+            bindDate(statement, index: 5, date: sample.startDate)
+            bindDate(statement, index: 6, date: sample.endDate)
+            for (index, value) in [(4, sample.unit), (7, sample.sourceName),
+                                   (8, sample.sourceBundleIdentifier), (9, sample.metadataJSON)] {
+                if let value { bindText(statement, index: Int32(index), value: value) }
+            }
+            guard sqlite3_step(statement) == SQLITE_DONE else { return false }
+        }
+        return true
+    }
+
+    // A historical import can finish after the incremental query. Remember
+    // explicit deletions so that an older in-flight batch cannot revive them.
+    private static let sleepTombstoneSchema = """
+        CREATE TABLE IF NOT EXISTS apple_sleep_deleted_samples (id TEXT PRIMARY KEY NOT NULL);
+        """
+    private static let sleepCategory = "HKCategoryTypeIdentifierSleepAnalysis"
+
+    static func loadSleepSyncState() -> L1SleepSyncState? {
+        database.withDatabase { db in
+            let schema = """
+                CREATE TABLE IF NOT EXISTS apple_sleep_sync (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    anchor TEXT,
+                    dirty_from REAL
+                );
+                INSERT OR IGNORE INTO apple_sleep_sync(id) VALUES (1);
+                """
+            guard sqlite3_exec(db, schema, nil, nil, nil) == SQLITE_OK,
+                  sqlite3_exec(db, sleepTombstoneSchema, nil, nil, nil) == SQLITE_OK else { return nil }
+            return readSleepSyncState(in: db)
+        } ?? nil
+    }
+
+    private static func readSleepSyncState(in db: OpaquePointer) -> L1SleepSyncState? {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "SELECT anchor, dirty_from FROM apple_sleep_sync WHERE id = 1", -1, &statement, nil) == SQLITE_OK else { return nil }
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW else { return nil }
+        let anchor = sqlite3_column_text(statement, 0).map { String(cString: $0) }
+        let dirtyFrom = sqlite3_column_type(statement, 1) == SQLITE_NULL
+            ? nil : Date(timeIntervalSince1970: sqlite3_column_double(statement, 1))
+        return L1SleepSyncState(anchor: anchor, dirtyFrom: dirtyFrom)
+    }
+
+    /// Commit the change feed, invalidation and checkpoint together.
+    static func applySleepChanges(
+        samples: [ActivityRawSample], deletedIDs: Set<UUID>,
+        expectedAnchor: String?, nextAnchor: String
+    ) -> Bool {
+        database.withDatabase { db in
+            guard sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else { return false }
+            var committed = false
+            defer { if !committed { sqlite3_exec(db, "ROLLBACK", nil, nil, nil) } }
+            guard let state = readSleepSyncState(in: db), state.anchor == expectedAnchor else { return false }
+
+            let lookupSQL = """
+                SELECT start_date, end_date, COALESCE(source_bundle_identifier, source_name, 'unknown')
+                FROM activity_raw_samples WHERE id = ?1 AND metric_type = ?2;
+                """
+            let invalidateSQL = """
+                DELETE FROM l2_metric_records
+                WHERE source = ? AND calculation_version IN ('sleep-v2', 'night-metrics-v1')
+                  AND period_start < ? AND period_end > ?;
+                """
+            var lookup: OpaquePointer?
+            var invalidate: OpaquePointer?
+            var delete: OpaquePointer?
+            var tombstone: OpaquePointer?
+            var checkpoint: OpaquePointer?
+            defer {
+                sqlite3_finalize(lookup)
+                sqlite3_finalize(invalidate)
+                sqlite3_finalize(delete)
+                sqlite3_finalize(tombstone)
+                sqlite3_finalize(checkpoint)
+            }
+            guard sqlite3_prepare_v2(db, lookupSQL, -1, &lookup, nil) == SQLITE_OK,
+                  sqlite3_prepare_v2(db, invalidateSQL, -1, &invalidate, nil) == SQLITE_OK,
+                  sqlite3_prepare_v2(db, "DELETE FROM activity_raw_samples WHERE id = ? AND metric_type = ?", -1, &delete, nil) == SQLITE_OK,
+                  sqlite3_prepare_v2(db, "INSERT OR IGNORE INTO apple_sleep_deleted_samples(id) VALUES (?)", -1, &tombstone, nil) == SQLITE_OK,
+                  sqlite3_prepare_v2(db, "UPDATE apple_sleep_sync SET anchor = ?, dirty_from = ? WHERE id = 1", -1, &checkpoint, nil) == SQLITE_OK else { return false }
+
+            var dirtyFrom = state.dirtyFrom
+            func invalidateSleep(start: Date, end: Date, source: String) -> Bool {
+                // Sleep sessions join intervals across gaps up to four hours.
+                // One more hour covers hourly vital buckets at the boundary.
+                let lower = start.addingTimeInterval(-5 * 3600)
+                let upper = end.addingTimeInterval(5 * 3600)
+                dirtyFrom = min(dirtyFrom ?? lower, lower)
+                sqlite3_reset(invalidate)
+                bindText(invalidate, index: 1, value: "AppleHealth:\(source)")
+                bindDate(invalidate, index: 2, date: upper)
+                bindDate(invalidate, index: 3, date: lower)
+                return sqlite3_step(invalidate) == SQLITE_DONE
+            }
+            func lookupSleep(_ id: UUID) -> Int32 {
+                sqlite3_reset(lookup)
+                bindText(lookup, index: 1, value: id.uuidString)
+                bindText(lookup, index: 2, value: sleepCategory)
+                return sqlite3_step(lookup)
+            }
+
+            for id in deletedIDs {
+                sqlite3_reset(tombstone)
+                bindText(tombstone, index: 1, value: id.uuidString)
+                guard sqlite3_step(tombstone) == SQLITE_DONE else { return false }
+                let result = lookupSleep(id)
+                guard result == SQLITE_ROW || result == SQLITE_DONE else { return false }
+                if result == SQLITE_ROW {
+                    let start = Date(timeIntervalSince1970: sqlite3_column_double(lookup, 0))
+                    let end = Date(timeIntervalSince1970: sqlite3_column_double(lookup, 1))
+                    let source = String(cString: sqlite3_column_text(lookup, 2))
+                    sqlite3_reset(lookup)
+                    guard invalidateSleep(start: start, end: end, source: source) else { return false }
+                }
+                sqlite3_reset(delete)
+                bindText(delete, index: 1, value: id.uuidString)
+                bindText(delete, index: 2, value: sleepCategory)
+                guard sqlite3_step(delete) == SQLITE_DONE else { return false }
+            }
+
+            var additions: [ActivityRawSample] = []
+            for sample in samples where sample.metricType == sleepCategory && !deletedIDs.contains(sample.id) {
+                let result = lookupSleep(sample.id)
+                sqlite3_reset(lookup)
+                guard result == SQLITE_ROW || result == SQLITE_DONE else { return false }
+                // HealthKit samples are immutable. Edits arrive as a new UUID.
+                guard result == SQLITE_DONE else { continue }
+                let source = sample.sourceBundleIdentifier ?? sample.sourceName ?? "unknown"
+                guard invalidateSleep(start: sample.startDate, end: sample.endDate, source: source) else { return false }
+                additions.append(sample)
+            }
+            guard writeRawSamples(additions, in: db) else { return false }
+            bindText(checkpoint, index: 1, value: nextAnchor)
+            if let dirtyFrom { bindDate(checkpoint, index: 2, date: dirtyFrom) }
+            guard sqlite3_step(checkpoint) == SQLITE_DONE,
+                  sqlite3_exec(db, "COMMIT", nil, nil, nil) == SQLITE_OK else { return false }
+            committed = true
+            return true
+        } ?? false
+    }
+
+    static func completeSleepRebuild(anchor: String) {
+        database.withDatabase { db in
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, "UPDATE apple_sleep_sync SET dirty_from = NULL WHERE id = 1 AND anchor = ?", -1, &statement, nil) == SQLITE_OK else { return }
+            defer { sqlite3_finalize(statement) }
+            bindText(statement, index: 1, value: anchor)
+            if sqlite3_step(statement) != SQLITE_DONE {
+                print("⚠️ Could not clear the pending Apple Health sleep rebuild.")
+            }
+        }
+    }
+
     // MARK: - L1 Query Coverage / Negative Outcomes
 
     /// Records the result of a source query, including successful empty results.
@@ -3359,7 +3457,18 @@ struct PersistenceService {
             """
 
         database.withDatabase { database in
-            let duplicateSQL = """
+            let isSleepRevision = endpoint.contains("/wellness/dailySleepData/") &&
+                (try? JSONSerialization.jsonObject(with: Data(rawJSON.utf8)) as? [String: Any])?["sleepTimeSeconds"] is NSNumber
+            // A corrected night can revert to a previously observed value.
+            // Compare complete sleep DTOs with the latest revision for that day.
+            let duplicateSQL = isSleepRevision ? """
+                SELECT 1 FROM (
+                    SELECT raw_json FROM garmin_daily_raw_records
+                    WHERE data_type = ? AND endpoint = ? AND calendar_date = ?
+                      AND json_type(raw_json, '$.sleepTimeSeconds') IN ('integer', 'real')
+                    ORDER BY fetched_at DESC, rowid DESC LIMIT 1
+                ) WHERE raw_json = ?;
+                """ : """
                 SELECT 1 FROM garmin_daily_raw_records
                 WHERE data_type = ? AND endpoint = ?
                   AND calendar_date = ? AND raw_json = ?
@@ -5397,8 +5506,12 @@ struct PersistenceService {
     // MARK: - L2 Metric Records
 
     /// Persists normalized/calculated L2 values separately from raw L1 records.
-    static func saveL2MetricRecords(_ records: [L2MetricRecord]) {
-        guard !records.isEmpty else { return }
+    @discardableResult
+    static func saveL2MetricRecords(
+        _ records: [L2MetricRecord],
+        replacingSleepDays scopes: [L2SleepReplacementScope] = []
+    ) -> Bool {
+        guard !records.isEmpty || !scopes.isEmpty else { return true }
 
         let sql = """
             INSERT OR REPLACE INTO l2_metric_records (
@@ -5407,11 +5520,36 @@ struct PersistenceService {
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """
 
-        database.withDatabase { db in
+        return database.withDatabase { db in
+            guard sqlite3_exec(db, "BEGIN IMMEDIATE TRANSACTION", nil, nil, nil) == SQLITE_OK else { return false }
+            var committed = false
+            defer {
+                if !committed { sqlite3_exec(db, "ROLLBACK", nil, nil, nil) }
+            }
+            // Only explicitly authoritative source/day snapshots may remove old
+            // sessions. A failed or unknown collection must never supply a scope.
+            let scopeSQL = """
+                DELETE FROM l2_metric_records
+                WHERE source = ? AND calculation_version = 'sleep-v2'
+                  AND metric_key LIKE 'sleep.%'
+                  AND period_end > ? AND period_end <= ?;
+                """
+            var scopeStatement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, scopeSQL, -1, &scopeStatement, nil) == SQLITE_OK else { return false }
+            defer { sqlite3_finalize(scopeStatement) }
+            for scope in scopes {
+                guard scope.dayStart < scope.dayEnd else { return false }
+                sqlite3_reset(scopeStatement)
+                sqlite3_clear_bindings(scopeStatement)
+                bindText(scopeStatement, index: 1, value: scope.source)
+                bindDate(scopeStatement, index: 2, date: scope.dayStart)
+                bindDate(scopeStatement, index: 3, date: scope.dayEnd)
+                guard sqlite3_step(scopeStatement) == SQLITE_DONE else { return false }
+            }
             var statement: OpaquePointer?
             guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
                 print("❌ Failed to prepare L2 metric INSERT.")
-                return
+                return false
             }
             defer { sqlite3_finalize(statement) }
 
@@ -5424,7 +5562,7 @@ struct PersistenceService {
             var deleteStatement: OpaquePointer?
             guard sqlite3_prepare_v2(db, deleteSQL, -1, &deleteStatement, nil) == SQLITE_OK else {
                 print("❌ Failed to prepare L2 idempotency check.")
-                return
+                return false
             }
             defer { sqlite3_finalize(deleteStatement) }
 
@@ -5438,7 +5576,7 @@ struct PersistenceService {
                 bindText(deleteStatement, index: 5, value: record.calculationVersion)
                 if sqlite3_step(deleteStatement) != SQLITE_DONE {
                     print("❌ Failed to replace prior L2 metric record: \(record.metricKey)")
-                    continue
+                    return false
                 }
 
                 sqlite3_reset(statement)
@@ -5460,18 +5598,30 @@ struct PersistenceService {
 
                 if sqlite3_step(statement) != SQLITE_DONE {
                     print("❌ Failed to persist L2 metric record: \(record.metricKey)")
+                    return false
                 }
             }
-        }
+            guard sqlite3_exec(db, "COMMIT", nil, nil, nil) == SQLITE_OK else { return false }
+            committed = true
+            return true
+        } ?? false
+    }
+
+    static func loadVersionedRecords(from start: Date, to end: Date, source: String, version: String) -> [L2MetricRecord] {
+        loadL2MetricRecords(from: start, to: end, sourceVersionFilter: (source, version))
     }
 
     /// Loads L2 results from SQLite without recomputing them.
-    static func loadL2MetricRecords(from startDate: Date, to endDate: Date) -> [L2MetricRecord] {
+    static func loadL2MetricRecords(
+        from startDate: Date, to endDate: Date,
+        sourceVersionFilter: (source: String, version: String)? = nil
+    ) -> [L2MetricRecord] {
+        let filter = sourceVersionFilter == nil ? "" : "AND source = ? AND calculation_version = ?"
         let sql = """
             SELECT id, metric_key, value, unit, period_start, period_end, source,
                    calculated_at, input_record_ids_json, calculation_version, metadata_json
             FROM l2_metric_records
-            WHERE period_start < ? AND period_end >= ?
+            WHERE period_start < ? AND period_end > ? \(filter)
             ORDER BY period_start ASC, metric_key ASC;
             """
 
@@ -5485,6 +5635,10 @@ struct PersistenceService {
             defer { sqlite3_finalize(statement) }
             sqlite3_bind_double(statement, 1, endDate.timeIntervalSince1970)
             sqlite3_bind_double(statement, 2, startDate.timeIntervalSince1970)
+            if let sourceVersionFilter {
+                bindText(statement, index: 3, value: sourceVersionFilter.source)
+                bindText(statement, index: 4, value: sourceVersionFilter.version)
+            }
 
             func text(_ index: Int32) -> String? {
                 guard sqlite3_column_type(statement, index) != SQLITE_NULL,

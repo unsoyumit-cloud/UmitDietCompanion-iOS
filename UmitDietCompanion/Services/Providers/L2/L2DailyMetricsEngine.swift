@@ -1,6 +1,6 @@
 //
 // L2DailyMetricsEngine.swift
-// Ümit Diet Companion — L1 → L2 daily metric migration
+// Zindivo — L1 → L2 daily metric migration
 //
 // Reads only persisted L1 SQLite records. It never queries HealthKit/Garmin and
 // never writes to HealthStore. Each source is aggregated independently so values
@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import CoreFoundation
 
 enum PreferredHealthDevice: String, CaseIterable {
     case automatic
@@ -49,6 +50,7 @@ struct L2DailyMetricsEngine {
         let now = Date()
         var output = aggregateSamples(input.samples, calculatedAt: now)
         output.append(contentsOf: aggregateWorkouts(input.workouts, calculatedAt: now))
+        output.append(contentsOf: garminDailySummaries(from: startDate, to: endDate))
         guard !output.isEmpty else {
             print("🧮 L2 daily metrics: no supported persisted L1 records in requested range")
             return []
@@ -95,6 +97,52 @@ struct L2DailyMetricsEngine {
         }
 
         return output
+    }
+
+    static let garminDailySource = "GarminConnect:DailySummary"
+
+    private func garminDailySummaries(from startDate: Date, to endDate: Date) -> [L2MetricRecord] {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        let calendar = Calendar.current
+        let rows = l1Repository.loadGarminDailyRecords(
+            dataType: "/usersummary-service/usersummary/daily",
+            startDate: formatter.string(from: startDate),
+            endDate: formatter.string(from: endDate)
+        )
+        let fields = [
+            ("totalSteps", "activity.steps", "count"),
+            ("activeKilocalories", "energy.active", "kcal"),
+            ("bmrKilocalories", "energy.resting", "kcal")
+        ]
+        var selected: [Date: [String: L2MetricRecord]] = [:]
+        // Daily summaries are cumulative snapshots. Keep the latest usable
+        // value for each metric and day, including a reported zero.
+        for row in rows.reversed() {
+            guard let json = try? JSONSerialization.jsonObject(with: Data(row.rawJSON.utf8)) as? [String: Any],
+                  (json["calendarDate"] as? String) == row.calendarDate,
+                  let day = formatter.date(from: row.calendarDate), day < endDate,
+                  let nextDay = calendar.date(byAdding: .day, value: 1, to: day), nextDay > startDate else { continue }
+            for (field, key, unit) in fields {
+                guard selected[day]?[key] == nil,
+                      let number = json[field] as? NSNumber,
+                      CFGetTypeID(number) != CFBooleanGetTypeID() else { continue }
+                let value = number.doubleValue
+                guard value.isFinite, value >= 0, value.rounded() < Double(Int.max) else { continue }
+                selected[day, default: [:]][key] = L2MetricRecord(
+                    metricKey: key, value: value, unit: unit,
+                    periodStart: day, periodEnd: nextDay,
+                    source: Self.garminDailySource,
+                    calculatedAt: row.fetchedAt,
+                    inputRecordIDs: ["GarminRaw|\(row.endpoint)|\(row.sourceCalendarDate)|\(row.fetchedAt.timeIntervalSince1970)"],
+                    calculationVersion: Self.version
+                )
+            }
+        }
+        return selected.values.flatMap { $0.values }
     }
 
     static let version = "daily-metrics-v2"

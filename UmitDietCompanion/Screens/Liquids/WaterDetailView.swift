@@ -62,32 +62,9 @@ struct WaterDetailView: View {
     }
 
     private var coachMessage: String {
-
-        if waterConsumed <= 0 {
-            return "💧 No water yet today. Let's get the first glass in."
-        }
-
-        if progress < 0.25 {
-            return "💧 You're off to a start. Keep sipping!"
-        }
-
-        if progress < 0.50 {
-            return "💧 Nice start. Keep going — you've got plenty of room today."
-        }
-
-        if progress < 0.80 {
-            return "💧 You're more than halfway there. Keep it going!"
-        }
-
-        if remainingWater > 0 {
-            return String(
-                format:
-                    "💧 You're getting close. Just %d ml to go.",
-                remainingWater
-            )
-        }
-
-        return "💧 Nice work! You've reached today's water goal."
+        var input = CoachInputBuilder.build(snapshot: HealthStore.shared.dailySnapshot)
+        input.waterML = waterConsumed
+        return CoachPriorityEngine().evaluate(input).assessment(for: .liquids).message
     }
 
     var body: some View {
@@ -351,7 +328,7 @@ struct WaterDetailView: View {
 
         Button(action: action) {
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(
                     .system(
                         size: 16,

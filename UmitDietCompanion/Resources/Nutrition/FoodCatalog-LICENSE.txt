@@ -1,0 +1,20 @@
+Zindivo Food Library — 2026.12.08.1
+
+Turkish food names, selection, aliases and original reference compositions are maintained by Zindivo.
+
+USDA FoodData Central SR Legacy April 2018: public-domain nutrient facts, CC0-1.0.
+https://fdc.nal.usda.gov/
+
+Public Health England, McCance and Widdowson's Composition of Foods Integrated Dataset 2021 (CoFID).
+Contains public sector information licensed under the Open Government Licence v3.0.
+https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+Selected codes 13-657 (red split lentils, dry) and 13-658 (red split lentils, boiled).
+AOAC fibre is used. CoFID carbohydrate (monosaccharide equivalents) and USDA carbohydrate by difference have different conventions; mixed-source recipe estimates retain this caveat in their notes.
+Negative ingredient IDs in this SQLite database are internal CoFID keys, not USDA IDs.
+
+Named manufacturer labels remain attributed to Pınar. One user-supplied reference remains explicitly unverified.
+
+Recipes and serving weights are estimates, not laboratory analyses. Ingredient states, substitutes and assumed finished weights are retained in recipe_definitions. All added fat is retained unless stated otherwise; cooking loss/retention is not measured. Unknown fibre remains NULL. Bread/pastry/dessert recipes use grams instead of a universal invented 50 g piece.
+
+No private conversations, photos, historical meals or restricted commercial nutrition tables are included. Previously saved meals retain their original nutrient values and provenance.

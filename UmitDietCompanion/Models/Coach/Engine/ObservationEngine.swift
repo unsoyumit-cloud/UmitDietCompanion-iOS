@@ -15,33 +15,14 @@ struct ObservationEngine {
 
         let health = context.health
 
-        var observations: [HealthObservation] = []
-
-        observations.append(
-            hydrationObservation(from: health)
-        )
-
-        observations.append(
-            nutritionObservation(from: health)
-        )
-
-        observations.append(
-            movementObservation(from: health)
-        )
-
-        observations.append(
-            sleepObservation(from: health)
-        )
-
-        observations.append(
-            heartObservation(from: health)
-        )
-
-        observations.append(
+        return [
+            hydrationObservation(from: health),
+            nutritionObservation(from: health),
+            movementObservation(from: health),
+            sleepObservation(from: health),
+            heartObservation(from: health),
             weightObservation(from: health)
-        )
-
-        return observations
+        ].compactMap { $0 }
 
     }
 
@@ -53,7 +34,7 @@ private extension ObservationEngine {
 
     func hydrationObservation(
         from health: HealthContext
-    ) -> HealthObservation {
+    ) -> HealthObservation? {
 
         observation(
             progress: health.hydrationProgress,
@@ -72,7 +53,7 @@ private extension ObservationEngine {
 
     func nutritionObservation(
         from health: HealthContext
-    ) -> HealthObservation {
+    ) -> HealthObservation? {
 
         observation(
             progress: health.nutritionProgress,
@@ -91,7 +72,7 @@ private extension ObservationEngine {
 
     func movementObservation(
         from health: HealthContext
-    ) -> HealthObservation {
+    ) -> HealthObservation? {
 
         observation(
             progress: health.movementProgress,
@@ -110,7 +91,7 @@ private extension ObservationEngine {
 
     func sleepObservation(
         from health: HealthContext
-    ) -> HealthObservation {
+    ) -> HealthObservation? {
 
         observation(
             progress: health.sleepProgress,
@@ -129,7 +110,7 @@ private extension ObservationEngine {
 
     func heartObservation(
         from health: HealthContext
-    ) -> HealthObservation {
+    ) -> HealthObservation? {
 
         observation(
             progress: health.heartProgress,
@@ -148,7 +129,7 @@ private extension ObservationEngine {
 
     func weightObservation(
         from health: HealthContext
-    ) -> HealthObservation {
+    ) -> HealthObservation? {
 
         observation(
             progress: health.weightProgress,
@@ -166,11 +147,13 @@ private extension ObservationEngine {
 private extension ObservationEngine {
 
     func observation(
-        progress: Double,
+        progress: Double?,
         low: HealthObservationType,
         declining: HealthObservationType,
         good: HealthObservationType
-    ) -> HealthObservation {
+    ) -> HealthObservation? {
+
+        guard let progress, progress.isFinite else { return nil }
 
         let type: HealthObservationType
 

@@ -1,0 +1,8 @@
+"NSLocationWhenInUseUsageDescription" = "Zindivo uses your location to find nearby grocery stores and suggest foods based on your logged meals.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Zindivo can recognize grocery store visits in the background to send an optional personalized suggestion, at most once a day.";
+"NSCameraUsageDescription" = "Zindivo uses the camera to analyze your meals.";
+"NSHealthShareUsageDescription" = "Zindivo reads your HealthKit data to analyze your health and provide personalized recommendations.";
+"NSHealthUpdateUsageDescription" = "Zindivo reads your HealthKit data to analyze your health and provide personalized recommendations.";
+"NSLocalNetworkUsageDescription" = "Zindivo analyzes your meal photos and voice descriptions using the local AI service during development.";
+"NSMicrophoneUsageDescription" = "Zindivo uses your microphone to record your voice meal descriptions.";
+"NSSpeechRecognitionUsageDescription" = "Zindivo converts your voice meal descriptions into text so they can be analyzed for nutrition.";

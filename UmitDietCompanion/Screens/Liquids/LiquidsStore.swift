@@ -69,7 +69,7 @@ final class LiquidsStore {
             consumption
         )
 
-        save()
+        save(for: consumption.date)
     }
 
     // MARK: - Delete
@@ -82,7 +82,7 @@ final class LiquidsStore {
             $0.id == consumption.id
         }
 
-        save()
+        save(for: consumption.date)
     }
 
     // MARK: - Reset Category
@@ -106,7 +106,7 @@ final class LiquidsStore {
             return true
         }
 
-        save()
+        save(for: date)
     }
     
     // MARK: - Today's Records
@@ -127,46 +127,13 @@ final class LiquidsStore {
         }
     }
 
-    // MARK: - Today's Nutrition
-
-    func todayNutrition()
-        -> LiquidNutritionContribution {
-
-        let today =
-            consumptions.filter {
-                Calendar.current.isDateInToday(
-                    $0.date
-                )
-            }
-
-        return today.reduce(
-            into:
-                LiquidNutritionContribution()
-        ) { result, item in
-
-            result.calories +=
-                item.nutrition.calories
-
-            result.protein +=
-                item.nutrition.protein
-
-            result.carbohydrates +=
-                item.nutrition.carbohydrates
-
-            result.fat +=
-                item.nutrition.fat
-
-            result.caffeine +=
-                item.nutrition.caffeine
-
-            result.alcohol +=
-                item.nutrition.alcohol
-        }
+    func todayTotals() -> L2LiquidTotals {
+        L2IntakeEngine().liquids(for: Date(), consumptions: consumptions)
     }
 
     // MARK: - Persistence
 
-    private func save() {
+    private func save(for date: Date) {
 
         do {
 
@@ -181,6 +148,7 @@ final class LiquidsStore {
                 forKey:
                     storageKey
             )
+            _ = L2IntakeEngine().liquids(for: date, consumptions: consumptions)
 
         } catch {
 

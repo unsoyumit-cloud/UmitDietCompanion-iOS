@@ -2,14 +2,33 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ZindivoAppleSignInEnabled</key>
+	<true/>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).garmin-history</string>
+        <string>$(PRODUCT_BUNDLE_IDENTIFIER).daily-review</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>processing</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Zindivo</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundleURLTypes</key>
-	<array>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>GoogleSignIn</string>
+            <key>CFBundleURLSchemes</key>
+            <array><string>$(GOOGLE_REVERSED_CLIENT_ID)</string></array>
+        </dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
@@ -21,18 +40,22 @@
 			</array>
 		</dict>
 	</array>
-	<key>NSCameraUsageDescription</key>
-	<string>Ümit Diet Companion uses the camera to analyze your meals.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+    <string>Zindivo uses your location to find nearby grocery stores and suggest foods based on your logged meals.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Zindivo can recognize grocery store visits in the background to send an optional personalized suggestion, at most once a day.</string>
+    <key>NSCameraUsageDescription</key>
+	<string>Zindivo uses the camera to analyze your meals.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Ümit Diet Companion reads your HealthKit data to analyze your health and provide personalized recommendations.</string>
+	<string>Zindivo reads your HealthKit data to analyze your health and provide personalized recommendations.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Ümit Diet Companion reads your HealthKit data to analyze your health and provide personalized recommendations.</string>
+	<string>Zindivo reads your HealthKit data to analyze your health and provide personalized recommendations.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Ümit Diet Companion analyzes your meal photos and voice descriptions using the local AI service during development.</string>
+	<string>Zindivo analyzes your meal photos and voice descriptions using the local AI service during development.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Ümit Diet Companion uses your microphone to record your voice meal descriptions.</string>
+	<string>Zindivo uses your microphone to record your voice meal descriptions.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Ümit Diet Companion converts your voice meal descriptions into text so they can be analyzed for nutrition.</string>
+	<string>Zindivo converts your voice meal descriptions into text so they can be analyzed for nutrition.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIImageName</key>

@@ -1,6 +1,6 @@
 //
 // L2RawSourceOverlapAudit.swift
-// Ümit Diet Companion — read-only diagnostic for L1 → L2 source reconciliation.
+// Zindivo — read-only diagnostic for L1 → L2 source reconciliation.
 //
 // This audit does not write SQLite, change source data, or alter HealthStore.
 // It exposes samples that may be duplicated/overlapping within a source or

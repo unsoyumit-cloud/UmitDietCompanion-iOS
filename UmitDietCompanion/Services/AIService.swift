@@ -117,10 +117,7 @@ struct AIService {
         if let image {
 
             guard let imageData =
-                image.jpegData(
-                    compressionQuality:
-                        0.85
-                )
+                MealUploadImage.jpegData(for: image)
             else {
                 throw AIServiceError.imageEncodingFailed
             }
@@ -152,6 +149,8 @@ struct AIService {
         // -------------------------------------------------
         // Network request
         // -------------------------------------------------
+
+        try NutritionQueryQuota.shared.consume()
 
         let (
             data,

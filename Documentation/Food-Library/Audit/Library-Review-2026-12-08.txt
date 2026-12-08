@@ -1,0 +1,520 @@
+Zindivo food library review — 2026-12-08
+{
+  "version": "2026.12.08.1",
+  "food_count": 393,
+  "baseline_count": 306,
+  "added": 87,
+  "updated": 56,
+  "recipes": 262,
+  "by_method": {
+    "reference_food": 119,
+    "manufacturer_label": 4,
+    "reference_proxy": 7,
+    "recipe_estimate": 262,
+    "user_provided": 1
+  },
+  "by_category": {
+    "main": 144,
+    "dairy": 10,
+    "bread": 32,
+    "soup": 31,
+    "salad": 45,
+    "dessert": 23,
+    "eggs": 12,
+    "produce": 55,
+    "sides": 31,
+    "cereal": 7,
+    "other": 3
+  },
+  "findings": {
+    "fiber_unknown_not_zero": 6,
+    "substitute_reference_not_exact_product": 7,
+    "modeled_recipe_not_measured": 262,
+    "preparation_or_ingredient_proxy": 177,
+    "serving_weight_estimated": 218,
+    "mixed_carbohydrate_conventions": 3,
+    "not_independently_verified": 1
+  },
+  "same_modeled_composition": [
+    [
+      "zindivo-recipe-coban-kavurma",
+      "zindivo-recipe-et-sote"
+    ],
+    [
+      "zindivo-recipe-karniyarik",
+      "zindivo-recipe-musakka"
+    ],
+    [
+      "zindivo-recipe-tavuk-doner-durum",
+      "zindivo-recipe-tavuk-doner-tombik"
+    ]
+  ],
+  "removed_ids": [],
+  "sha256": "1fcda6af94af1d38b66451bf2af73dfaaacd2c1e0cc7d922fdb5e1bba157c6f3",
+  "nutrient_source_policy": "USDA ingredient facts retained; CoFID 2021 red split lentils added with original source conventions and AOAC fiber. Turkish dishes use explicit original reference compositions. No unlicensed commercial nutrition table imported."
+}
+
+Important limits
+All records passed structural/source-lineage review; this is not independent laboratory validation.
+Existing USDA numeric snapshots were checked against the retained original extract, not remeasured.
+85 new dishes are modeled estimates, not 85 newly measured Turkish food analyses.
+For recipes, prepared ingredient states and yield assumptions remain visible; substitutes are not exact Turkish products.
+Carbohydrate definitions differ between CoFID and USDA; mixed recipes explicitly disclose this.
+Existing saved meals keep historical nutrients and scores until the user explicitly edits them.
+Source URLs
+https://fdc.nal.usda.gov/data-documentation/
+https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+https://turkomp.tarimorman.gov.tr/useofdata
+TurKomp was researched but not imported because commercial redistribution requires an agreement.
+
+Record-level changes
+zindivo-cofid-13-657 | Kırmızı mercimek, kuru | added | source record
+zindivo-cofid-13-658 | Kırmızı mercimek, tuzsuz haşlanmış | added | source record
+zindivo-label-pinar-krem-peynir | Pınar Krem Peynir | retained_with_review_metadata | fiber_unknown_not_zero
+zindivo-label-pinar-labne | Pınar Labne | retained_with_review_metadata | fiber_unknown_not_zero
+zindivo-label-pinar-suzme-peynir | Pınar Süzme Peynir | retained_with_review_metadata | fiber_unknown_not_zero
+zindivo-label-pinar-taze-kasar | Pınar Taze Kaşar | retained_with_review_metadata | fiber_unknown_not_zero
+zindivo-proxy-tombik-bread | Tombik ekmek (pita referansı) | retained_with_review_metadata | substitute_reference_not_exact_product
+zindivo-recipe-acili-eksili-corba | Acılı ekşili çorba | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-acili-ezme | Acılı ezme | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-acma | Açma | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-adana | Adana kebap (et kısmı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-alinazik | Ali nazik | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-arnavut-cigeri | Arnavut ciğeri | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-arpa-sehriye-pilav | Arpa şehriye pilavı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-asure | Aşure (referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-atom | Atom, yoğurtlu meze | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-bademli-tavuk | Bademli tavuk, kremasız | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-baklava | Baklava (cevizli referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-barbunya-pilaki | Barbunya pilaki | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-bazlama | Bazlama | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-beyti | Beyti kebap | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-bezelye-etsiz | Bezelye yemeği (etsiz) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-biber-dolmasi | Biber dolması (zeytinyağlı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-biberli-yumurta | Biberli yumurta | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-borulce-yemegi | Börülce yemeği (kuru börülce) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-brokoli-corbasi | Brokoli çorbası (kremasız) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-buharda-sebze | Haşlanmış sebze karışımı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+zindivo-recipe-bulgur-corbasi | Bulgur çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-bulgur-pilavi | Bulgur pilavı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-cacik | Cacık | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-cag-kebabi | Cağ kebabı (et kısmı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-cekme-helva | Çekme helva (referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-cevizli-biber | Cevizli biber ezmesi (referans) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-cevizli-haydari | Cevizli haydari | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-cheddar-fume | Cheddarlı füme dana eti (referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-cig-kofte | Çiğ köfte (etsiz) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-cikolatali-pasta | Çikolatalı pasta (referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-cilbir | Çılbır | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+zindivo-recipe-coban-kavurma | Çoban kavurma | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-coban-salata | Çoban salata, az yağlı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-coban-salata-yagsiz | Çoban salata, yağsız | retained_with_review_metadata | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-coleslaw | Yoğurtlu lahana salatası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-domates-corbasi | Domates çorbası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-domatesli-makarna | Domates soslu makarna | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-domatesli-pilav | Domatesli pirinç pilavı | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-dugun-corbasi | Düğün çorbası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-eksili-kofte | Ekşili köfte | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-eristeli-yesil-mercimek-corbasi | Erişteli yeşil mercimek çorbası | added | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-et-doner | Et döner (ekmeksiz referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-et-doner-durum | Et döner dürüm (pita referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-et-haslama | Et haşlama (sebzeli) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-et-sis | Et şiş (dana bonfile referansı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-et-sote | Et sote | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-etli-barbunya | Etli barbunya | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-etli-bezelye | Etli bezelye | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-etli-fasulye | Etli kuru fasulye | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-etli-kabak | Etli kabak yemeği | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-etli-karnabahar | Etli karnabahar | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-etli-nohut | Etli nohut | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-etli-patates | Etli patates | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-etli-pirasa | Etli pırasa | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-etli-taze-fasulye | Etli taze fasulye | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-etli-turlu | Etli türlü | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-etli-yaprak-sarma | Etli yaprak sarma | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-ezogelin | Ezogelin çorbası | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated, mixed_carbohydrate_conventions
+{"caloriesPer100g": {"before": 65.94, "after": 62.44}, "proteinPer100g": {"before": 2.8821, "after": 2.6521}, "carbohydratesPer100g": {"before": 9.329, "after": 8.529}, "fatPer100g": {"before": 2.1521, "after": 2.2321}, "fiberPer100g": {"before": 2.653, "after": 2.253}}
+zindivo-recipe-falafel | Falafel | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-fellah-kofte | Fellah köftesi | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-firin-kofte | Fırın köfte | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-firin-makarna | Fırın makarna | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-firin-patates | Fırın patates (az yağlı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-firin-sebze | Fırında karışık sebze | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-fistikli-baklava | Baklava (fıstıklı referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-gavurdagi | Gavurdağı salatası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-gozleme | Peynirli gözleme | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-hamburger | Hamburger (peynirsiz temel) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-hamsi-tava | Hamsi tava | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-havuc-corbasi | Havuç çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-havuc-tarator | Havuç tarator | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-haydari | Haydari | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-hindi-az-yag | Hindi göğsü (az yağlı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-humus | Humus | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-hunkar | Hünkar beğendi | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-icli-kofte | İçli köfte (kızartılmış) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-imam-bayildi | İmam bayıldı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-irmik-helva | İrmik helvası | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-irmik-tatlisi | Sütlü irmik tatlısı | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-iskembe-corbasi | İşkembe çorbası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-iskender | İskender kebap | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-ispanak-corbasi | Ispanak çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-ispanak-yemegi | Ispanak yemeği, pirinçli | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-ispanakli-borek | Ispanaklı börek | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-ispanakli-gozleme | Ispanaklı gözleme (referans) | added | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-ispanakli-omlet | Ispanaklı omlet | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kabak-corbasi | Kabak çorbası (kremasız) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kabak-dolmasi | Kabak dolması (kıymalı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kabak-tatlisi | Kabak tatlısı (cevizli referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kabak-yemegi | Zeytinyağlı kabak yemeği, pirinçsiz | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kadayif | Tel kadayıf (cevizli referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kadinbudu | Kadınbudu köfte | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kapuska | Kapuska (etsiz) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-karides-guvec | Karides güveç | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-karides-tereyag | Tereyağlı karides | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-karisik-tost | Karışık tost (referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-karnabahar-corbasi | Karnabahar çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-karnabahar-yemegi | Zeytinyağlı karnabahar | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-karniyarik | Karnıyarık | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kasarli-pide | Kaşarlı pide (mozzarella referansı) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kazandibi | Kazandibi | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kek | Tam buğday kek (az şekerli referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kereviz-corbasi | Kereviz çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-keskül | Keşkül | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kisir | Kısır | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kiymali-bezelye | Kıymalı bezelye | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kiymali-borek | Kıymalı börek | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kiymali-brokoli | Brokoli yemeği (kıymalı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kiymali-fasulye | Kıymalı taze fasulye | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kiymali-ispanak | Ispanak yemeği (kıymalı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kiymali-kabak | Kıymalı kabak | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kiymali-kapuska | Kapuska (kıymalı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kiymali-karnabahar | Kıymalı karnabahar | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kiymali-kereviz | Kereviz yemeği (kıymalı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kiymali-kofte | Izgara köfte | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kiymali-makarna | Kıymalı makarna | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kiymali-mantar | Mantar yemeği (kıymalı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kiymali-mercimek | Yeşil mercimek yemeği (kıymalı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kiymali-pazi | Pazı yemeği (kıymalı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kiymali-pide | Kıymalı pide | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kiymali-pirasa | Pırasa yemeği (kıymalı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kofte-ekmek | Köfte ekmek (referans) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-kumpir | Kumpir (peynirli temel) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kunefe | Künefe (referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kuru-cacik | Kuru cacık | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kuru-fasulye | Kuru fasulye (etsiz) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-kusbasili-pide | Kuşbaşılı pide | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-kusleme | Küşleme (yağsız kuzu loin referansı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-lahmacun | Lahmacun | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-lavas | Lavaş | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-lokma | Lokma (şerbetli referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-mantar-corbasi | Mantar çorbası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-mantarli-et | Mantarlı et sote | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-mantarli-pilav | Mantarlı pilav | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-mantarli-tavuk | Mantarlı tavuk sote, kremasız | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-mantarlı-omlet | Mantarlı omlet | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+zindivo-recipe-manti | Mantı (yoğurtlu) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-manti-sossuz | Mantı (sossuz) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-menemen | Menemen | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+zindivo-recipe-mercimek-corbasi | Mercimek çorbası | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated, mixed_carbohydrate_conventions
+{"caloriesPer100g": {"before": 68.32, "after": 63.42}, "proteinPer100g": {"before": 3.4295, "after": 3.1075}, "carbohydratesPer100g": {"before": 9.3732, "after": 8.2532}, "fatPer100g": {"before": 2.1632, "after": 2.2752}, "fiberPer100g": {"before": 3.202, "after": 2.642}}
+zindivo-recipe-mercimek-eristeli | Erişteli yeşil mercimek yemeği | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-mercimek-koftesi | Mercimek köftesi | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated, mixed_carbohydrate_conventions
+{"caloriesPer100g": {"before": 140.59, "after": 133.59}, "proteinPer100g": {"before": 5.6589, "after": 5.1989}, "carbohydratesPer100g": {"before": 16.7179, "after": 15.1179}, "fatPer100g": {"before": 6.3073, "after": 6.4673}, "fiberPer100g": {"before": 5.514, "after": 4.714}}
+zindivo-recipe-mercimek-yemegi | Yeşil mercimek yemeği | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-mevsim-salata | Mevsim salata, az yağlı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-mevsim-salata-yagsiz | Mevsim salata, yağsız | retained_with_review_metadata | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-midye-dolma | Midye dolma (kabuksuz) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-midye-tava | Midye tava | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-misir-corbasi | Mısır çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-mucver | Mücver | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-muhallebi | Muhallebi | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-musakka | Patlıcan musakka | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-nohut-salata | Nohut salatası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-nohut-yemegi | Nohut yemeği | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-nohutlu-borulce | Nohutlu börülce, zeytinyağlı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-nohutlu-sebze-corbasi | Nohutlu sebze çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-omlet | Omlet (sade) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+zindivo-recipe-orman-kebabi | Orman kebabı | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-otlu-yogurt | Yoğurtlu ıspanak-ot mezesi (referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-pancar-sehriye-salata | Pancarlı şehriye salatası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-patates-corbasi | Patates çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-patates-gozleme | Patatesli gözleme | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-patates-oturtma | Patates oturtma | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-patates-puresi | Patates püresi (sütlü) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-patates-salata | Patates salatası (mayonezsiz) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-patatesli-borek | Patatesli börek | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-patatesli-gozleme-peynir | Patatesli peynirli gözleme (referans) | added | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-patatesli-yumurta | Patatesli yumurta | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-patlican-ezme | Köz patlıcan salatası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-patlican-kebabi | Patlıcan kebabı (referans) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-patlicanli-pilav | Patlıcanlı pirinç pilavı | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-pazi-corbasi | Pazı çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-peynir-pogaca | Peynirli poğaça | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-peynirli-borek | Peynirli börek | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-peynirli-makarna | Peynirli makarna (feta referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-peynirli-menemen | Peynirli menemen (feta referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-peynirli-omlet | Peynirli omlet (feta referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-peynirli-sandvic | Beyaz peynirli sandviç (feta referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-peynirli-tost | Peynirli tost, mozzarella referansı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-pirinc-corbasi | Pirinç çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-pirinc-nohut | Nohutlu pilav | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-pirinc-pilavi | Pirinç pilavı, tereyağlı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-pirincli-kabak | Kabak yemeği (pirinçli) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-pisi | Pişi | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-piyaz | Piyaz (tahinsiz) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-pizza-mantar | Mantarlı pizza (referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-pizza-margherita | Pizza Margherita (referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-ramazan-pide | Ramazan pidesi | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-revanı | Revani (referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-roka-salata | Roka salatası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-rus-salatasi | Rus salatası (mayonezli referans) | updated | modeled_recipe_not_measured, serving_weight_estimated
+{"caloriesPer100g": {"before": 196.93, "after": 202.81}, "proteinPer100g": {"before": 2.4854, "after": 1.8532}, "carbohydratesPer100g": {"before": 12.1422, "after": 11.8912}, "fatPer100g": {"before": 15.8102, "after": 16.58}, "fiberPer100g": {"before": 2.004, "after": 2.075}}
+zindivo-recipe-sac-kavurma | Saç kavurma (dana eti) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-sahanda-yumurta | Sahanda yumurta | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+zindivo-recipe-sebze-corbasi | Sebze çorbası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-sebzeli-bulgur | Sebzeli bulgur pilavı | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-sebzeli-makarna | Sebzeli makarna | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-sebzeli-tavuk | Sebzeli tavuk yemeği | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-sehriye-corbasi | Şehriye çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-sehriyeli-pilav | Şehriyeli pilav | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-sigara-borek | Sigara böreği | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-simit | Simit | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-su-borek | Su böreği (referans) | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-sushi-sebze | Sebzeli suşi (referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-sushi-somon | Somonlu suşi (referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-susurluk-tost | Susurluk tostu (peynirli referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-sutlac | Sütlaç | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-tahinli-kabak | Tahinli kabak mezesi | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-tahinli-piyaz | Tahinli piyaz | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tantuni | Tantuni (dürüm) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tarhana-corbasi | Tarhana çorbası (referans tarif) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tas-kebabi | Tas kebabı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tavuk-doner | Tavuk döner (ekmeksiz referans) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tavuk-doner-durum | Tavuk döner dürüm (pita referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-tavuk-doner-tombik | Tombik ekmekte tavuk döner (pita referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-tavuk-gogsu-tatli | Tavuk göğsü tatlısı | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-tavuk-haslama | Tavuk haşlama (sebzeli) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-tavuk-kapama | Tavuk kapama (pilavlı referans) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-tavuk-sehriye-corbasi | Şehriyeli tavuk çorbası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tavuk-sis | Tavuk şiş, et kısmı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tavuk-sote | Tavuk sote | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tavuk-suyu-corbasi | Tavuk suyu çorbası (pirinçli) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-tavuklu-bakliyat-salata | Tavuklu bakliyat salatası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tavuklu-nohut | Tavuklu nohut | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-tavuklu-pilav | Tavuklu pilav | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tavuklu-sandvic | Tavuklu sandviç (mayonezsiz) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-tavuklu-turlu | Tavuklu türlü | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-terbiyeli-corba | Terbiyeli çorba (yoğurt-un-yumurta) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-ton-balikli-salata | Ton balıklı salata, az yağlı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tulumlu-salata | Peynirli yeşil salata (feta referansı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-tuna-meze | Yoğurtlu ton balığı mezesi | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-turulu | Türlü | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-un-helvasi | Un helvası (referans) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-urfa | Urfa kebap (et kısmı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yaprak-sarma | Yaprak sarma (zeytinyağlı) | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yayla | Yayla çorbası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yesil-mercimek-corbasi | Yeşil mercimek çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yesil-mercimek-salata | Yeşil mercimek salatası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yesil-mercimekli-bulgur | Yeşil mercimekli bulgur pilavı | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yesil-salata | Yeşil salata (yağsız) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yogurtlu-bakla | Yoğurtlu bakla | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yogurtlu-brokoli | Yoğurtlu brokoli | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yogurtlu-bugday-corbasi | Yoğurtlu buğday çorbası (bulgur referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yogurtlu-havuc | Yoğurtlu havuç salatası (mayonezsiz) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yogurtlu-ispanak | Yoğurtlu ıspanak | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yogurtlu-kabak | Yoğurtlu kabak | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yogurtlu-karnabahar | Yoğurtlu karnabahar | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yogurtlu-kofte-corbasi | Yoğurtlu köfte çorbası | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yogurtlu-makarna | Yoğurtlu makarna | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yogurtlu-mantar | Yoğurtlu mantar | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yogurtlu-nohut-corbasi | Yoğurtlu nohut çorbası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yogurtlu-pancar | Yoğurtlu pancar salatası | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-yogurtlu-patlican | Yoğurtlu patlıcan | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yogurtlu-pazi | Yoğurtlu pazı | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yogurtlu-semizotu | Yoğurtlu semizotu | retained_with_review_metadata | fiber_unknown_not_zero, modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yogurtlu-ton-eriste | Yoğurtlu ton balıklı erişte | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-yulaf-bal-kurabiye | Yulaflı ballı kurabiye | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-yumurtali-ekmek | Yumurtalı ekmek | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-zeytinyagli-bakla | Zeytinyağlı bakla (kuru bakla referansı) | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-zeytinyagli-ekmek | Zeytinyağlı ekmek | updated | modeled_recipe_not_measured, preparation_or_ingredient_proxy
+{"unit": {"before": "Piece", "after": "g"}, "gramsPerUnit": {"before": 50, "after": 1}, "defaultQuantity": {"before": 1, "after": 100}}
+zindivo-recipe-zeytinyagli-enginar | Zeytinyağlı enginar | added | modeled_recipe_not_measured, serving_weight_estimated
+zindivo-recipe-zeytinyagli-fasulye | Zeytinyağlı taze fasulye | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-zeytinyagli-kereviz | Zeytinyağlı kereviz | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-recipe-zeytinyagli-pirasa | Zeytinyağlı pırasa | retained_with_review_metadata | modeled_recipe_not_measured, preparation_or_ingredient_proxy, serving_weight_estimated
+zindivo-usda-167575 | Dondurma (vanilyalı) | retained_with_review_metadata | source record
+zindivo-usda-167587 | Çikolata (sütlü) | retained_with_review_metadata | source record
+zindivo-usda-167747 | Limon suyu | retained_with_review_metadata | source record
+zindivo-usda-167762 | Çilek | retained_with_review_metadata | source record
+zindivo-usda-167765 | Karpuz | retained_with_review_metadata | source record
+zindivo-usda-168153 | Kivi (yeşil) | retained_with_review_metadata | source record
+zindivo-usda-168165 | Kuru üzüm (koyu renk, çekirdeksiz) | retained_with_review_metadata | source record
+zindivo-usda-168386 | Enginar (haşlanmış, yağsız) | retained_with_review_metadata | source record
+zindivo-usda-168407 | Tere (çiğ) | retained_with_review_metadata | source record
+zindivo-usda-168409 | Salatalık | retained_with_review_metadata | source record
+zindivo-usda-168463 | Ispanak (haşlanmış) | retained_with_review_metadata | source record
+zindivo-usda-168556 | Ketçap (genel referans) | retained_with_review_metadata | source record
+zindivo-usda-168558 | Salatalık turşusu (dereotlu referans) | retained_with_review_metadata | source record
+zindivo-usda-168597 | Kaju ezmesi (tuzlu) | updated | source record
+{"name": {"before": "Fıstık ezmesi", "after": "Kaju ezmesi (tuzlu)"}}
+zindivo-usda-168604 | Tahin | retained_with_review_metadata | source record
+zindivo-usda-168878 | Pirinç, sade haşlanmış | updated | source record
+{"category": {"before": "main", "after": "sides"}}
+zindivo-usda-168917 | Kinoa (pişmiş) | retained_with_review_metadata | source record
+zindivo-usda-169092 | Kavun | retained_with_review_metadata | source record
+zindivo-usda-169094 | Siyah zeytin, konserve | retained_with_review_metadata | source record
+zindivo-usda-169096 | Yeşil zeytin | retained_with_review_metadata | source record
+zindivo-usda-169097 | Portakal | retained_with_review_metadata | source record
+zindivo-usda-169105 | Mandalina | retained_with_review_metadata | source record
+zindivo-usda-169118 | Armut (çiğ) | retained_with_review_metadata | source record
+zindivo-usda-169124 | Ananas (çiğ) | retained_with_review_metadata | source record
+zindivo-usda-169134 | Nar | retained_with_review_metadata | source record
+zindivo-usda-169141 | Taze fasulye (haşlanmış) | retained_with_review_metadata | source record
+zindivo-usda-169146 | Pancar (haşlanmış) | retained_with_review_metadata | source record
+zindivo-usda-169229 | Patlıcan, tuzsuz haşlanmış | updated | source record
+{"name": {"before": "Köz patlıcan (yağsız referans)", "after": "Patlıcan, tuzsuz haşlanmış"}}
+zindivo-usda-169249 | Marul | retained_with_review_metadata | source record
+zindivo-usda-169252 | Mantar (haşlanmış) | retained_with_review_metadata | source record
+zindivo-usda-169260 | Bamya (çiğ) | retained_with_review_metadata | source record
+zindivo-usda-169274 | Semizotu | retained_with_review_metadata | fiber_unknown_not_zero
+zindivo-usda-169276 | Turp (çiğ) | retained_with_review_metadata | source record
+zindivo-usda-169387 | Roka (çiğ) | retained_with_review_metadata | source record
+zindivo-usda-169414 | Keten tohumu | retained_with_review_metadata | source record
+zindivo-usda-169640 | Bal | retained_with_review_metadata | source record
+zindivo-usda-169641 | Reçel, genel referans | retained_with_review_metadata | source record
+zindivo-usda-169655 | Toz şeker | retained_with_review_metadata | source record
+zindivo-usda-169677 | Patates cipsi, sade tuzlu | updated | source record
+{"category": {"before": "main", "after": "other"}}
+zindivo-usda-169705 | Yulaf ezmesi | retained_with_review_metadata | source record
+zindivo-usda-169737 | Haşlanmış makarna | updated | source record
+{"category": {"before": "main", "after": "sides"}}
+zindivo-usda-169910 | Mango | retained_with_review_metadata | source record
+zindivo-usda-169928 | Şeftali (çiğ) | retained_with_review_metadata | source record
+zindivo-usda-169949 | Erik (çiğ) | retained_with_review_metadata | source record
+zindivo-usda-169967 | Brokoli, haşlanmış | retained_with_review_metadata | source record
+zindivo-usda-169975 | Lahana | retained_with_review_metadata | source record
+zindivo-usda-169999 | Haşlanmış mısır | updated | source record
+{"category": {"before": "main", "after": "sides"}}
+zindivo-usda-170000 | Soğan | retained_with_review_metadata | source record
+zindivo-usda-170154 | Ay çekirdeği içi (tuzsuz, kavrulmuş) | retained_with_review_metadata | source record
+zindivo-usda-170162 | Kaju, çiğ | retained_with_review_metadata | source record
+zindivo-usda-170184 | Antep fıstığı | retained_with_review_metadata | source record
+zindivo-usda-170187 | Ceviz içi | retained_with_review_metadata | source record
+zindivo-usda-170237 | Dana bonfile, ızgara | retained_with_review_metadata | source record
+zindivo-usda-170246 | Patlamış mısır (yağsız, tuzsuz) | retained_with_review_metadata | source record
+zindivo-usda-170250 | Pirinç patlağı (esmer pirinç, tuzsuz) | retained_with_review_metadata | source record
+zindivo-usda-170273 | Bitter çikolata (%70–85) | retained_with_review_metadata | source record
+zindivo-usda-170287 | Bulgur, sade haşlanmış | updated | source record
+{"category": {"before": "main", "after": "sides"}}
+zindivo-usda-170393 | Havuç | retained_with_review_metadata | source record
+zindivo-usda-170397 | Karnabahar, haşlanmış | retained_with_review_metadata | source record
+zindivo-usda-170416 | Maydanoz | retained_with_review_metadata | source record
+zindivo-usda-170420 | Bezelye (haşlanmış) | retained_with_review_metadata | source record
+zindivo-usda-170427 | Yeşil biber | retained_with_review_metadata | source record
+zindivo-usda-170440 | Patates, kabuksuz haşlanmış | updated | source record
+{"category": {"before": "main", "after": "sides"}}
+zindivo-usda-170457 | Domates | retained_with_review_metadata | source record
+zindivo-usda-170554 | Chia tohumu (kuru) | retained_with_review_metadata | source record
+zindivo-usda-170556 | Kabak çekirdeği içi, kuru | retained_with_review_metadata | source record
+zindivo-usda-170567 | Badem, çiğ | retained_with_review_metadata | source record
+zindivo-usda-170581 | Fındık | retained_with_review_metadata | source record
+zindivo-usda-170604 | Kuru dana eti | retained_with_review_metadata | source record
+zindivo-usda-170686 | Karabuğday (kavrulmuş, pişmiş) | retained_with_review_metadata | source record
+zindivo-usda-170845 | Kaşar tipi peynir (mozzarella referansı) | updated | substitute_reference_not_exact_product
+{"method": {"before": "reference_food", "after": "reference_proxy"}}
+zindivo-usda-170851 | Lor peyniri (ricotta referansı) | updated | substitute_reference_not_exact_product
+{"method": {"before": "reference_food", "after": "reference_proxy"}}
+zindivo-usda-170899 | Cheddar peyniri | retained_with_review_metadata | source record
+zindivo-usda-171009 | Mayonez (standart, light değil) | retained_with_review_metadata | source record
+zindivo-usda-171284 | Yoğurt | retained_with_review_metadata | source record
+zindivo-usda-171304 | Süzme yoğurt | retained_with_review_metadata | source record
+zindivo-usda-171413 | Zeytinyağı | retained_with_review_metadata | source record
+zindivo-usda-171450 | Tavuk, derili, fırında | retained_with_review_metadata | source record
+zindivo-usda-171451 | Tavuk, derisiz, haşlanmış | retained_with_review_metadata | source record
+zindivo-usda-171477 | Tavuk göğsü, derisiz, fırında | retained_with_review_metadata | source record
+zindivo-usda-171646 | Granola (ev yapımı referans) | retained_with_review_metadata | source record
+zindivo-usda-171688 | Elma, kabuklu | retained_with_review_metadata | source record
+zindivo-usda-171697 | Kayısı (taze) | retained_with_review_metadata | source record
+zindivo-usda-171705 | Avokado | retained_with_review_metadata | source record
+zindivo-usda-171726 | Hurma, Deglet Noor | retained_with_review_metadata | source record
+zindivo-usda-171971 | Karides (haşlanmış) | retained_with_review_metadata | source record
+zindivo-usda-171982 | Kalamar (kızartılmış) | retained_with_review_metadata | source record
+zindivo-usda-172187 | Yumurta, çırpılmış, pişmiş | retained_with_review_metadata | source record
+zindivo-usda-172233 | Dereotu | retained_with_review_metadata | source record
+zindivo-usda-172234 | Hardal (sarı, hazırlanmış) | retained_with_review_metadata | source record
+zindivo-usda-172388 | Tavuk but, derisiz, fırında | retained_with_review_metadata | source record
+zindivo-usda-172421 | Mercimek, tuzsuz haşlanmış | retained_with_review_metadata | source record
+zindivo-usda-172430 | Yer fıstığı | retained_with_review_metadata | source record
+zindivo-usda-172492 | Kuzu pirzola (yağsız loin referansı) | updated | substitute_reference_not_exact_product
+{"method": {"before": "reference_food", "after": "reference_proxy"}}
+zindivo-usda-172510 | Kuzu şiş, yağsız et, ızgara | retained_with_review_metadata | source record
+zindivo-usda-172675 | Ekşi maya tipi ekmek (USDA French bread referansı) | updated | substitute_reference_not_exact_product
+{"method": {"before": "reference_food", "after": "reference_proxy"}}
+zindivo-usda-172676 | Yulaf kepekli ekmek | retained_with_review_metadata | source record
+zindivo-usda-172684 | Çavdar ekmeği | retained_with_review_metadata | source record
+zindivo-usda-172688 | Tam buğday ekmeği | retained_with_review_metadata | source record
+zindivo-usda-172796 | Hamburger / sandviç ekmeği (sade) | retained_with_review_metadata | source record
+zindivo-usda-173321 | Tavuk tender, pane kızarmış | retained_with_review_metadata | source record
+zindivo-usda-173410 | Tereyağı, tuzlu | retained_with_review_metadata | source record
+zindivo-usda-173420 | Beyaz peynir (feta referansı) | updated | substitute_reference_not_exact_product
+{"method": {"before": "reference_food", "after": "reference_proxy"}}
+zindivo-usda-173424 | Haşlanmış yumurta | retained_with_review_metadata | source record
+zindivo-usda-173469 | Sirke | retained_with_review_metadata | source record
+zindivo-usda-173630 | Tavuk kanat (fırında, derili) | retained_with_review_metadata | source record
+zindivo-usda-173687 | Somon, füme | retained_with_review_metadata | source record
+zindivo-usda-173694 | Levrek, pişmiş, karışık türler | retained_with_review_metadata | source record
+zindivo-usda-173709 | Ton balığı, suda konserve, süzülmüş | retained_with_review_metadata | source record
+zindivo-usda-173753 | Bakla (haşlanmış) | retained_with_review_metadata | source record
+zindivo-usda-173757 | Nohut, tuzsuz haşlanmış | retained_with_review_metadata | source record
+zindivo-usda-173759 | Börülce (haşlanmış) | retained_with_review_metadata | source record
+zindivo-usda-173941 | Kuru kayısı (kükürtlü, şeker eklenmemiş) | retained_with_review_metadata | source record
+zindivo-usda-173944 | Muz | retained_with_review_metadata | source record
+zindivo-usda-174034 | Dana kıyma, %15 yağ, pişmiş | retained_with_review_metadata | source record
+zindivo-usda-174516 | Hindi göğsü, derisiz, fırında | retained_with_review_metadata | source record
+zindivo-usda-174665 | Kuru incir | retained_with_review_metadata | source record
+zindivo-usda-174683 | Üzüm | retained_with_review_metadata | source record
+zindivo-usda-174915 | Lavaş (USDA pita referansı) | updated | substitute_reference_not_exact_product
+{"method": {"before": "reference_food", "after": "reference_proxy"}}
+zindivo-usda-174924 | Beyaz ekmek | retained_with_review_metadata | source record
+zindivo-usda-174925 | Beyaz ekmek (kızarmış) | retained_with_review_metadata | source record
+zindivo-usda-175161 | Mezgit, pişmiş, karışık türler | retained_with_review_metadata | source record
+zindivo-usda-175168 | Somon, Atlantik çiftlik, pişmiş | retained_with_review_metadata | source record
+zindivo-userref-f6e937dd5451d2cc3d4f | Altınbaşak Light | retained_with_review_metadata | not_independently_verified

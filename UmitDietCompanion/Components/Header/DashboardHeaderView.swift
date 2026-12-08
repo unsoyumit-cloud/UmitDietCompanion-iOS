@@ -7,32 +7,33 @@ import SwiftUI
 
 struct DashboardHeaderView: View {
 
+    @ScaledMetric(relativeTo: .largeTitle) private var wordmarkWidth: CGFloat = 180
+    @ScaledMetric(relativeTo: .largeTitle) private var wordmarkHeight: CGFloat = 42
+
     let greeting: String
-    let todayString: String
 
     let onTitleTapped: (() -> Void)?
 
     init(
         greeting: String,
-        todayString: String,
         onTitleTapped: (() -> Void)? = nil
     ) {
         self.greeting = greeting
-        self.todayString = todayString
         self.onTitleTapped = onTitleTapped
     }
 
     var body: some View {
 
-        VStack(spacing: 4) {
+        VStack(spacing: 8) {
 
-            Text(greeting)
-                .font(.title2)
-                .foregroundStyle(.secondary)
-
-            Text("Ümit Diet Companion")
-                .font(.largeTitle)
-                .bold()
+            Image("ZindivoWordmark")
+                .resizable()
+                .brightness(0.06)
+                .scaledToFill()
+                .frame(width: wordmarkWidth, height: wordmarkHeight)
+                .clipped()
+                .accessibilityLabel("Zindivo")
+                .accessibilityAddTraits(.isHeader)
                 .contentShape(Rectangle())
                 .onTapGesture {
 
@@ -40,8 +41,10 @@ struct DashboardHeaderView: View {
 
                 }
 
-            Text(todayString)
+            Text(greeting)
+                .font(.title3)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
 
         }
 

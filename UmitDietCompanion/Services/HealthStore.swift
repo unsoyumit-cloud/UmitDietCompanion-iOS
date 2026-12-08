@@ -50,7 +50,7 @@ final class HealthStore {
 
         let savedWater =
 
-            PersistenceService.loadWater()
+            L2IntakeEngine().todayWater()
 
         if savedWater > 0 {
 
@@ -97,157 +97,24 @@ final class HealthStore {
             )
 
         } else {
-
-            var initialProfile =
-
-                UserProfile(
-
-                    name:
-
-                        "Ümit",
-
-                    birthDate:
-
-                        Calendar.current.date(
-
-                            from:
-
-                                DateComponents(
-
-                                    year: 1983,
-
-                                    month: 3,
-
-                                    day: 7
-
-                                )
-
-                        )!,
-
-                    gender:
-
-                        .male,
-
-                    height:
-
-                        178,
-
-                    startWeight:
-
-                        89,
-
-                    targetWeight:
-
-                        75,
-
-                    activityLevel:
-
-                        .moderate,
-
-                    eatingStyle:
-
-                        .standard,
-
-                    calorieGoal:
-
-                        energyTarget,
-
-                    waterGoal:
-
-                        2500,
-
-                    stepGoal:
-
-                        stepsTarget,
-
-                    sleepGoal:
-
-                        sleepTarget
-
-                )
-
-            initialProfile.coaching =
-
-                CoachingProfile(
-
-                    coachPersonality:
-
-                        .balanced,
-
-                    opportunityCoachingEnabled:
-
-                        true,
-
-                    allowHabitLearning:
-
-                        true
-
-                )
-
-            let initialProfileVersionID =
-
-                UUID()
-
-            let initialProfileHistory =
-
-                UserProfileHistory(
-
-                    id:
-
-                        initialProfileVersionID,
-
-                    validFrom:
-
-                        Date(),
-
-                    validTo:
-
-                        nil,
-
-                    profile:
-
-                        initialProfile
-
-                )
-
-            self.profile =
-
-                initialProfile
-
-            self.currentProfileVersionID =
-
-                initialProfileVersionID
-
-            self.profileHistory =
-
-                [
-
-                    initialProfileHistory
-
-                ]
-
-            PersistenceService
-
-                .saveProfileHistory(
-
-                    initialProfileHistory
-
-                )
-
-            print(
-
-                "👤 Initial profile version created:"
-
+            // This transient value cannot create a user profile or start setup.
+            // The first-run gate persists only information explicitly entered by the user.
+            self.profile = UserProfile(
+                name: "", birthDate: Date(), gender: .male,
+                height: 0, startWeight: 0, targetWeight: 0,
+                activityLevel: .sedentary, eatingStyle: .standard,
+                calorieGoal: 0, waterGoal: 0, stepGoal: 0, sleepGoal: 0
             )
-
-            print(
-
-                initialProfileVersionID
-
-            )
-
+            self.currentProfileVersionID = UUID()
+            self.profileHistory = []
         }
+    }
 
+    func acceptInitialProfile(_ history: UserProfileHistory) {
+        profile = history.profile
+        currentProfileVersionID = history.id
+        profileHistory = [history]
+        weight = history.profile.startWeight
     }
 
     /// Explicit historical L1 import. Call manually during development or from
@@ -306,6 +173,9 @@ final class HealthStore {
         print("Raw route points returned: \(result.routePoints.count)")
         print("Fetched at: \(result.fetchedAt)")
     }
+
+    var bodyBatteryLevel: Int? = PreferredHealthDevice.current == .appleWatch
+        ? nil : L2BodyBatteryEngine().level(for: Date())
 
     // MARK: - Current Values
 
@@ -494,21 +364,10 @@ final class HealthStore {
 
     }
 
-    let stepsTarget:
-
-        Int = 10_000
-
-    let energyTarget:
-
-        Int = 2_500
-
-    let sleepTarget:
-
-        Double = 8.0
-
-    let weightTarget:
-
-        Double = 75.0
+    var stepsTarget: Int { profile.stepGoal }
+    var energyTarget: Int { profile.calorieGoal }
+    var sleepTarget: Double { profile.sleepGoal }
+    var weightTarget: Double { profile.targetWeight }
 
     // MARK: - Profile Update
 
@@ -517,6 +376,8 @@ final class HealthStore {
         _ newProfile: UserProfile
 
     ) {
+        defer { ReminderService.mealsChanged() }
+
 
         let now =
 
@@ -658,15 +519,12 @@ final class HealthStore {
 
                 0,
 
-                waterAmount + amount
+                PersistenceService.loadWater() + amount
 
             )
 
-        PersistenceService.saveWater(
-
-            waterAmount
-
-        )
+        PersistenceService.saveWater(waterAmount)
+        waterAmount = L2IntakeEngine().todayWater()
 
     }
 
@@ -674,7 +532,8 @@ final class HealthStore {
 
     @MainActor
 
-    func refresh() async {
+    func refresh(includeGarminDailySummary: Bool = false) async {
+        guard AccountService.shared.canUseLocalData, !profileHistory.isEmpty else { return }
 
         // Keep HealthKit's merged snapshot for Automatic mode. An explicitly
         // selected watch is published only after its L2 readback is ready.
@@ -686,23 +545,28 @@ final class HealthStore {
 
         print("""
 
-        🧪 [HEALTHSTORE \\(diagnosticID)] REFRESH ENTER
+        🧪 [HEALTHSTORE \(diagnosticID)] REFRESH ENTER
 
-        cancelled=\\(Task.isCancelled)
+        cancelled=\(Task.isCancelled)
 
-        time=\\(diagnosticStart)
+        time=\(diagnosticStart)
 
         """)
 
         waterAmount =
 
-            PersistenceService.loadWater()
+            L2IntakeEngine().todayWater()
 
         // Run Garmin NightMetrics independently of this refresh task. SwiftUI may
 
         // cancel/restart a .task while another refresh is running; a structured
 
         // async-let would then cancel the URLSession request and lose SpO₂/respiration.
+
+        async let garminDailySummary: Void = refreshGarminDailySummary(
+            enabled: includeGarminDailySummary || activityDevice == .garminWatch,
+            date: diagnosticStart
+        )
 
         let garminNightMetricsTask = Task {
 
@@ -1178,7 +1042,7 @@ final class HealthStore {
 
                     hrvSource = "Garmin Connect"
 
-                    print("🌙 NightMetrics HRV source: Garmin Connect (\\(value) ms)")
+                    print("🌙 NightMetrics HRV source: Garmin Connect (\(value) ms)")
 
                 }
 
@@ -1190,7 +1054,7 @@ final class HealthStore {
 
                     nightAverageHeartRateSource = "Garmin Connect"
 
-                    print("🌙 NightMetrics night-average heart rate source: Garmin Connect (\\(value) bpm)")
+                    print("🌙 NightMetrics night-average heart rate source: Garmin Connect (\(value) bpm)")
 
                 }
 
@@ -1202,7 +1066,7 @@ final class HealthStore {
 
                     spo2Source = "Garmin Connect"
 
-                    print("🌙 NightMetrics SpO₂ source: Garmin Connect (\\(value)%)")
+                    print("🌙 NightMetrics SpO₂ source: Garmin Connect (\(value)%)")
 
                 }
 
@@ -1214,67 +1078,32 @@ final class HealthStore {
 
                     respiratoryRateSource = "Garmin Connect"
 
-                    print("🌙 NightMetrics respiratory-rate source: Garmin Connect (\\(value)/min)")
+                    print("🌙 NightMetrics respiratory-rate source: Garmin Connect (\(value)/min)")
 
                 }
 
             }
 
-            // Collect raw sleep samples into L1 during normal refresh.
-
-            // The 48-hour window captures the overnight session spanning midnight;
-
-            // historical nights remain available from the explicit history backfill.
-
-            let rawSleepEndDate = Date()
-
-            let rawSleepStartDate = rawSleepEndDate.addingTimeInterval(-48 * 60 * 60)
-
-            do {
-
-                let rawSleepSamples = try await appleHealthProvider.fetchSleepRawSamples(
-
-                    from: rawSleepStartDate,
-
-                    to: rawSleepEndDate
-
-                )
-
-                l1Repository.saveAppleHealth(
-
-                    samples: rawSleepSamples,
-
-                    workouts: [],
-
-                    routePoints: []
-
-                )
-
-                let persistedSleepSamples = l1Repository
-
-                    .loadAppleHealthSamples(from: rawSleepStartDate, to: rawSleepEndDate)
-
-                    .filter { $0.metricType == "HKCategoryTypeIdentifierSleepAnalysis" }
-
-                let fetchedSleepIDs = Set(rawSleepSamples.map { $0.id })
-
-                let persistedSleepIDs = Set(persistedSleepSamples.map { $0.id })
-
-                let missingSleepIDs = fetchedSleepIDs.subtracting(persistedSleepIDs)
-
-                print("🌙 L1 sleep persistence: fetched=\\(rawSleepSamples.count), readBack=\\(persistedSleepSamples.count), missingFetchedIDs=\\(missingSleepIDs.count)")
-
-            } catch {
-
-                // L2 can still process previously persisted data if this query fails.
-
-                print("⚠️ L1 raw sleep collection failed: \\(error)")
-
+            // Read the explicit HealthKit additions/deletions before calculating L2.
+            // A failed query leaves the local checkpoint available for retry.
+            if let state = l1Repository.loadSleepSyncState() {
+                do {
+                    let changes = try await appleHealthProvider.fetchSleepChanges(
+                        anchor: state.anchor,
+                        initialImportStart: Date().addingTimeInterval(-30 * 86_400)
+                    )
+                    try Task.checkCancellation()
+                    let committed = l1Repository.applySleepChanges(
+                        samples: changes.samples, deletedIDs: changes.deletedIDs,
+                        expectedAnchor: state.anchor, nextAnchor: changes.nextAnchor
+                    )
+                    print("🌙 L1 sleep changes: added=\(changes.samples.count), deleted=\(changes.deletedIDs.count), committed=\(committed)")
+                } catch {
+                    print("⚠️ L1 sleep change query failed: \(error)")
+                }
             }
-
-            // L2 sleep calculation reads only persisted L1 records and runs after
-
-            // current samples have been saved.
+            await garminDailySummary
+            let sleepSync = l1Repository.loadSleepSyncState()
 
             let l2EndDate = Date()
 
@@ -1318,18 +1147,29 @@ final class HealthStore {
                 value: -3,
                 to: l2EndDate
             ) ?? l2StartDate
-            let sleepStartDate = existingSleepRecords.isEmpty
+            // Repair previously persisted duplicate/flattened-DTO results once,
+            // using local L1 only. Subsequent refreshes keep the recent window.
+            let sleepRepairKey = "l2SleepDuplicateAndDTORepair.v1.completed"
+            let needsSleepRepair = !UserDefaults.standard.bool(forKey: sleepRepairKey)
+            let normalSleepStart = existingSleepRecords.isEmpty || needsSleepRepair
                 ? l2StartDate
                 : max(l2StartDate, recentSleepStart)
+            let sleepStartDate = min(normalSleepStart, sleepSync?.dirtyFrom ?? normalSleepStart)
             let sleepRequest = L2ProcessingRequest(
                 startDate: sleepStartDate,
                 endDate: l2EndDate,
                 garminDataType: "",
-                garminStartDate: l2DateFormatter.string(from: sleepStartDate),
+                garminStartDate: l2DateFormatter.string(from: min(l2StartDate, sleepStartDate)),
                 garminEndDate: l2DateFormatter.string(from: l2EndDate)
             )
 
-            _ = L2Engine().processSleep(for: sleepRequest)
+            let sleepResults = L2Engine().processSleepBatch(
+                for: sleepRequest, garminHistoryStart: l2StartDate
+            )
+            if needsSleepRepair, let sleepResults, !sleepResults.isEmpty {
+                UserDefaults.standard.set(true, forKey: sleepRepairKey)
+                print("✅ L2 sleep repair completed from persisted L1 (28-day window; no historical network fetch).")
+            }
 
             // 2. Diğer desteklenen günlük metrikleri L1'den okuyup L2'ye yaz.
 
@@ -1353,17 +1193,25 @@ final class HealthStore {
             let existingNightMetrics = L2Repository()
                 .load(from: l2StartDate, to: l2EndDate)
                 .contains { $0.calculationVersion == L2NightMetricsEngine.calculationVersion }
-            let nightStartDate = existingNightMetrics
-                ? sleepStartDate
-                : l2StartDate
-            _ = L2NightMetricsEngine().process(
-                from: nightStartDate,
+            let normalNightStart = existingNightMetrics ? sleepStartDate : min(l2StartDate, sleepStartDate)
+            let nightContextStart = sleepSync?.dirtyFrom.flatMap {
+                Calendar.current.date(byAdding: .day, value: -2, to: Calendar.current.startOfDay(for: $0))
+            }
+            let nightResults = L2NightMetricsEngine().processBatch(
+                from: min(normalNightStart, nightContextStart ?? normalNightStart),
                 to: l2EndDate
             )
+            if sleepResults != nil, nightResults != nil,
+               sleepSync?.dirtyFrom != nil, let anchor = sleepSync?.anchor {
+                l1Repository.completeSleepRebuild(anchor: anchor)
+            }
 
             // Compatibility facade: publish the persisted L2 nightly summaries
             // to existing cards while their screen migration proceeds.
             let nightReadback = L2Repository()
+            // Use one date for sleep and all four vitals, even across midnight.
+            let summaryDate = l2EndDate
+            print("🌙 L2 readback requested day: \(l2DateFormatter.string(from: summaryDate))")
             nightAverageHeartRate = 0
             hasNightAverageHeartRateData = false
             nightAverageHeartRateSource = "No Data"
@@ -1376,25 +1224,25 @@ final class HealthStore {
             respiratoryRate = 0
             hasRespiratoryRateData = false
             respiratoryRateSource = "No Data"
-            if let summary = nightReadback.loadNightMetricSummary(metricKey: "heartRate", for: Date()),
+            if let summary = nightReadback.loadNightMetricSummary(metricKey: "heartRate", for: summaryDate),
                let value = summary.average {
                 nightAverageHeartRate = value
                 hasNightAverageHeartRateData = true
                 nightAverageHeartRateSource = summary.source == "GarminConnect" ? "Garmin Connect" : "Apple Health"
             }
-            if let summary = nightReadback.loadNightMetricSummary(metricKey: "hrv", for: Date()),
+            if let summary = nightReadback.loadNightMetricSummary(metricKey: "hrv", for: summaryDate),
                let value = summary.average {
                 hrv = value
                 hasHRVData = true
                 hrvSource = summary.source == "GarminConnect" ? "Garmin Connect" : "Apple Health"
             }
-            if let summary = nightReadback.loadNightMetricSummary(metricKey: "spo2", for: Date()),
+            if let summary = nightReadback.loadNightMetricSummary(metricKey: "spo2", for: summaryDate),
                let value = summary.average {
                 spo2 = value
                 hasSpO2Data = true
                 spo2Source = summary.source == "GarminConnect" ? "Garmin Connect" : "Apple Health"
             }
-            if let summary = nightReadback.loadNightMetricSummary(metricKey: "respiratoryRate", for: Date()),
+            if let summary = nightReadback.loadNightMetricSummary(metricKey: "respiratoryRate", for: summaryDate),
                let value = summary.average {
                 respiratoryRate = value
                 hasRespiratoryRateData = true
@@ -1411,7 +1259,7 @@ final class HealthStore {
 
             // provider-derived sleep values if the persisted summary is unavailable.
 
-            if let l2Sleep = L2Repository().loadSleepSummary(for: Date()),
+            if let l2Sleep = L2Repository().loadSleepSummary(for: summaryDate),
 
                l2Sleep.hasData {
 
@@ -1795,11 +1643,11 @@ final class HealthStore {
 
         print("""
 
-        🧪 [HEALTHSTORE \\(diagnosticID)] REFRESH EXIT
+        🧪 [HEALTHSTORE \(diagnosticID)] REFRESH EXIT
 
-        cancelled=\\(Task.isCancelled)
+        cancelled=\(Task.isCancelled)
 
-        elapsed=\\(String(format: "%.2f", Date().timeIntervalSince(diagnosticStart)))s
+        elapsed=\(String(format: "%.2f", Date().timeIntervalSince(diagnosticStart)))s
 
         """)
 
@@ -1807,15 +1655,17 @@ final class HealthStore {
 
     // MARK: - Daily Metrics
 
-    var dailyMetrics:
+    var dailyMetrics: DailyHealthMetrics {
+        dailyMetrics(for: Date())
+    }
 
-        DailyHealthMetrics {
+    private func dailyMetrics(for date: Date) -> DailyHealthMetrics {
 
         DailyHealthMetrics(
 
             date:
 
-                Date(),
+                date,
 
             // MARK: Activity & Nutrition
 
@@ -1833,7 +1683,7 @@ final class HealthStore {
 
             calorieIntake:
 
-                PersistenceService.loadTodayNutritionCalories(),
+                calorieIntake(for: date),
 
             activeCaloriesBurned:
 
@@ -1943,104 +1793,86 @@ final class HealthStore {
 
     }
 
+    // MARK: - Daily Score
+
+    var dailyScores: L2HealthScores {
+        dailyScores(for: Date())
+    }
+
+    private func dailyScores(for date: Date) -> L2HealthScores {
+        let water = HealthScoreCalculator.liquidScore(current: waterAmount, target: waterTarget)
+        let activity = HealthScoreCalculator.activitiesScore(currentSteps: steps, targetSteps: stepsTarget)
+        let sleep = sleepScore(for: date).score
+        return L2HealthScoreEngine().resolve(for: date, water: water, activity: activity, sleep: sleep)
+    }
+
+    var sleepScoreSummary: L2SleepScoreSummary {
+        // Reading the published values keeps the score presentation observing refreshes.
+        _ = sleepHours
+        _ = hrv
+        _ = nightAverageHeartRate
+        return sleepScore(for: Date())
+    }
+
+    private func sleepScore(for date: Date) -> L2SleepScoreSummary {
+        L2SleepScoreEngine().resolve(for: date)
+    }
+
+    var dailyEnergyBalance: L2EnergyBalance {
+        _ = MealLogState.shared.revision
+        let date = Date()
+        return energyBalance(
+            for: date,
+            intake: calorieIntake(for: date),
+            active: activeEnergy,
+            resting: restingEnergy
+        )
+    }
+
+    private func calorieIntake(for date: Date) -> Int {
+        Int(L2IntakeEngine().nutrition(for: date).calories)
+    }
+
+    private func energyBalance(for date: Date, intake: Int, active: Int, resting: Int) -> L2EnergyBalance {
+        L2EnergyBalanceEngine().resolve(for: date, intake: intake, active: active, resting: resting)
+    }
+
     // MARK: - Daily Snapshot
 
-    var dailySnapshot:
-
-        DailyHealthSnapshot {
-
-        DailyHealthSnapshot(
-
-            date:
-
-                Date(),
-
-            profile:
-
-                profile,
-
-            profileVersionID:
-
-                currentProfileVersionID,
-
-            metrics:
-
-                dailyMetrics,
-
-            healthScore:
-
-                HealthScoreCalculator.totalScore(
-
-                    liquidScore:
-
-                        HealthScoreCalculator.liquidScore(
-
-                            current:
-
-                                waterAmount,
-
-                            target:
-
-                                waterTarget
-
-                        ),
-
-                    activitiesScore:
-
-                        HealthScoreCalculator.activitiesScore(
-
-                            currentSteps:
-
-                                steps,
-
-                            targetSteps:
-
-                                stepsTarget
-
-                        ),
-
-                    sleepScore:
-
-                        HealthScoreCalculator.sleepScore(
-
-                            sleepHours:
-
-                                sleepHours,
-
-                            primeSleepHours:
-
-                                primeSleepHours,
-
-                            hasHRVData:
-
-                                hasHRVData,
-
-                            hrv:
-
-                                hrv,
-
-                            hasSpO2Data:
-
-                                hasSpO2Data,
-
-                            spo2:
-
-                                spo2,
-
-                            hasRespiratoryRateData:
-
-                                hasRespiratoryRateData,
-
-                            respiratoryRate:
-
-                                respiratoryRate
-
-                        )
-
-                )
-
+    var dailySnapshot: DailyHealthSnapshot {
+        let date = Date()
+        let metrics = dailyMetrics(for: date)
+        return DailyHealthSnapshot(
+            date: date,
+            profile: profile,
+            profileVersionID: currentProfileVersionID,
+            metrics: metrics,
+            energyBalance: energyBalance(
+                for: date, intake: metrics.calorieIntake,
+                active: metrics.activeCaloriesBurned, resting: metrics.restingCaloriesBurned
+            ),
+            healthScore: dailyScores(for: date).total
         )
+    }
 
+    private func refreshGarminDailySummary(enabled: Bool, date: Date) async {
+        bodyBatteryLevel = PreferredHealthDevice.current == .appleWatch
+            ? nil : L2BodyBatteryEngine().level(for: date)
+        guard enabled else { return }
+        do {
+            _ = try await GarminHealthClient.shared.fetchDailySummary(date: date)
+            bodyBatteryLevel = PreferredHealthDevice.current == .appleWatch
+                ? nil : L2BodyBatteryEngine().level(for: date)
+        } catch {
+            print("⚠️ Garmin daily summary refresh failed: \(error)")
+        }
+    }
+
+    private var activityDevice: PreferredHealthDevice {
+        if !AppHealthSync.isEnabled && PreferredHealthDevice.current == .automatic {
+            return .garminWatch
+        }
+        return PreferredHealthDevice.current
     }
 
     private func applyUnambiguousL2ActivityReadback(
@@ -2048,7 +1880,7 @@ final class HealthStore {
         to endDate: Date,
         providerSnapshot: ActivitiesData?
     ) {
-        guard PreferredHealthDevice.current != .automatic else {
+        guard activityDevice != .automatic else {
             // Keep HealthKit's existing combined result until the user selects
             // a preferred wearable explicitly.
             return
@@ -2067,7 +1899,7 @@ final class HealthStore {
         }
         let selectedByDayAndMetric: [String: L2MetricRecord] = grouped.reduce(into: [:]) { result, entry in
             guard !entry.value.isEmpty else { return }
-            let preferred = PreferredHealthDevice.current
+            let preferred = activityDevice
             let matching = entry.value.filter { record in
                 switch preferred {
                 case .automatic:
@@ -2080,7 +1912,12 @@ final class HealthStore {
             }
             // An explicit device selection is strict: do not silently substitute
             // the other watch or a phone/unknown source. Never add sources.
-            guard let selected = matching.max(by: { $0.calculatedAt < $1.calculatedAt }) else { return }
+            guard let selected = matching.max(by: { lhs, rhs in
+                let lhsDirect = lhs.source == L2DailyMetricsEngine.garminDailySource
+                let rhsDirect = rhs.source == L2DailyMetricsEngine.garminDailySource
+                if lhsDirect != rhsDirect { return rhsDirect }
+                return lhs.calculatedAt < rhs.calculatedAt
+            }) else { return }
             result[entry.key] = selected
         }
         func record(_ key: String, on date: Date) -> L2MetricRecord? {
@@ -2098,7 +1935,21 @@ final class HealthStore {
         }
 
         let base = providerSnapshot ?? activitiesData
-        let updatedHistory = base.history.map { day -> DailyActivityData in
+        let today = Date()
+        var history = base.history
+        if activityDevice == .garminWatch {
+            for offset in 0..<7 {
+                guard let day = calendar.date(byAdding: .day, value: -offset, to: calendar.startOfDay(for: today)),
+                      record("activity.steps", on: day) != nil,
+                      !history.contains(where: { calendar.isDate($0.date, inSameDayAs: day) }) else { continue }
+                history.append(DailyActivityData(
+                    id: day, date: day, steps: 0, activeCalories: 0, restingCalories: 0,
+                    walkingRunningDistanceKm: 0, workoutCalories: 0, workoutCount: 0
+                ))
+            }
+            history.sort { $0.date < $1.date }
+        }
+        let updatedHistory = history.map { day -> DailyActivityData in
             DailyActivityData(
                 id: day.id,
                 date: day.date,
@@ -2110,7 +1961,6 @@ final class HealthStore {
                 workoutCount: day.workoutCount
             )
         }
-        let today = Date()
         activitiesData = ActivitiesData(
             steps: value("activity.steps", on: today).map { Int($0.rounded()) } ?? 0,
             stepsGoal: base.stepsGoal,
@@ -2135,7 +1985,7 @@ final class HealthStore {
         if let value = value("body.weight", on: today), value.isFinite {
             weight = value
         }
-        print("🧮 L2 daily readback: applied \(selectedByDayAndMetric.count) preferred-source day/metric values; preferred=\(PreferredHealthDevice.current.displayName); values are never summed across sources.")
+        print("🧮 L2 daily readback: applied \(selectedByDayAndMetric.count) preferred-source day/metric values; preferred=\(activityDevice.displayName); values are never summed across sources.")
     }
 
     private func sourceIsGarmin(_ record: L2MetricRecord) -> Bool {

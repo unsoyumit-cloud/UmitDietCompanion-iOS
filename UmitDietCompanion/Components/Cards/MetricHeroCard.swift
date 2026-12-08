@@ -36,7 +36,7 @@ struct MetricHeroCard: View {
                 spacing: 6
             ) {
 
-                Text(metric.type.title)
+                Text(L10n.text(metric.type.title))
                     .font(
                         .system(
                             size: 28,

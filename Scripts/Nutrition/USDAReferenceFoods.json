@@ -1,0 +1,1685 @@
+[
+  {
+    "fdcId": 167575,
+    "description": "Ice creams, vanilla",
+    "nutrients": {
+      "kcal": 207,
+      "protein": 3.5,
+      "carbohydrate": 23.6,
+      "fat": 11.0,
+      "fiber": 0.7
+    }
+  },
+  {
+    "fdcId": 167587,
+    "description": "Candies, milk chocolate",
+    "nutrients": {
+      "kcal": 535,
+      "protein": 7.65,
+      "carbohydrate": 59.4,
+      "fat": 29.7,
+      "fiber": 3.4
+    }
+  },
+  {
+    "fdcId": 167747,
+    "description": "Lemon juice, raw",
+    "nutrients": {
+      "kcal": 22.0,
+      "protein": 0.35,
+      "carbohydrate": 6.9,
+      "fat": 0.24,
+      "fiber": 0.3
+    }
+  },
+  {
+    "fdcId": 167762,
+    "description": "Strawberries, raw",
+    "nutrients": {
+      "kcal": 32.0,
+      "protein": 0.67,
+      "carbohydrate": 7.68,
+      "fat": 0.3,
+      "fiber": 2.0
+    }
+  },
+  {
+    "fdcId": 167765,
+    "description": "Watermelon, raw",
+    "nutrients": {
+      "kcal": 30.0,
+      "protein": 0.61,
+      "carbohydrate": 7.55,
+      "fat": 0.15,
+      "fiber": 0.4
+    }
+  },
+  {
+    "fdcId": 168153,
+    "description": "Kiwifruit, green, raw",
+    "nutrients": {
+      "kcal": 61.0,
+      "protein": 1.14,
+      "carbohydrate": 14.7,
+      "fat": 0.52,
+      "fiber": 3.0
+    }
+  },
+  {
+    "fdcId": 168165,
+    "description": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+    "nutrients": {
+      "kcal": 299,
+      "protein": 3.3,
+      "carbohydrate": 79.3,
+      "fat": 0.25,
+      "fiber": 4.5
+    }
+  },
+  {
+    "fdcId": 168386,
+    "description": "Artichokes, (globe or french), cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 53.0,
+      "protein": 2.89,
+      "carbohydrate": 12.0,
+      "fat": 0.34,
+      "fiber": 5.7
+    }
+  },
+  {
+    "fdcId": 168407,
+    "description": "Cress, garden, raw",
+    "nutrients": {
+      "kcal": 32.0,
+      "protein": 2.6,
+      "carbohydrate": 5.5,
+      "fat": 0.7,
+      "fiber": 1.1
+    }
+  },
+  {
+    "fdcId": 168409,
+    "description": "Cucumber, with peel, raw",
+    "nutrients": {
+      "kcal": 15.0,
+      "protein": 0.65,
+      "carbohydrate": 3.63,
+      "fat": 0.11,
+      "fiber": 0.5
+    }
+  },
+  {
+    "fdcId": 168426,
+    "description": "Leeks, (bulb and lower leaf-portion), cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 31.0,
+      "protein": 0.81,
+      "carbohydrate": 7.62,
+      "fat": 0.2,
+      "fiber": 1.0
+    }
+  },
+  {
+    "fdcId": 168449,
+    "description": "Pumpkin, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 20.0,
+      "protein": 0.72,
+      "carbohydrate": 4.9,
+      "fat": 0.07,
+      "fiber": 1.1
+    }
+  },
+  {
+    "fdcId": 168463,
+    "description": "Spinach, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 23.0,
+      "protein": 2.97,
+      "carbohydrate": 3.75,
+      "fat": 0.26,
+      "fiber": 2.4
+    }
+  },
+  {
+    "fdcId": 168556,
+    "description": "Catsup",
+    "nutrients": {
+      "kcal": 101,
+      "protein": 1.04,
+      "carbohydrate": 27.4,
+      "fat": 0.1,
+      "fiber": 0.3
+    }
+  },
+  {
+    "fdcId": 168558,
+    "description": "Pickles, cucumber, dill or kosher dill",
+    "nutrients": {
+      "kcal": 12.0,
+      "protein": 0.5,
+      "carbohydrate": 2.41,
+      "fat": 0.3,
+      "fiber": 1.0
+    }
+  },
+  {
+    "fdcId": 168597,
+    "description": "Nuts, cashew butter, plain, with salt added",
+    "nutrients": {
+      "kcal": 609,
+      "protein": 12.1,
+      "carbohydrate": 30.3,
+      "fat": 53.0,
+      "fiber": 3.0
+    }
+  },
+  {
+    "fdcId": 168604,
+    "description": "Seeds, sesame butter, tahini, type of kernels unspecified",
+    "nutrients": {
+      "kcal": 592,
+      "protein": 17.4,
+      "carbohydrate": 21.5,
+      "fat": 53.0,
+      "fiber": 4.7
+    }
+  },
+  {
+    "fdcId": 168626,
+    "description": "Beef, variety meats and by-products, liver, cooked, braised",
+    "nutrients": {
+      "kcal": 191,
+      "protein": 29.1,
+      "carbohydrate": 5.13,
+      "fat": 5.26,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 168667,
+    "description": "Beef, chuck, arm pot roast, separable lean and fat, trimmed to 1/8\" fat, all grades, cooked, braised",
+    "nutrients": {
+      "kcal": 302,
+      "protein": 30.1,
+      "carbohydrate": 0.0,
+      "fat": 19.2,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 168878,
+    "description": "Rice, white, long-grain, regular, enriched, cooked",
+    "nutrients": {
+      "kcal": 130,
+      "protein": 2.69,
+      "carbohydrate": 28.2,
+      "fat": 0.28,
+      "fiber": 0.4
+    }
+  },
+  {
+    "fdcId": 168893,
+    "description": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+    "nutrients": {
+      "kcal": 340,
+      "protein": 13.2,
+      "carbohydrate": 72.0,
+      "fat": 2.5,
+      "fiber": 10.7
+    }
+  },
+  {
+    "fdcId": 168894,
+    "description": "Wheat flour, white, all-purpose, enriched, bleached",
+    "nutrients": {
+      "kcal": 364,
+      "protein": 10.3,
+      "carbohydrate": 76.3,
+      "fat": 0.98,
+      "fiber": 2.7
+    }
+  },
+  {
+    "fdcId": 168917,
+    "description": "Quinoa, cooked",
+    "nutrients": {
+      "kcal": 120,
+      "protein": 4.4,
+      "carbohydrate": 21.3,
+      "fat": 1.92,
+      "fiber": 2.8
+    }
+  },
+  {
+    "fdcId": 168933,
+    "description": "Semolina, unenriched",
+    "nutrients": {
+      "kcal": 360,
+      "protein": 12.7,
+      "carbohydrate": 72.8,
+      "fat": 1.05,
+      "fiber": 3.9
+    }
+  },
+  {
+    "fdcId": 169092,
+    "description": "Melons, cantaloupe, raw",
+    "nutrients": {
+      "kcal": 34.0,
+      "protein": 0.84,
+      "carbohydrate": 8.16,
+      "fat": 0.19,
+      "fiber": 0.9
+    }
+  },
+  {
+    "fdcId": 169094,
+    "description": "Olives, ripe, canned (small-extra large)",
+    "nutrients": {
+      "kcal": 116,
+      "protein": 0.84,
+      "carbohydrate": 6.04,
+      "fat": 10.9,
+      "fiber": 1.6
+    }
+  },
+  {
+    "fdcId": 169096,
+    "description": "Olives, pickled, canned or bottled, green",
+    "nutrients": {
+      "kcal": 145,
+      "protein": 1.03,
+      "carbohydrate": 3.84,
+      "fat": 15.3,
+      "fiber": 3.3
+    }
+  },
+  {
+    "fdcId": 169097,
+    "description": "Oranges, raw, all commercial varieties",
+    "nutrients": {
+      "kcal": 47.0,
+      "protein": 0.94,
+      "carbohydrate": 11.8,
+      "fat": 0.12,
+      "fiber": 2.4
+    }
+  },
+  {
+    "fdcId": 169105,
+    "description": "Tangerines, (mandarin oranges), raw",
+    "nutrients": {
+      "kcal": 53.0,
+      "protein": 0.81,
+      "carbohydrate": 13.3,
+      "fat": 0.31,
+      "fiber": 1.8
+    }
+  },
+  {
+    "fdcId": 169118,
+    "description": "Pears, raw",
+    "nutrients": {
+      "kcal": 57.0,
+      "protein": 0.36,
+      "carbohydrate": 15.2,
+      "fat": 0.14,
+      "fiber": 3.1
+    }
+  },
+  {
+    "fdcId": 169124,
+    "description": "Pineapple, raw, all varieties",
+    "nutrients": {
+      "kcal": 50.0,
+      "protein": 0.54,
+      "carbohydrate": 13.1,
+      "fat": 0.12,
+      "fiber": 1.4
+    }
+  },
+  {
+    "fdcId": 169134,
+    "description": "Pomegranates, raw",
+    "nutrients": {
+      "kcal": 83.0,
+      "protein": 1.67,
+      "carbohydrate": 18.7,
+      "fat": 1.17,
+      "fiber": 4.0
+    }
+  },
+  {
+    "fdcId": 169141,
+    "description": "Beans, snap, green, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 35.0,
+      "protein": 1.89,
+      "carbohydrate": 7.88,
+      "fat": 0.28,
+      "fiber": 3.2
+    }
+  },
+  {
+    "fdcId": 169146,
+    "description": "Beets, cooked, boiled, drained",
+    "nutrients": {
+      "kcal": 44.0,
+      "protein": 1.68,
+      "carbohydrate": 9.96,
+      "fat": 0.18,
+      "fiber": 2.0
+    }
+  },
+  {
+    "fdcId": 169229,
+    "description": "Eggplant, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 35.0,
+      "protein": 0.83,
+      "carbohydrate": 8.73,
+      "fat": 0.23,
+      "fiber": 2.5
+    }
+  },
+  {
+    "fdcId": 169249,
+    "description": "Lettuce, green leaf, raw",
+    "nutrients": {
+      "kcal": 15.0,
+      "protein": 1.36,
+      "carbohydrate": 2.87,
+      "fat": 0.15,
+      "fiber": 1.3
+    }
+  },
+  {
+    "fdcId": 169252,
+    "description": "Mushrooms, white, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 28.0,
+      "protein": 2.17,
+      "carbohydrate": 5.29,
+      "fat": 0.47,
+      "fiber": 2.2
+    }
+  },
+  {
+    "fdcId": 169260,
+    "description": "Okra, raw",
+    "nutrients": {
+      "kcal": 33.0,
+      "protein": 1.93,
+      "carbohydrate": 7.45,
+      "fat": 0.19,
+      "fiber": 3.2
+    }
+  },
+  {
+    "fdcId": 169274,
+    "description": "Purslane, raw",
+    "nutrients": {
+      "kcal": 20.0,
+      "protein": 2.03,
+      "carbohydrate": 3.39,
+      "fat": 0.36,
+      "fiber": null
+    }
+  },
+  {
+    "fdcId": 169276,
+    "description": "Radishes, raw",
+    "nutrients": {
+      "kcal": 16.0,
+      "protein": 0.68,
+      "carbohydrate": 3.4,
+      "fat": 0.1,
+      "fiber": 1.6
+    }
+  },
+  {
+    "fdcId": 169292,
+    "description": "Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 15.0,
+      "protein": 1.14,
+      "carbohydrate": 2.69,
+      "fat": 0.36,
+      "fiber": 1.0
+    }
+  },
+  {
+    "fdcId": 169387,
+    "description": "Arugula, raw",
+    "nutrients": {
+      "kcal": 25.0,
+      "protein": 2.58,
+      "carbohydrate": 3.65,
+      "fat": 0.66,
+      "fiber": 1.6
+    }
+  },
+  {
+    "fdcId": 169393,
+    "description": "Grape leaves, canned",
+    "nutrients": {
+      "kcal": 69.0,
+      "protein": 4.27,
+      "carbohydrate": 11.7,
+      "fat": 1.97,
+      "fiber": 9.9
+    }
+  },
+  {
+    "fdcId": 169412,
+    "description": "Seeds, sesame seed kernels, dried (decorticated)",
+    "nutrients": {
+      "kcal": 631,
+      "protein": 20.4,
+      "carbohydrate": 11.7,
+      "fat": 61.2,
+      "fiber": 11.6
+    }
+  },
+  {
+    "fdcId": 169414,
+    "description": "Seeds, flaxseed",
+    "nutrients": {
+      "kcal": 534,
+      "protein": 18.3,
+      "carbohydrate": 28.9,
+      "fat": 42.2,
+      "fiber": 27.3
+    }
+  },
+  {
+    "fdcId": 169593,
+    "description": "Cocoa, dry powder, unsweetened",
+    "nutrients": {
+      "kcal": 228,
+      "protein": 19.6,
+      "carbohydrate": 57.9,
+      "fat": 13.7,
+      "fiber": 37.0
+    }
+  },
+  {
+    "fdcId": 169640,
+    "description": "Honey",
+    "nutrients": {
+      "kcal": 304,
+      "protein": 0.3,
+      "carbohydrate": 82.4,
+      "fat": 0.0,
+      "fiber": 0.2
+    }
+  },
+  {
+    "fdcId": 169641,
+    "description": "Jams and preserves",
+    "nutrients": {
+      "kcal": 278,
+      "protein": 0.37,
+      "carbohydrate": 68.9,
+      "fat": 0.07,
+      "fiber": 1.1
+    }
+  },
+  {
+    "fdcId": 169655,
+    "description": "Sugars, granulated",
+    "nutrients": {
+      "kcal": 387,
+      "protein": 0.0,
+      "carbohydrate": 100,
+      "fat": 0.0,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 169677,
+    "description": "Snacks, potato chips, plain, salted",
+    "nutrients": {
+      "kcal": 532,
+      "protein": 6.39,
+      "carbohydrate": 53.8,
+      "fat": 34.0,
+      "fiber": 3.1
+    }
+  },
+  {
+    "fdcId": 169698,
+    "description": "Cornstarch",
+    "nutrients": {
+      "kcal": 381,
+      "protein": 0.26,
+      "carbohydrate": 91.3,
+      "fat": 0.05,
+      "fiber": 0.9
+    }
+  },
+  {
+    "fdcId": 169705,
+    "description": "Oats (Includes foods for USDA's Food Distribution Program)",
+    "nutrients": {
+      "kcal": 389,
+      "protein": 16.9,
+      "carbohydrate": 66.3,
+      "fat": 6.9,
+      "fiber": 10.6
+    }
+  },
+  {
+    "fdcId": 169737,
+    "description": "Pasta, cooked, enriched, without added salt",
+    "nutrients": {
+      "kcal": 158,
+      "protein": 5.8,
+      "carbohydrate": 30.9,
+      "fat": 0.93,
+      "fiber": 1.8
+    }
+  },
+  {
+    "fdcId": 169910,
+    "description": "Mangos, raw",
+    "nutrients": {
+      "kcal": 60.0,
+      "protein": 0.82,
+      "carbohydrate": 15.0,
+      "fat": 0.38,
+      "fiber": 1.6
+    }
+  },
+  {
+    "fdcId": 169928,
+    "description": "Peaches, yellow, raw",
+    "nutrients": {
+      "kcal": 39.0,
+      "protein": 0.91,
+      "carbohydrate": 9.54,
+      "fat": 0.25,
+      "fiber": 1.5
+    }
+  },
+  {
+    "fdcId": 169949,
+    "description": "Plums, raw",
+    "nutrients": {
+      "kcal": 46.0,
+      "protein": 0.7,
+      "carbohydrate": 11.4,
+      "fat": 0.28,
+      "fiber": 1.4
+    }
+  },
+  {
+    "fdcId": 169967,
+    "description": "Broccoli, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 35.0,
+      "protein": 2.38,
+      "carbohydrate": 7.18,
+      "fat": 0.41,
+      "fiber": 3.3
+    }
+  },
+  {
+    "fdcId": 169975,
+    "description": "Cabbage, raw",
+    "nutrients": {
+      "kcal": 25.0,
+      "protein": 1.28,
+      "carbohydrate": 5.8,
+      "fat": 0.1,
+      "fiber": 2.5
+    }
+  },
+  {
+    "fdcId": 169987,
+    "description": "Celeriac, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 27.0,
+      "protein": 0.96,
+      "carbohydrate": 5.9,
+      "fat": 0.19,
+      "fiber": 1.2
+    }
+  },
+  {
+    "fdcId": 169999,
+    "description": "Corn, sweet, yellow, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 96.0,
+      "protein": 3.41,
+      "carbohydrate": 21.0,
+      "fat": 1.5,
+      "fiber": 2.4
+    }
+  },
+  {
+    "fdcId": 170000,
+    "description": "Onions, raw",
+    "nutrients": {
+      "kcal": 40.0,
+      "protein": 1.1,
+      "carbohydrate": 9.34,
+      "fat": 0.1,
+      "fiber": 1.7
+    }
+  },
+  {
+    "fdcId": 170050,
+    "description": "Tomatoes, red, ripe, cooked",
+    "nutrients": {
+      "kcal": 18.0,
+      "protein": 0.95,
+      "carbohydrate": 4.01,
+      "fat": 0.11,
+      "fiber": 0.7
+    }
+  },
+  {
+    "fdcId": 170106,
+    "description": "Peppers, hot chili, red, raw",
+    "nutrients": {
+      "kcal": 40.0,
+      "protein": 1.87,
+      "carbohydrate": 8.81,
+      "fat": 0.44,
+      "fiber": 1.5
+    }
+  },
+  {
+    "fdcId": 170154,
+    "description": "Seeds, sunflower seed kernels, toasted, without salt",
+    "nutrients": {
+      "kcal": 619,
+      "protein": 17.2,
+      "carbohydrate": 20.6,
+      "fat": 56.8,
+      "fiber": 11.5
+    }
+  },
+  {
+    "fdcId": 170162,
+    "description": "Nuts, cashew nuts, raw",
+    "nutrients": {
+      "kcal": 553,
+      "protein": 18.2,
+      "carbohydrate": 30.2,
+      "fat": 43.8,
+      "fiber": 3.3
+    }
+  },
+  {
+    "fdcId": 170184,
+    "description": "Nuts, pistachio nuts, raw",
+    "nutrients": {
+      "kcal": 560,
+      "protein": 20.2,
+      "carbohydrate": 27.2,
+      "fat": 45.3,
+      "fiber": 10.6
+    }
+  },
+  {
+    "fdcId": 170187,
+    "description": "Nuts, walnuts, english",
+    "nutrients": {
+      "kcal": 654,
+      "protein": 15.2,
+      "carbohydrate": 13.7,
+      "fat": 65.2,
+      "fiber": 6.7
+    }
+  },
+  {
+    "fdcId": 170237,
+    "description": "Beef, loin, tenderloin steak, boneless, separable lean and fat, trimmed to 0\" fat, all grades, cooked, grilled",
+    "nutrients": {
+      "kcal": 211,
+      "protein": 30.5,
+      "carbohydrate": 0.0,
+      "fat": 8.91,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 170246,
+    "description": "Snacks, popcorn, air-popped (Unsalted)",
+    "nutrients": {
+      "kcal": 382,
+      "protein": 12.0,
+      "carbohydrate": 77.9,
+      "fat": 4.2,
+      "fiber": 15.1
+    }
+  },
+  {
+    "fdcId": 170250,
+    "description": "Snacks, rice cakes, brown rice, plain, unsalted",
+    "nutrients": {
+      "kcal": 387,
+      "protein": 8.2,
+      "carbohydrate": 81.5,
+      "fat": 2.8,
+      "fiber": 4.2
+    }
+  },
+  {
+    "fdcId": 170273,
+    "description": "Chocolate, dark, 70-85% cacao solids",
+    "nutrients": {
+      "kcal": 598,
+      "protein": 7.79,
+      "carbohydrate": 45.9,
+      "fat": 42.6,
+      "fiber": 10.9
+    }
+  },
+  {
+    "fdcId": 170287,
+    "description": "Bulgur, cooked",
+    "nutrients": {
+      "kcal": 83.0,
+      "protein": 3.08,
+      "carbohydrate": 18.6,
+      "fat": 0.24,
+      "fiber": 4.5
+    }
+  },
+  {
+    "fdcId": 170393,
+    "description": "Carrots, raw",
+    "nutrients": {
+      "kcal": 41.0,
+      "protein": 0.93,
+      "carbohydrate": 9.58,
+      "fat": 0.24,
+      "fiber": 2.8
+    }
+  },
+  {
+    "fdcId": 170394,
+    "description": "Carrots, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 35.0,
+      "protein": 0.76,
+      "carbohydrate": 8.22,
+      "fat": 0.18,
+      "fiber": 3.0
+    }
+  },
+  {
+    "fdcId": 170397,
+    "description": "Cauliflower, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 23.0,
+      "protein": 1.84,
+      "carbohydrate": 4.11,
+      "fat": 0.45,
+      "fiber": 2.3
+    }
+  },
+  {
+    "fdcId": 170401,
+    "description": "Chard, swiss, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 20.0,
+      "protein": 1.88,
+      "carbohydrate": 4.13,
+      "fat": 0.08,
+      "fiber": 2.1
+    }
+  },
+  {
+    "fdcId": 170416,
+    "description": "Parsley, fresh",
+    "nutrients": {
+      "kcal": 36.0,
+      "protein": 2.97,
+      "carbohydrate": 6.33,
+      "fat": 0.79,
+      "fiber": 3.3
+    }
+  },
+  {
+    "fdcId": 170420,
+    "description": "Peas, green, cooked, boiled, drained, without salt",
+    "nutrients": {
+      "kcal": 84.0,
+      "protein": 5.36,
+      "carbohydrate": 15.6,
+      "fat": 0.22,
+      "fiber": 5.5
+    }
+  },
+  {
+    "fdcId": 170427,
+    "description": "Peppers, sweet, green, raw",
+    "nutrients": {
+      "kcal": 20.0,
+      "protein": 0.86,
+      "carbohydrate": 4.64,
+      "fat": 0.17,
+      "fiber": 1.7
+    }
+  },
+  {
+    "fdcId": 170440,
+    "description": "Potatoes, boiled, cooked without skin, flesh, without salt",
+    "nutrients": {
+      "kcal": 86.0,
+      "protein": 1.71,
+      "carbohydrate": 20.0,
+      "fat": 0.1,
+      "fiber": 1.8
+    }
+  },
+  {
+    "fdcId": 170457,
+    "description": "Tomatoes, red, ripe, raw, year round average",
+    "nutrients": {
+      "kcal": 18.0,
+      "protein": 0.88,
+      "carbohydrate": 3.89,
+      "fat": 0.2,
+      "fiber": 1.2
+    }
+  },
+  {
+    "fdcId": 170459,
+    "description": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+    "nutrients": {
+      "kcal": 82.0,
+      "protein": 4.32,
+      "carbohydrate": 18.9,
+      "fat": 0.47,
+      "fiber": 4.1
+    }
+  },
+  {
+    "fdcId": 170554,
+    "description": "Seeds, chia seeds, dried",
+    "nutrients": {
+      "kcal": 486,
+      "protein": 16.5,
+      "carbohydrate": 42.1,
+      "fat": 30.7,
+      "fiber": 34.4
+    }
+  },
+  {
+    "fdcId": 170556,
+    "description": "Seeds, pumpkin and squash seed kernels, dried",
+    "nutrients": {
+      "kcal": 559,
+      "protein": 30.2,
+      "carbohydrate": 10.7,
+      "fat": 49.0,
+      "fiber": 6.0
+    }
+  },
+  {
+    "fdcId": 170567,
+    "description": "Nuts, almonds",
+    "nutrients": {
+      "kcal": 579,
+      "protein": 21.2,
+      "carbohydrate": 21.6,
+      "fat": 49.9,
+      "fiber": 12.5
+    }
+  },
+  {
+    "fdcId": 170581,
+    "description": "Nuts, hazelnuts or filberts",
+    "nutrients": {
+      "kcal": 628,
+      "protein": 15.0,
+      "carbohydrate": 16.7,
+      "fat": 60.8,
+      "fiber": 9.7
+    }
+  },
+  {
+    "fdcId": 170604,
+    "description": "Beef, cured, dried",
+    "nutrients": {
+      "kcal": 153,
+      "protein": 31.1,
+      "carbohydrate": 2.76,
+      "fat": 1.94,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 170686,
+    "description": "Buckwheat groats, roasted, cooked",
+    "nutrients": {
+      "kcal": 92.0,
+      "protein": 3.38,
+      "carbohydrate": 19.9,
+      "fat": 0.62,
+      "fiber": 2.7
+    }
+  },
+  {
+    "fdcId": 170845,
+    "description": "Cheese, mozzarella, whole milk",
+    "nutrients": {
+      "kcal": 299,
+      "protein": 22.2,
+      "carbohydrate": 2.4,
+      "fat": 22.1,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 170851,
+    "description": "Cheese, ricotta, whole milk",
+    "nutrients": {
+      "kcal": 150,
+      "protein": 7.54,
+      "carbohydrate": 7.27,
+      "fat": 10.2,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 170859,
+    "description": "Cream, fluid, heavy whipping",
+    "nutrients": {
+      "kcal": 340,
+      "protein": 2.84,
+      "carbohydrate": 2.84,
+      "fat": 36.1,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 170899,
+    "description": "Cheese, cheddar, sharp, sliced",
+    "nutrients": {
+      "kcal": 410,
+      "protein": 24.2,
+      "carbohydrate": 2.13,
+      "fat": 33.8,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171009,
+    "description": "Salad dressing, mayonnaise, regular",
+    "nutrients": {
+      "kcal": 680,
+      "protein": 0.96,
+      "carbohydrate": 0.57,
+      "fat": 74.8,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171284,
+    "description": "Yogurt, plain, whole milk",
+    "nutrients": {
+      "kcal": 61.0,
+      "protein": 3.47,
+      "carbohydrate": 4.66,
+      "fat": 3.25,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171287,
+    "description": "Egg, whole, raw, fresh",
+    "nutrients": {
+      "kcal": 143,
+      "protein": 12.6,
+      "carbohydrate": 0.72,
+      "fat": 9.51,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171304,
+    "description": "Yogurt, Greek, plain, whole milk",
+    "nutrients": {
+      "kcal": 97.0,
+      "protein": 9.0,
+      "carbohydrate": 3.98,
+      "fat": 5.0,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171400,
+    "description": "Fat, beef tallow",
+    "nutrients": {
+      "kcal": 902,
+      "protein": 0.0,
+      "carbohydrate": 0.0,
+      "fat": 100,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171413,
+    "description": "Oil, olive, salad or cooking",
+    "nutrients": {
+      "kcal": 884,
+      "protein": 0.0,
+      "carbohydrate": 0.0,
+      "fat": 100,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171450,
+    "description": "Chicken, broilers or fryers, meat and skin, cooked, roasted",
+    "nutrients": {
+      "kcal": 239,
+      "protein": 27.3,
+      "carbohydrate": 0.0,
+      "fat": 13.6,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171451,
+    "description": "Chicken, broilers or fryers, meat only, cooked, stewed",
+    "nutrients": {
+      "kcal": 177,
+      "protein": 27.3,
+      "carbohydrate": 0.0,
+      "fat": 6.71,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171477,
+    "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+    "nutrients": {
+      "kcal": 165,
+      "protein": 31.0,
+      "carbohydrate": 0.0,
+      "fat": 3.57,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171646,
+    "description": "Cereals ready-to-eat, granola, homemade",
+    "nutrients": {
+      "kcal": 489,
+      "protein": 13.7,
+      "carbohydrate": 53.9,
+      "fat": 24.3,
+      "fiber": 8.9
+    }
+  },
+  {
+    "fdcId": 171688,
+    "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+    "nutrients": {
+      "kcal": 52.0,
+      "protein": 0.26,
+      "carbohydrate": 13.8,
+      "fat": 0.17,
+      "fiber": 2.4
+    }
+  },
+  {
+    "fdcId": 171697,
+    "description": "Apricots, raw",
+    "nutrients": {
+      "kcal": 48.0,
+      "protein": 1.4,
+      "carbohydrate": 11.1,
+      "fat": 0.39,
+      "fiber": 2.0
+    }
+  },
+  {
+    "fdcId": 171705,
+    "description": "Avocados, raw, all commercial varieties",
+    "nutrients": {
+      "kcal": 160,
+      "protein": 2.0,
+      "carbohydrate": 8.53,
+      "fat": 14.7,
+      "fiber": 6.7
+    }
+  },
+  {
+    "fdcId": 171726,
+    "description": "Dates, deglet noor",
+    "nutrients": {
+      "kcal": 282,
+      "protein": 2.45,
+      "carbohydrate": 75.0,
+      "fat": 0.39,
+      "fiber": 8.0
+    }
+  },
+  {
+    "fdcId": 171971,
+    "description": "Crustaceans, shrimp, mixed species, cooked, moist heat (may contain additives to retain moisture)",
+    "nutrients": {
+      "kcal": 119,
+      "protein": 22.8,
+      "carbohydrate": 1.52,
+      "fat": 1.7,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 171982,
+    "description": "Mollusks, squid, mixed species, cooked, fried",
+    "nutrients": {
+      "kcal": 175,
+      "protein": 17.9,
+      "carbohydrate": 7.79,
+      "fat": 7.48,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 172187,
+    "description": "Egg, whole, cooked, scrambled",
+    "nutrients": {
+      "kcal": 149,
+      "protein": 9.99,
+      "carbohydrate": 1.61,
+      "fat": 11.0,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 172217,
+    "description": "Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D",
+    "nutrients": {
+      "kcal": 61.0,
+      "protein": 3.15,
+      "carbohydrate": 4.78,
+      "fat": 3.27,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 172233,
+    "description": "Dill weed, fresh",
+    "nutrients": {
+      "kcal": 43.0,
+      "protein": 3.46,
+      "carbohydrate": 7.02,
+      "fat": 1.12,
+      "fiber": 2.1
+    }
+  },
+  {
+    "fdcId": 172234,
+    "description": "Mustard, prepared, yellow",
+    "nutrients": {
+      "kcal": 60.0,
+      "protein": 3.74,
+      "carbohydrate": 5.83,
+      "fat": 3.34,
+      "fiber": 4.0
+    }
+  },
+  {
+    "fdcId": 172388,
+    "description": "Chicken, broilers or fryers, thigh, meat only, cooked, roasted",
+    "nutrients": {
+      "kcal": 179,
+      "protein": 24.8,
+      "carbohydrate": 0.0,
+      "fat": 8.15,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 172421,
+    "description": "Lentils, mature seeds, cooked, boiled, without salt",
+    "nutrients": {
+      "kcal": 116,
+      "protein": 9.02,
+      "carbohydrate": 20.1,
+      "fat": 0.38,
+      "fiber": 7.9
+    }
+  },
+  {
+    "fdcId": 172430,
+    "description": "Peanuts, all types, raw",
+    "nutrients": {
+      "kcal": 567,
+      "protein": 25.8,
+      "carbohydrate": 16.1,
+      "fat": 49.2,
+      "fiber": 8.5
+    }
+  },
+  {
+    "fdcId": 172492,
+    "description": "Lamb, loin, separable lean only, trimmed to 1/4\" fat, choice, cooked, broiled",
+    "nutrients": {
+      "kcal": 216,
+      "protein": 30.0,
+      "carbohydrate": 0.0,
+      "fat": 9.73,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 172510,
+    "description": "Lamb, cubed for stew or kabob (leg and shoulder), separable lean only, trimmed to 1/4\" fat, cooked, broiled",
+    "nutrients": {
+      "kcal": 186,
+      "protein": 28.1,
+      "carbohydrate": 0.0,
+      "fat": 7.33,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 172544,
+    "description": "Lamb, ground, cooked, broiled",
+    "nutrients": {
+      "kcal": 283,
+      "protein": 24.8,
+      "carbohydrate": 0.0,
+      "fat": 19.6,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 172675,
+    "description": "Bread, french or vienna (includes sourdough)",
+    "nutrients": {
+      "kcal": 272,
+      "protein": 10.8,
+      "carbohydrate": 51.9,
+      "fat": 2.42,
+      "fiber": 2.2
+    }
+  },
+  {
+    "fdcId": 172676,
+    "description": "Bread, oat bran",
+    "nutrients": {
+      "kcal": 236,
+      "protein": 10.4,
+      "carbohydrate": 39.8,
+      "fat": 4.4,
+      "fiber": 4.5
+    }
+  },
+  {
+    "fdcId": 172684,
+    "description": "Bread, rye",
+    "nutrients": {
+      "kcal": 259,
+      "protein": 8.5,
+      "carbohydrate": 48.3,
+      "fat": 3.3,
+      "fiber": 5.8
+    }
+  },
+  {
+    "fdcId": 172688,
+    "description": "Bread, whole-wheat, commercially prepared",
+    "nutrients": {
+      "kcal": 252,
+      "protein": 12.4,
+      "carbohydrate": 42.7,
+      "fat": 3.5,
+      "fiber": 6.0
+    }
+  },
+  {
+    "fdcId": 172791,
+    "description": "Phyllo dough",
+    "nutrients": {
+      "kcal": 299,
+      "protein": 7.1,
+      "carbohydrate": 52.6,
+      "fat": 6.0,
+      "fiber": 1.9
+    }
+  },
+  {
+    "fdcId": 172796,
+    "description": "Rolls, hamburger or hotdog, plain",
+    "nutrients": {
+      "kcal": 279,
+      "protein": 9.77,
+      "carbohydrate": 50.1,
+      "fat": 3.91,
+      "fiber": 1.8
+    }
+  },
+  {
+    "fdcId": 172884,
+    "description": "Soup, stock, chicken, home-prepared",
+    "nutrients": {
+      "kcal": 36.0,
+      "protein": 2.52,
+      "carbohydrate": 3.53,
+      "fat": 1.2,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173321,
+    "description": "Fast foods, chicken tenders",
+    "nutrients": {
+      "kcal": 271,
+      "protein": 19.2,
+      "carbohydrate": 17.2,
+      "fat": 14.0,
+      "fiber": 1.2
+    }
+  },
+  {
+    "fdcId": 173410,
+    "description": "Butter, salted",
+    "nutrients": {
+      "kcal": 717,
+      "protein": 0.85,
+      "carbohydrate": 0.06,
+      "fat": 81.1,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173420,
+    "description": "Cheese, feta",
+    "nutrients": {
+      "kcal": 265,
+      "protein": 14.2,
+      "carbohydrate": 3.88,
+      "fat": 21.5,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173424,
+    "description": "Egg, whole, cooked, hard-boiled",
+    "nutrients": {
+      "kcal": 155,
+      "protein": 12.6,
+      "carbohydrate": 1.12,
+      "fat": 10.6,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173469,
+    "description": "Vinegar, cider",
+    "nutrients": {
+      "kcal": 21.0,
+      "protein": 0.0,
+      "carbohydrate": 0.93,
+      "fat": 0.0,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173630,
+    "description": "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted",
+    "nutrients": {
+      "kcal": 254,
+      "protein": 23.8,
+      "carbohydrate": 0.0,
+      "fat": 16.9,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173687,
+    "description": "Fish, salmon, chinook, smoked",
+    "nutrients": {
+      "kcal": 117,
+      "protein": 18.3,
+      "carbohydrate": 0.0,
+      "fat": 4.32,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173694,
+    "description": "Fish, sea bass, mixed species, cooked, dry heat",
+    "nutrients": {
+      "kcal": 124,
+      "protein": 23.6,
+      "carbohydrate": 0.0,
+      "fat": 2.56,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173709,
+    "description": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
+    "nutrients": {
+      "kcal": 86.0,
+      "protein": 19.4,
+      "carbohydrate": 0.0,
+      "fat": 0.96,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 173736,
+    "description": "Beans, cranberry (roman), mature seeds, cooked, boiled, without salt",
+    "nutrients": {
+      "kcal": 136,
+      "protein": 9.34,
+      "carbohydrate": 24.5,
+      "fat": 0.46,
+      "fiber": 8.6
+    }
+  },
+  {
+    "fdcId": 173753,
+    "description": "Broadbeans (fava beans), mature seeds, cooked, boiled, without salt",
+    "nutrients": {
+      "kcal": 110,
+      "protein": 7.6,
+      "carbohydrate": 19.6,
+      "fat": 0.4,
+      "fiber": 5.4
+    }
+  },
+  {
+    "fdcId": 173757,
+    "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+    "nutrients": {
+      "kcal": 164,
+      "protein": 8.86,
+      "carbohydrate": 27.4,
+      "fat": 2.59,
+      "fiber": 7.6
+    }
+  },
+  {
+    "fdcId": 173759,
+    "description": "Cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt",
+    "nutrients": {
+      "kcal": 116,
+      "protein": 7.73,
+      "carbohydrate": 20.8,
+      "fat": 0.53,
+      "fiber": 6.5
+    }
+  },
+  {
+    "fdcId": 173941,
+    "description": "Apricots, dried, sulfured, uncooked",
+    "nutrients": {
+      "kcal": 241,
+      "protein": 3.39,
+      "carbohydrate": 62.6,
+      "fat": 0.51,
+      "fiber": 7.3
+    }
+  },
+  {
+    "fdcId": 173944,
+    "description": "Bananas, raw",
+    "nutrients": {
+      "kcal": 89.0,
+      "protein": 1.09,
+      "carbohydrate": 22.8,
+      "fat": 0.33,
+      "fiber": 2.6
+    }
+  },
+  {
+    "fdcId": 174034,
+    "description": "Beef, ground, 85% lean meat / 15% fat, crumbles, cooked, pan-browned",
+    "nutrients": {
+      "kcal": 256,
+      "protein": 27.7,
+      "carbohydrate": 0.0,
+      "fat": 15.3,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 174182,
+    "description": "Fish, anchovy, european, raw",
+    "nutrients": {
+      "kcal": 131,
+      "protein": 20.4,
+      "carbohydrate": 0.0,
+      "fat": 4.84,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 174217,
+    "description": "Mollusks, mussel, blue, cooked, moist heat",
+    "nutrients": {
+      "kcal": 172,
+      "protein": 23.8,
+      "carbohydrate": 7.39,
+      "fat": 4.48,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 174516,
+    "description": "Turkey, retail parts, breast, meat only, cooked, roasted",
+    "nutrients": {
+      "kcal": 136,
+      "protein": 29.5,
+      "carbohydrate": 0.0,
+      "fat": 1.97,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 174665,
+    "description": "Figs, dried, uncooked",
+    "nutrients": {
+      "kcal": 249,
+      "protein": 3.3,
+      "carbohydrate": 63.9,
+      "fat": 0.93,
+      "fiber": 9.8
+    }
+  },
+  {
+    "fdcId": 174683,
+    "description": "Grapes, red or green (European type, such as Thompson seedless), raw",
+    "nutrients": {
+      "kcal": 69.0,
+      "protein": 0.72,
+      "carbohydrate": 18.1,
+      "fat": 0.16,
+      "fiber": 0.9
+    }
+  },
+  {
+    "fdcId": 174769,
+    "description": "Beef, variety meats and by-products, tripe, cooked, simmered",
+    "nutrients": {
+      "kcal": 94.0,
+      "protein": 11.7,
+      "carbohydrate": 1.99,
+      "fat": 4.05,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 174915,
+    "description": "Bread, pita, white, enriched",
+    "nutrients": {
+      "kcal": 275,
+      "protein": 9.1,
+      "carbohydrate": 55.7,
+      "fat": 1.2,
+      "fiber": 2.2
+    }
+  },
+  {
+    "fdcId": 174924,
+    "description": "Bread, white, commercially prepared (includes soft bread crumbs)",
+    "nutrients": {
+      "kcal": 266,
+      "protein": 8.85,
+      "carbohydrate": 49.4,
+      "fat": 3.33,
+      "fiber": 2.7
+    }
+  },
+  {
+    "fdcId": 174925,
+    "description": "Bread, white, commercially prepared, toasted",
+    "nutrients": {
+      "kcal": 290,
+      "protein": 9.0,
+      "carbohydrate": 54.5,
+      "fat": 4.0,
+      "fiber": 2.9
+    }
+  },
+  {
+    "fdcId": 175161,
+    "description": "Fish, whiting, mixed species, cooked, dry heat",
+    "nutrients": {
+      "kcal": 116,
+      "protein": 23.5,
+      "carbohydrate": 0.0,
+      "fat": 1.69,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 175168,
+    "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+    "nutrients": {
+      "kcal": 206,
+      "protein": 22.1,
+      "carbohydrate": 0.0,
+      "fat": 12.4,
+      "fiber": 0.0
+    }
+  },
+  {
+    "fdcId": 175203,
+    "description": "Beans, white, mature seeds, cooked, boiled, without salt",
+    "nutrients": {
+      "kcal": 139,
+      "protein": 9.73,
+      "carbohydrate": 25.1,
+      "fat": 0.35,
+      "fiber": 6.3
+    }
+  }
+]

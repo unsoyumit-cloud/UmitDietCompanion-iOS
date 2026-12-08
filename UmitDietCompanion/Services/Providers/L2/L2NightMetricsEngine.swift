@@ -22,13 +22,16 @@ struct L2NightMetricsEngine {
 
     @discardableResult
     func process(from startDate: Date, to endDate: Date) -> [L2MetricRecord] {
-        guard startDate < endDate else { return [] }
+        processBatch(from: startDate, to: endDate) ?? []
+    }
+
+    func processBatch(from startDate: Date, to endDate: Date) -> [L2MetricRecord]? {
+        guard startDate < endDate else { return nil }
         let inputs = l1Repository.loadAppleHealthRecords(from: startDate, to: endDate)
         let now = Date()
         var records = processApple(samples: inputs.samples, calculatedAt: now)
         records.append(contentsOf: processGarmin(from: startDate, to: endDate, calculatedAt: now))
-        guard !records.isEmpty else { return [] }
-        l2Repository.save(records)
+        guard l2Repository.save(records) else { return nil }
         return records
     }
 

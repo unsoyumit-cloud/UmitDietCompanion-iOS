@@ -11,7 +11,7 @@ enum MetricType: String, CaseIterable, Identifiable {
     case activities
     case nutrition
     case sleep
-    case weight
+    case energy
     case heart
 
     var id: String {
@@ -34,8 +34,8 @@ enum MetricType: String, CaseIterable, Identifiable {
         case .sleep:
             return "Sleep"
 
-        case .weight:
-            return "Weight"
+        case .energy:
+            return "Energy Balance"
 
         case .heart:
             return "Heart Rate"
@@ -60,8 +60,8 @@ enum MetricType: String, CaseIterable, Identifiable {
         case .sleep:
             return "😴"
 
-        case .weight:
-            return "⚖️"
+        case .energy:
+            return "🔥"
 
         case .heart:
             return "❤️"
@@ -86,7 +86,7 @@ enum MetricType: String, CaseIterable, Identifiable {
         case .sleep:
             return .purple
 
-        case .weight:
+        case .energy:
             return .indigo
 
         case .heart:
@@ -109,5 +109,8 @@ struct HealthMetric: Identifiable {
     var currentValue: String
 
     var targetValue: String?
+
+    var displayColor: Color? = nil
+    var secondaryValue: String? = nil
 
 }

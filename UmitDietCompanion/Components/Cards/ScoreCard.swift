@@ -14,6 +14,7 @@ struct ScoreCard: View {
     let stepScore: Int
     let sleepScore: Int
     let restingHeartRateScore: Int
+    var bodyBatteryLevel: Int? = nil
     
     var encouragement: String {
         if score >= 90 {
@@ -31,46 +32,54 @@ struct ScoreCard: View {
     
     var body: some View {
         
-        VStack(spacing: 12) {
-            
-            Text("⭐ Daily Score")
-            
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-
-                Text("\(score)")
-                    .font(.system(size: 42, weight: .bold))
-                    .foregroundStyle(
-                        AppTheme.Score.color(for: score)
-                    )
-
-                Text("/100")
-                    .font(.title2)
-                    .foregroundStyle(.secondary)
-
+        HStack(spacing: 16) {
+            VStack(spacing: 12) {
+                Text("⭐ Daily Score")
+                    .font(.headline)
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text("\(score)")
+                        .font(.system(size: 42, weight: .bold))
+                    Text("/100")
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                }
+                .foregroundStyle(AppTheme.Score.color(for: score))
+                Text(L10n.text(encouragement))
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(AppTheme.Score.color(for: score))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-                .foregroundStyle(
-                    AppTheme.Score.color(for: score)
-                )
-                .background(
-                    AppTheme.Score.background(for: score)
-                )
-            
-                       
-            Text(encouragement)
-                .foregroundStyle(
-                    AppTheme.Score.color(for: score)
-                        .opacity(0.75)
-                )
-            
-            
-            
+            .frame(maxWidth: .infinity)
+
+            Rectangle()
+                .fill(.secondary.opacity(0.2))
+                .frame(width: 1, height: 110)
+
+            VStack(spacing: 10) {
+                Text("Body Battery")
+                    .font(.headline)
+                    .minimumScaleFactor(0.8)
+                    .lineLimit(1)
+                BodyBatteryView(level: bodyBatteryLevel)
+                if bodyBatteryLevel == nil {
+                    Text("No data")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .padding(.horizontal, 16)
-        .background(
-            AppTheme.Score.background(for: score)
-        )        .clipShape(
+        .background {
+            HStack(spacing: 0) {
+                AppTheme.Score.background(for: score)
+                AppTheme.BodyBattery.background(for: bodyBatteryLevel)
+            }
+        }
+        .clipShape(
             RoundedRectangle(
                 cornerRadius: AppTheme.Layout.cardCornerRadius
             )

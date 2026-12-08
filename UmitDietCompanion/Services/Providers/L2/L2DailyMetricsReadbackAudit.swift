@@ -1,6 +1,6 @@
 //
 // L2DailyMetricsReadbackAudit.swift
-// Ümit Diet Companion — read-only audit of current-day L2 daily metric records.
+// Zindivo — read-only audit of current-day L2 daily metric records.
 //
 // IMPORTANT:
 // - This file does not modify HealthStore or write to SQLite.

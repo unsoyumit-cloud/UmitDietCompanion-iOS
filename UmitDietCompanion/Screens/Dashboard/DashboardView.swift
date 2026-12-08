@@ -9,28 +9,7 @@ import SwiftUI
 
 struct DashboardView: View {
 
-    @State private var showReactorConsole = false
-    @State private var isCollectingExpandedGarminL1 = false
-
     @State private var viewModel = DashboardViewModel()
-
-    // MARK: - Header
-
-    private var todayString: String {
-
-        let formatter =
-            DateFormatter()
-
-        formatter.locale =
-            Locale(identifier: "en_US")
-
-        formatter.dateFormat =
-            "d MMMM yyyy EEEE"
-
-        return formatter.string(
-            from: Date()
-        )
-    }
 
     var body: some View {
 
@@ -86,31 +65,24 @@ struct DashboardView: View {
 
                             DashboardHeaderView(
                                 greeting:
-                                    DayPhase.current.greeting,
-                                todayString:
-                                    todayString
-                            )
-
-                            // MARK: - AI Insight
-
-                            InsightCard(
-                                insight:
-                                    viewModel.coachMessage.message
+                                    DayPhase.current.greeting(for: viewModel.healthStore.profile.name)
                             )
 
                             // MARK: - Daily Score
 
+                            let scores = viewModel.dailyScores
                             ScoreCard(
                                 score:
-                                    viewModel.totalScore,
+                                    scores.total,
                                 liquidScore:
-                                    viewModel.liquidScore,
+                                    scores.water,
                                 stepScore:
-                                    15,
+                                    scores.activity,
                                 sleepScore:
-                                    15,
+                                    scores.sleep,
                                 restingHeartRateScore:
-                                    20
+                                    20,
+                                bodyBatteryLevel: viewModel.healthStore.bodyBatteryLevel
                             )
 
                             // MARK: - Metric Rings
@@ -170,23 +142,8 @@ struct DashboardView: View {
 
                                         // MARK: Weight
 
-                                        case .weight:
-
-                                            WeightCard(
-                                                startWeight:
-                                                    89.0,
-
-                                                currentWeight:
-                                                    viewModel
-                                                    .healthStore
-                                                    .weight,
-
-                                                targetWeight:
-                                                    viewModel
-                                                    .healthStore
-                                                    .weightTarget
-                                            )
-                                            .padding()
+                                        case .energy:
+                                            EnergyBalanceDetailView()
 
                                         // MARK: Heart
 
@@ -212,34 +169,16 @@ struct DashboardView: View {
                                 }
                             }
 
-                            // TEMP: One-time manual Garmin L1 historical collection.
-                            // Remove this button after the expanded collection run.
-                            Button {
-                                guard !isCollectingExpandedGarminL1 else { return }
-                                isCollectingExpandedGarminL1 = true
-                                Task {
-                                    defer { isCollectingExpandedGarminL1 = false }
-                                    await GarminHealthClient.shared
-                                        .collectExpandedGarminL1(historyDays: 28)
-                                }
-                            } label: {
-                                HStack(spacing: 10) {
-                                    if isCollectingExpandedGarminL1 {
-                                        ProgressView()
-                                    } else {
-                                        Image(systemName: "arrow.down.doc")
-                                    }
-                                    Text(
-                                        isCollectingExpandedGarminL1
-                                        ? "Garmin L1 verileri toplanıyor…"
-                                        : "Garmin L1 — 28 Günlük Veri Topla"
-                                    )
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(isCollectingExpandedGarminL1)
+                            DailyReviewCard()
+
+                            // MARK: - AI Insight
+
+                            InsightCard(
+                                insight:
+                                    viewModel.coachMessage.message
+                            )
+
+
                         }
                         .padding(.horizontal, horizontalPadding)
                         .padding(.vertical)
@@ -282,28 +221,16 @@ struct DashboardView: View {
                         .topBarTrailing
                 ) {
 
-                    Button {
-
-                        showReactorConsole = true
-
-                    } label: {
-
-                        Image(
-                            systemName:
-                                "wrench.and.screwdriver"
-                        )
-                    }
+                    Image("ZindivoLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 38, height: 38)
+                        .padding(5)
+                        .background(Color(red: 1, green: 0.98, blue: 0.93))
+                        .clipShape(Circle())
+                        .accessibilityLabel("Zindivo logo")
                 }
-            }
-
-            // MARK: - AI Reactor Console
-
-            .sheet(
-                isPresented:
-                    $showReactorConsole
-            ) {
-
-                AIReactorConsoleView()
+                .sharedBackgroundVisibility(.hidden)
             }
 
             // MARK: - HealthKit Refresh / Performance Diagnostics

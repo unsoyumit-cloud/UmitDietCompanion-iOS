@@ -1,0 +1,84 @@
+[
+  {
+    "id": "zindivo-label-pinar-labne",
+    "name": "Pınar Labne",
+    "category": "dairy",
+    "aliases": [
+      "labne",
+      "pinar labne"
+    ],
+    "unit": "g",
+    "gramsPerUnit": 1,
+    "defaultQuantity": 30,
+    "caloriesPer100g": 194,
+    "proteinPer100g": 4.5,
+    "carbohydratesPer100g": 3.5,
+    "fatPer100g": 18,
+    "fiberPer100g": null,
+    "sourceName": "Pınar manufacturer nutrition label",
+    "sourceURL": "https://www.pinar.com.tr/urunler/sut-detay/Pinar-Labne/457/128/0",
+    "method": "manufacturer_label",
+    "referenceNotes": "Manufacturer table per 100 g, checked 2026-11-06. Applies only to this named product/variant. Fiber not declared; unknown, not zero."
+  },
+  {
+    "id": "zindivo-label-pinar-taze-kasar",
+    "name": "Pınar Taze Kaşar",
+    "category": "dairy",
+    "aliases": [
+      "taze kasar",
+      "kasar peyniri"
+    ],
+    "unit": "g",
+    "gramsPerUnit": 1,
+    "defaultQuantity": 30,
+    "caloriesPer100g": 343,
+    "proteinPer100g": 25,
+    "carbohydratesPer100g": 1,
+    "fatPer100g": 26.5,
+    "fiberPer100g": null,
+    "sourceName": "Pınar manufacturer nutrition label",
+    "sourceURL": "https://www.pinar.com.tr/urunler/detay-sut/Pinar-Taze-Kasar/3699/138/0",
+    "method": "manufacturer_label",
+    "referenceNotes": "Manufacturer table per 100 g, checked 2026-11-06. Applies only to this named product/variant. Fiber not declared; unknown, not zero."
+  },
+  {
+    "id": "zindivo-label-pinar-suzme-peynir",
+    "name": "Pınar Süzme Peynir",
+    "category": "dairy",
+    "aliases": [
+      "suzme peynir"
+    ],
+    "unit": "g",
+    "gramsPerUnit": 1,
+    "defaultQuantity": 30,
+    "caloriesPer100g": 222,
+    "proteinPer100g": 12,
+    "carbohydratesPer100g": 3,
+    "fatPer100g": 18,
+    "fiberPer100g": null,
+    "sourceName": "Pınar manufacturer nutrition label",
+    "sourceURL": "https://www.pinar.com.tr/urunler/detay-sut/Pinar-Suzme-Peynir/3662/0/0",
+    "method": "manufacturer_label",
+    "referenceNotes": "Manufacturer table per 100 g, checked 2026-11-06. Applies only to this named product/variant. Fiber not declared; unknown, not zero."
+  },
+  {
+    "id": "zindivo-label-pinar-krem-peynir",
+    "name": "Pınar Krem Peynir",
+    "category": "dairy",
+    "aliases": [
+      "krem peynir"
+    ],
+    "unit": "g",
+    "gramsPerUnit": 1,
+    "defaultQuantity": 30,
+    "caloriesPer100g": 190,
+    "proteinPer100g": 13,
+    "carbohydratesPer100g": 3,
+    "fatPer100g": 14,
+    "fiberPer100g": null,
+    "sourceName": "Pınar manufacturer nutrition label",
+    "sourceURL": "https://www.pinar.com.tr/urunler/detay-sut/Pinar-Krem-Peynir/459/130/0",
+    "method": "manufacturer_label",
+    "referenceNotes": "Manufacturer table per 100 g, checked 2026-11-06. Applies only to this named product/variant. Fiber not declared; unknown, not zero."
+  }
+]

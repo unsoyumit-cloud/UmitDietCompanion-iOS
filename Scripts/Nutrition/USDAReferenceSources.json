@@ -1,0 +1,11 @@
+{
+  "dataset": "USDA FoodData Central SR Legacy April 2018",
+  "retrieved": "2026-11-06",
+  "license": "CC0-1.0",
+  "download_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "download_sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "snapshot_sha256": "0ae4a7a64654e7a014bb14fc1ccc7435e68d77a84e36eba794288548693fc79a",
+  "records": 153,
+  "note": "Nutrient facts retained from official records. Unknown values remain null.",
+  "expansion_manifest": "EverydayFoodExpansion.json"
+}

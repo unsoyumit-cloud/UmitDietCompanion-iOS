@@ -76,12 +76,12 @@ struct HealthContextBuilder {
 
         return HealthContext(
             healthScore: snapshot.healthScore,
-            hydrationProgress: hydrationProgress,
-            nutritionProgress: nutritionProgress,
-            movementProgress: movementProgress,
-            sleepProgress: sleepProgress,
-            heartProgress: heartProgress,
-            weightProgress: weightProgress
+            hydrationProgress: profile.waterGoal > 0 ? hydrationProgress : nil,
+            nutritionProgress: metrics.calorieIntake > 0 && profile.calorieGoal > 0 ? nutritionProgress : nil,
+            movementProgress: metrics.steps > 0 && profile.stepGoal > 0 ? movementProgress : nil,
+            sleepProgress: metrics.sleepHours.isFinite && metrics.sleepHours > 0 && profile.sleepGoal > 0 ? sleepProgress : nil,
+            heartProgress: metrics.restingHeartRate > 0 ? heartProgress : nil,
+            weightProgress: metrics.weight.isFinite && metrics.weight > 0 && profile.startWeight > profile.targetWeight ? weightProgress : nil
         )
     }
 }

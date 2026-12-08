@@ -38,7 +38,7 @@ struct SleepStageCard<Destination: View>: View {
                         .foregroundStyle(stage.color)
                         .frame(width: 28)
 
-                    Text(stage.title)
+                    Text(L10n.text(stage.title))
                         .font(.headline)
 
                     Spacer(minLength: 8)

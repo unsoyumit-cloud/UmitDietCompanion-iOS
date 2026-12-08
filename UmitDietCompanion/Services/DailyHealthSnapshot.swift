@@ -30,6 +30,7 @@ struct DailyHealthSnapshot {
 
     /// Complete set of normalized health metrics.
     let metrics: DailyHealthMetrics
+    let energyBalance: L2EnergyBalance
 
     // MARK: - Dashboard
 

@@ -22,12 +22,12 @@ struct AIInsightCard: View {
                     .font(.title2)
                     .foregroundStyle(.blue)
 
-                Text(title)
+                Text(L10n.text(title))
                     .font(.headline)
 
             }
 
-            Text(message)
+            Text(L10n.text(message))
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

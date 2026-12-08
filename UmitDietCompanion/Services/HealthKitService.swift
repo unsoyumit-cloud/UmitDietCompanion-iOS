@@ -82,6 +82,7 @@ final class HealthKitService {
     func requestAuthorization()
         async throws {
 
+        guard AppHealthSync.isEnabled else { throw AppHealthSync.Disabled() }
         guard isAvailable else {
             return
         }

@@ -286,7 +286,7 @@ struct CoffeeDetailView: View {
         Button {
             selectedStyle = style
         } label: {
-            Text(title)
+            Text(L10n.text(title))
                 .font(.system(size: 15, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
@@ -324,7 +324,7 @@ struct CoffeeDetailView: View {
             Text(value)
                 .font(.system(size: 18, weight: .bold))
 
-            Text(title)
+            Text(L10n.text(title))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

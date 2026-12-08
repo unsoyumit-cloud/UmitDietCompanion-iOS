@@ -52,6 +52,14 @@ struct UserProfile {
     var stepGoal: Int
     var sleepGoal: Double
 
+    /// Zero means the user has not selected a monthly loss target.
+    var monthlyWeightLossGoal: Double = 0
+
+    var dailyEnergyDeficitGoal: Int {
+        guard monthlyWeightLossGoal.isFinite, monthlyWeightLossGoal > 0 else { return 0 }
+        return Int((monthlyWeightLossGoal * 7700 / 30).rounded())
+    }
+
     // MARK: - Configuration
 
     var preferences = UserPreferences()

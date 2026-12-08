@@ -1066,6 +1066,7 @@ struct WeightCard: View {
     // MARK: - Save Weight
 
     private func saveWeight() {
+        guard AppHealthSync.isEnabled else { return }
 
         guard
             let newWeight =
@@ -1165,6 +1166,10 @@ struct WeightCard: View {
     // MARK: - HealthKit History
 
     private func loadWeightHistory() async {
+        guard AppHealthSync.isEnabled else {
+            isLoadingHistory = false
+            return
+        }
 
         isLoadingHistory = true
 

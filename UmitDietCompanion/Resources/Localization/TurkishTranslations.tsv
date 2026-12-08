@@ -1,0 +1,643 @@
+Language	Dil
+App language	Uygulama dili
+System default	Sistem dili
+Changes apply immediately. System default follows your iPhone language.	Değişiklikler hemen uygulanır. Sistem dili, iPhone’unuzun dilini kullanır.
+Settings	Ayarlar
+Personal	Kişisel bilgiler
+Name	Ad
+Your name	Adınız
+Birth Date	Doğum tarihi
+Date of birth	Doğum tarihi
+Gender	Cinsiyet
+Male	Erkek
+Female	Kadın
+Body	Vücut
+Height	Boy
+Current Weight	Güncel kilo
+Current weight	Güncel kilo
+Starting Weight	Başlangıç kilosu
+Start Weight	Başlangıç kilosu
+Target Weight	Hedef kilo
+Target weight	Hedef kilo
+Weight goal	Kilo hedefi
+Activity Level	Hareket düzeyi
+Activity level	Hareket düzeyi
+Eating Style	Beslenme tarzı
+Eating style	Beslenme tarzı
+Sedentary	Hareketsiz
+Lightly Active	Az hareketli
+Moderately Active	Orta düzey hareketli
+Active	Hareketli
+Athlete	Sporcu
+Standard	Standart
+Intermittent Fasting	Aralıklı oruç
+Vegetarian	Vejetaryen
+Vegan	Vegan
+Other	Diğer
+Goals	Hedefler
+Goal	Hedef
+Daily Goals	Günlük hedefler
+Daily goals	Günlük hedefler
+Lifestyle	Yaşam tarzı
+Coaching	Koçluk
+Coaching Style	Koçluk tarzı
+Supportive	Destekleyici
+Direct	Doğrudan
+Balanced	Dengeli
+Motivational	Motive edici
+Opportunity Coaching	Fırsat önerileri
+Habit Learning	Alışkanlık öğrenimi
+Connected Health Sources	Bağlı sağlık kaynakları
+Health Data Source	Sağlık verisi kaynağı
+Connected	Bağlı
+Not connected	Bağlı değil
+Automatic	Otomatik
+Preferred watch	Tercih edilen saat
+Notifications	Bildirimler
+Water & Meal Reminders	Su ve öğün hatırlatmaları
+Location Suggestions	Konum önerileri
+Grocery Suggestions	Market önerileri
+Privacy	Gizlilik
+Save	Kaydet
+Cancel	Vazgeç
+Close	Kapat
+Back	Geri
+Continue	Devam et
+Done	Bitti
+Edit	Düzenle
+Delete	Sil
+Retry	Tekrar dene
+Reset	Sıfırla
+Choose	Seç
+Add	Ekle
+Enter	Gir
+Optional	İsteğe bağlı
+Required	Gerekli
+Date	Tarih
+Time	Saat
+Today	Bugün
+Day	Gün
+Night	Gece
+Week	Hafta
+Daily	Günlük
+Weekly	Haftalık
+Monthly	Aylık
+Hourly	Saatlik
+Period	Dönem
+Summary	Özet
+Average	Ortalama
+Minimum	En düşük
+Maximum	En yüksek
+Value	Değer
+Status	Durum
+Progress	İlerleme
+Target	Hedef
+Source unavailable	Kaynak bulunamadı
+No data	Veri yok
+Select	Seç
+Measurements	Ölçümler
+BMI	VKİ
+Health Connections	Sağlık bağlantıları
+Sync	Eşitleme
+Sync on	Eşitleme açık
+Sync off	Eşitleme kapalı
+Sync Garmin data	Garmin verilerini eşitle
+Sync with Apple Health	Apple Sağlık ile eşitle
+Connect Garmin	Garmin’i bağla
+Disconnect	Bağlantıyı kes
+Disconnect Garmin	Garmin bağlantısını kes
+Disconnect Garmin?	Garmin bağlantısı kesilsin mi?
+Zindivo will stop Garmin sync. Previously imported records will stay in Zindivo.	Zindivo Garmin eşitlemesini durduracak. Daha önce aktarılan kayıtlar Zindivo’da kalacak.
+Manage access	Erişimi yönet
+Data availability	Veri kullanılabilirliği
+Apple Health	Apple Sağlık
+Apple Health sync enabled	Apple Sağlık eşitlemesi açık
+Health data shown in Zindivo depends on the permissions and measurements available on this device.	Zindivo’da gösterilen sağlık verileri, bu cihazdaki izinlere ve mevcut ölçümlere bağlıdır.
+Available readings depend on the permissions you selected in Health.	Mevcut ölçümler, Sağlık uygulamasında verdiğiniz izinlere bağlıdır.
+Open the Health app, tap your profile picture, then Apps and Services. Choose Zindivo to review or change the data it can read.	Sağlık uygulamasında profil resminize, ardından Uygulamalar ve Servisler’e dokunun. Okunabilen verileri görmek veya değiştirmek için Zindivo’yu seçin.
+Turning sync off stops new Apple Health reads and writes in Zindivo. Previously imported data stays on this device.	Eşitleme kapatıldığında Zindivo, Apple Sağlık’tan yeni veri okumaz veya yazmaz. Önceden aktarılan veriler bu cihazda kalır.
+Delete My Data	Verilerimi sil
+Delete all Zindivo data?	Tüm Zindivo verileri silinsin mi?
+Delete local Zindivo data?	Bu cihazdaki Zindivo verileri silinsin mi?
+Delete local data to switch accounts	Hesap değiştirmek için yerel verileri sil
+Data deletion scheduled	Veri silme işlemi planlandı
+Fully close Zindivo and reopen it to finish deleting your data.	Verilerinizin silinmesini tamamlamak için Zindivo’yu tamamen kapatıp yeniden açın.
+Deleting Zindivo data…	Zindivo verileri siliniyor…
+Zindivo couldn’t finish deleting your data.	Zindivo verilerinizi silmeyi tamamlayamadı.
+Local records and saved connections will be permanently removed after you close and reopen Zindivo.	Zindivo’yu kapatıp yeniden açtığınızda yerel kayıtlar ve kaydedilmiş bağlantılar kalıcı olarak silinecek.
+This permanently deletes your Zindivo records, settings and saved Garmin sign-in from this device when you reopen the app. Your original Apple Health and Garmin records stay in those services.	Uygulamayı yeniden açtığınızda bu cihazdaki Zindivo kayıtları, ayarlar ve Garmin oturumu kalıcı olarak silinir. Apple Sağlık ve Garmin’deki asıl kayıtlarınız bu servislerde kalır.
+Zindivo Account	Zindivo hesabı
+Zindivo ID	Zindivo kimliği
+Your account	Hesabınız
+Sign in	Giriş yap
+Sign Out	Çıkış yap
+Sign out of Zindivo?	Zindivo’dan çıkış yapılsın mı?
+Linked sign-in methods	Bağlı giriş yöntemleri
+Apple connected	Apple bağlı
+Google connected	Google bağlı
+Continue with Google	Google ile devam et
+Confirm with Google	Google ile doğrula
+Link Google account	Google hesabını bağla
+Continue on this device	Bu cihazda devam et
+You can connect an account later in Settings.	Daha sonra Ayarlar’dan bir hesap bağlayabilirsiniz.
+Use Apple or Google to keep one Zindivo account.	Tek bir Zindivo hesabı için Apple veya Google ile giriş yapın.
+Welcome to Zindivo	Zindivo’ya hoş geldiniz
+Signing in associates existing Zindivo records on this device with your account. Health records currently stay on this device.	Giriş yapmak, bu cihazdaki mevcut Zindivo kayıtlarını hesabınızla ilişkilendirir. Sağlık kayıtları şu anda bu cihazda tutulur.
+Your local records will be locked until you sign in again with the same account.	Aynı hesapla yeniden giriş yapana kadar yerel kayıtlarınız kilitli kalır.
+Sign in to the account that owns this device’s Zindivo records.	Bu cihazdaki Zindivo kayıtlarının bağlı olduğu hesapla giriş yapın.
+Delete Zindivo Account	Zindivo hesabını sil
+Delete your Zindivo account?	Zindivo hesabınız silinsin mi?
+Confirm your identity to permanently delete your Zindivo account.	Zindivo hesabınızı kalıcı olarak silmek için kimliğinizi doğrulayın.
+You will verify your identity. Your Zindivo sign-in account will be deleted and local records will be removed after you close and reopen the app.	Kimliğinizi doğruladıktan sonra Zindivo giriş hesabınız silinecek. Uygulamayı kapatıp yeniden açtığınızda yerel kayıtlar da kaldırılacak.
+Apple sign-in is not available yet. You can continue with Google.	Apple ile giriş henüz hazır değil. Google ile devam edebilirsiniz.
+Account sign-in is awaiting service configuration. You can use Zindivo on this device in the meantime.	Hesap girişi için servis ayarları bekleniyor. Bu sırada Zindivo’yu bu cihazda kullanabilirsiniz.
+Connecting…	Bağlanıyor…
+Connecting...	Bağlanıyor…
+Let’s get to know you	Sizi tanıyalım
+Enter your own details to personalize Zindivo. You can edit them later in Settings.	Zindivo’yu kişiselleştirmek için bilgilerinizi girin. Daha sonra Ayarlar’dan değiştirebilirsiniz.
+Choose your starting goals	Başlangıç hedeflerinizi seçin
+Water, steps and sleep have editable starting values. Calories and monthly weight loss are optional.	Su, adım ve uyku hedeflerinin başlangıç değerlerini değiştirebilirsiniz. Kalori ve aylık kilo kaybı hedefleri isteğe bağlıdır.
+Monthly weight loss	Aylık kilo kaybı
+For a weight-loss goal, choose 0–4 kg per month. Leaving this empty keeps the calorie deficit target unset.	Kilo verme hedefi için ayda 0–4 kg seçin. Boş bırakırsanız kalori açığı hedefi belirlenmez.
+Enter your current weight.	Güncel kilonuzu girin.
+Set Up Zindivo	Zindivo’yu kur
+Save Profile	Profili kaydet
+Connect your health sources	Sağlık kaynaklarınızı bağlayın
+Connections are optional. You can log meals and drinks without connecting a watch.	Bağlantılar isteğe bağlıdır. Saat bağlamadan da öğün ve içecek kaydedebilirsiniz.
+Enable Apple Health	Apple Sağlık’ı etkinleştir
+Optional reminders	İsteğe bağlı hatırlatmalar
+You can manage connections and reminders in Settings.	Bağlantıları ve hatırlatmaları Ayarlar’dan yönetebilirsiniz.
+Start Using Zindivo	Zindivo’yu kullanmaya başla
+Step 3 of 3	Adım 3 / 3
+Step %lld of 3	Adım %lld / 3
+%.1f kg/month	%.1f kg/ay
+Calculated daily deficit target: %lld kcal	Hesaplanan günlük kalori açığı hedefi: %lld kcal
+Activities	Aktiviteler
+Activity	Aktivite
+Steps	Adım
+steps	adım
+Daily Steps	Günlük adım
+Step goal	Adım hedefi
+Calories	Kalori
+Energy	Enerji
+Energy Balance	Enerji dengesi
+Intake	Alınan
+Deficit	Açık
+Surplus	Fazla
+Balance	Denge
+Energy target	Enerji hedefi
+Energy trends	Enerji değişimi
+Current daily target	Güncel günlük hedef
+Current target %lld kcal	Güncel hedef %lld kcal
+Remaining to goal	Hedefe kalan
+Active Calories	Aktif kalori
+Resting Calories	Dinlenme kalorisi
+Workout Calories	Antrenman kalorisi
+Total Calories Burned	Yakılan toplam kalori
+Total energy burned today	Bugün yakılan toplam enerji
+Active + resting expenditure	Aktif + dinlenme harcaması
+Calories burned through movement	Hareketle yakılan kalori
+Calories from movement	Hareketten gelen kalori
+Calories your body uses at rest	Vücudunuzun dinlenmede kullandığı kalori
+Energy your body uses at rest	Vücudunuzun dinlenmede kullandığı enerji
+Today's recorded balance	Bugünün kayıtlı enerji dengesi
+Energy expenditure data is not available yet.	Enerji harcaması verisi henüz yok.
+No balance records	Enerji dengesi kaydı yok
+No records with both intake and expenditure are available for this period.	Bu dönem için hem alım hem harcama içeren kayıt bulunmuyor.
+Estimated daily target · %lld kcal deficit	Tahmini günlük hedef · %lld kcal açık
+Planning estimate based on a 30-day month and 7,700 kcal/kg. Actual weight change may differ.	Planlama tahmini, 30 günlük ay ve 7.700 kcal/kg üzerinden hesaplanır. Gerçek kilo değişimi farklı olabilir.
+Updates automatically as you add or remove meals. This balance uses your recorded intake so far.	Öğün ekledikçe veya sildikçe otomatik güncellenir. Bu denge, şu ana kadar kaydettiğiniz alımı kullanır.
+Deficit / surplus = burned − intake. Above zero means a deficit; below zero means a surplus. Incomplete meal logs can overstate the deficit.	Açık / fazla = yakılan − alınan. Sıfırın üzeri açık, altı fazladır. Eksik öğün kayıtları açığı olduğundan yüksek gösterebilir.
+Today’s totals so far appear as three points. Choose Weekly or Monthly to see the lines across days.	Bugünün şu ana kadarki toplamları üç noktayla gösterilir. Günler arasındaki çizgileri görmek için Haftalık veya Aylık seçin.
+Last %lld days · daily intake, expenditure and their difference. Missing days are excluded.	Son %lld gün · günlük alım, harcama ve aralarındaki fark. Verisi olmayan günler dahil edilmez.
+Liquids	Sıvılar
+Water	Su
+Tea	Çay
+Coffee	Kahve
+Alcohol	Alkol
+Soft Drink	Gazlı içecek
+Soft Drinks	Gazlı içecekler
+Energy Drink	Enerji içeceği
+Energy Drinks	Enerji içecekleri
+Add Sugar	Şeker ekle
+Single	Tek
+Double	Çift
+Size	Boyut
+Today's Liquid Intake	Bugünün sıvı alımı
+Water Quick Actions	Hızlı su ekleme
+Quick Actions	Hızlı işlemler
+Add 1 Cup	1 bardak ekle
+Water — Last 7 Days	Su — son 7 gün
+No tea logged today.	Bugün çay kaydı yok.
+No coffee logged today.	Bugün kahve kaydı yok.
+No alcohol logged today.	Bugün alkol kaydı yok.
+No soft drink logged today.	Bugün gazlı içecek kaydı yok.
+No energy drink logged today.	Bugün enerji içeceği kaydı yok.
+Not enough water data for the last 7 days.	Son 7 gün için yeterli su verisi yok.
+%lld beverages	%lld içecek
+%lld drink%@	%lld içecek%@
+%lld cup%@	%lld bardak%@
+%lld%% of daily goal	Günlük hedefin %lld%% kadarı
+Nutrition	Beslenme
+Your food library	Yemek kütüphaneniz
+Zindivo food library	Zindivo yemek kütüphanesi
+Food Library	Yemek kütüphanesi
+Food	Yemek
+Foods	Yemekler
+Meal	Öğün
+Meals	Öğünler
+Meal type	Öğün türü
+Breakfast	Kahvaltı
+Lunch	Öğle yemeği
+Dinner	Akşam yemeği
+Snack	Ara öğün
+breakfast	kahvaltı
+lunch	öğle yemeği
+dinner	akşam yemeği
+snack	ara öğün
+Add Meal	Öğün ekle
+Edit Meal	Öğünü düzenle
+Add food	Yemek ekle
+Choose foods and portions	Yemek ve porsiyonları seçin
+Choose foods and portions. Nutrition is calculated on your phone, without an AI query.	Yemek ve porsiyonları seçin. Besin değerleri AI sorgusu olmadan telefonunuzda hesaplanır.
+Drinks are recorded in Liquids. Portions are estimates; you can enter grams.	İçecekler Sıvılar bölümüne kaydedilir. Porsiyonlar tahminidir; gram girebilirsiniz.
+Amount	Miktar
+Unit	Birim
+Portion unit	Porsiyon birimi
+Bowl	Kase
+Plate	Tabak
+Piece	Adet
+Grams	Gram
+Pieces	Adet
+Servings	Porsiyon
+Bowls	Kase
+Decrease amount	Miktarı azalt
+Increase amount	Miktarı artır
+Save Meal	Öğünü kaydet
+Saving…	Kaydediliyor…
+Discard this meal?	Bu öğünden vazgeçilsin mi?
+Discard	Vazgeç
+Keep editing	Düzenlemeye devam et
+Select a food (optional)	Yemek seçin (isteğe bağlı)
+Category	Kategori
+All foods	Tüm yemekler
+Searching all categories	Tüm kategorilerde aranıyor
+Search foods, e.g. salatalık or hıyar	Yemek ara, ör. mercimek çorbası
+No matching foods	Eşleşen yemek bulunamadı
+Try another name, create a custom food, or review an AI estimate.	Başka bir ad deneyin, özel yemek oluşturun veya AI tahminini inceleyin.
+Create custom food	Özel yemek oluştur
+Custom Food	Özel yemek
+Nutrition per 100 g	100 g başına besin değerleri
+Use the package label or a known recipe. Leave fiber blank if unknown. Enter 0 for a real zero.	Ambalaj etiketini veya bilinen bir tarifi kullanın. Lif bilinmiyorsa boş bırakın. Gerçekten sıfırsa 0 girin.
+Recipe estimate	Tarif tahmini
+Reference recipe · actual preparation may vary.	Referans tarif · gerçek hazırlanışı farklı olabilir.
+Reference recipes, not exact measurements of your meal.	Bunlar referans tariflerdir; öğününüzün kesin ölçümleri değildir.
+Manufacturer label · named product	Üretici etiketi · belirtilen ürün
+Manufacturer label · this product only. Use the package label if it differs.	Üretici etiketi · yalnızca bu ürün içindir. Farklıysa ambalaj etiketini kullanın.
+Approximate reference · enter grams	Yaklaşık referans · gram girin
+User-entered nutrition	Kullanıcının girdiği besin değerleri
+Branded foods use their named manufacturer labels. Recipes and portions are estimates. Fiber is shown when available.	Markalı ürünler için ilgili üretici etiketi kullanılır. Tarifler ve porsiyonlar tahminidir. Lif, veri varsa gösterilir.
+Ingredient references: USDA FoodData Central	Malzeme kaynağı: USDA FoodData Central
+Red lentil reference: CoFID 2021 · OGL v3.0	Kırmızı mercimek kaynağı: CoFID 2021 · OGL v3.0
+Enter a valid amount greater than zero.	Sıfırdan büyük geçerli bir miktar girin.
+Values follow the listed recipe. Add extra oil as a separate food.	Değerler belirtilen tarife göredir. Ekstra yağı ayrı bir besin olarak ekleyin.
+Meal Quality	Öğün kalitesi
+Food Breakdown	Yemek dökümü
+Today's Meals	Bugünün öğünleri
+Add Today's Meal	Bugüne öğün ekle
+Add Meal for Another Day	Başka güne öğün ekle
+Add Meal for This Day	Bu güne öğün ekle
+No meals logged yet	Henüz öğün kaydı yok
+No meals logged on this day.	Bu gün için öğün kaydı yok.
+Add your first meal to start tracking your nutrition.	Beslenme takibine başlamak için ilk öğününüzü ekleyin.
+Meal Date	Öğün tarihi
+Choose a date for your meal	Öğününüz için bir tarih seçin
+Use This Date	Bu tarihi kullan
+Choose a date	Tarih seçin
+Explore Another Day	Başka günü incele
+Explore Day	Günü incele
+View Another Day	Başka günü görüntüle
+Selected Day	Seçilen gün
+Show This Day	Bu günü göster
+Delete meal	Öğünü sil
+Delete Meal?	Öğün silinsin mi?
+This meal will be permanently deleted.	Bu öğün kalıcı olarak silinecek.
+Are you sure you want to delete "%@"? Its nutrition analysis will also be removed.	“%@” öğününü silmek istiyor musunuz? Besin analizi de silinecek.
+Foods, portions, nutrition values and the original date are preserved.	Yemekler, porsiyonlar, besin değerleri ve ilk tarih korunur.
+Nutrition analysis unavailable	Besin analizi bulunamadı
+This older meal has no saved nutrition. Add it again using the Food Library to calculate its nutrition offline.	Bu eski öğünün kayıtlı besin değerleri yok. Çevrimdışı hesaplamak için Yemek Kütüphanesi’nden yeniden ekleyin.
+Nutrition · Last 7 Days	Beslenme · son 7 gün
+Nutrition History	Beslenme geçmişi
+No nutrition history yet	Henüz beslenme geçmişi yok
+Log a few meals to see your nutrition trend.	Beslenme eğiliminizi görmek için birkaç öğün kaydedin.
+Log meals to start building your nutrition history.	Beslenme geçmişinizi oluşturmak için öğün kaydedin.
+Daily Nutrition	Günlük beslenme
+Nutrition Targets	Beslenme hedefleri
+Nutrition reference ranges	Beslenme referans aralıkları
+Nutrition targets are calculated from your profile, activity level, current weight and goals.	Beslenme hedefleri profiliniz, hareket düzeyiniz, güncel kilonuz ve hedeflerinize göre hesaplanır.
+%lld meals	%lld öğün
+%lld kcal · %lld g protein	%lld kcal · %lld g protein
+%lld kcal • %lld g protein • %lld g fiber	%lld kcal • %lld g protein • %lld g lif
+%lld meals • %lld kcal • %lld g protein	%lld öğün • %lld kcal • %lld g protein
+%@ · estimated	%@ · tahmini
+%@ Detail	%@ ayrıntısı
+From %@	%@ kaynağından
+Remove %@	%@ kaldır
+Protein	Protein
+Carbohydrates	Karbonhidrat
+Carbs	Karbonhidrat
+Fat	Yağ
+Fiber	Lif
+Soup	Çorba
+Main dish	Ana yemek
+Salad & mezze	Salata ve meze
+Dessert	Tatlı
+Eggs & hot dishes	Yumurta ve sıcak yemekler
+Cheese & dairy	Peynir ve süt ürünleri
+Bread & pastries	Ekmek ve hamur işleri
+Sides & spreads	Yan yemek ve sürmelikler
+Cereals	Tahıllar
+Vegetables & fruit	Sebze ve meyve
+Other foods	Diğer yiyecekler
+Can’t find your food? Try AI analysis	Yemeğinizi bulamadınız mı? AI ile analiz edin
+Analyze with AI	AI ile analiz et
+AI meal analysis	AI yemek analizi
+Input	Giriş
+Text	Yazı
+Photo	Fotoğraf
+Choose photo	Fotoğraf seç
+Loading photo…	Fotoğraf yükleniyor…
+Send to AI	AI’ye gönder
+Analyzing…	Analiz ediliyor…
+Analyzing your meal...	Öğününüz analiz ediliyor…
+Review AI estimate	AI tahminini inceleyin
+Are these foods correct?	Bu yemekler doğru mu?
+AI estimate · %lld attempts remaining today	AI tahmini · bugün %lld hakkınız kaldı
+AI estimate · check the food and adjust its portion before saving.	AI tahmini · kaydetmeden önce yemeği kontrol edip porsiyonunu düzenleyin.
+Use these foods & adjust portions	Bu yemekleri kullan ve porsiyonları düzenle
+Not correct — edit input	Doğru değil — girişi düzenle
+More information needed	Ek bilgi gerekiyor
+Update your description before requesting another analysis.	Yeni analiz istemeden önce açıklamanızı güncelleyin.
+Changing the amount updates these estimates without another AI request.	Miktarı değiştirmek, yeni AI sorgusu olmadan tahmini günceller.
+Weight for pieces, servings and bowls will be estimated. Use grams if known.	Adet, porsiyon ve kase için ağırlık tahmin edilir. Biliyorsanız gram kullanın.
+e.g. California sushi	ör. California suşi
+Use AI when you cannot find the right food in the library. Your description or photo will be sent to OpenAI through Zindivo’s service.	Yemek kütüphanede yoksa AI kullanabilirsiniz. Açıklamanız veya fotoğrafınız Zindivo servisi üzerinden OpenAI’a gönderilir.
+Up to 10 AI attempts per day (UTC). Failed attempts may count. Results are estimates; check foods and portions before saving.	Günde en fazla 10 AI denemesi (UTC). Başarısız denemeler de sayılabilir. Sonuçlar tahminidir; kaydetmeden önce yemek ve porsiyonları kontrol edin.
+Analysis	Analiz
+Use Photo	Fotoğrafı kullan
+Retake	Yeniden çek
+Preparing camera...	Kamera hazırlanıyor…
+Voice Meal	Sesli öğün girişi
+Tell us what you ate	Ne yediğinizi anlatın
+Describe your meal naturally.	Öğününüzü kendi cümlelerinizle anlatın.
+Tap the microphone and describe your meal.	Mikrofona dokunup öğününüzü anlatın.
+Listening...	Dinleniyor…
+Finishing...	Tamamlanıyor…
+Just a moment...	Biraz bekleyin…
+Use This Description	Bu açıklamayı kullan
+Sleep	Uyku
+Total Sleep	Toplam uyku
+Deep Sleep	Derin uyku
+Light Sleep	Hafif uyku
+REM Sleep	REM uykusu
+Awake	Uyanıklık
+Sleep Quality	Uyku kalitesi
+Sleep Score · %lld/100	Uyku puanı · %lld/100
+Sleep Share	Uyku dağılımı
+Core Sleep Detail	Temel uyku ayrıntısı
+Deep Sleep Detail	Derin uyku ayrıntısı
+Light Sleep Detail	Hafif uyku ayrıntısı
+REM Sleep Detail	REM uykusu ayrıntısı
+Awake Detail	Uyanıklık ayrıntısı
+Sleep Heart Rate	Uykuda nabız
+Night Metrics	Gece ölçümleri
+Night Activity	Gece aktivitesi
+Nightly summary	Gece özeti
+Most recent night	Son gece
+Average awake time per night	Gece başına ortalama uyanıklık
+Average per night · %lld of %lld nights with data	Gece başına ortalama · %lld / %lld gece verisi
+Total awake time	Toplam uyanıklık
+awake during the night	gece uyanık kalınan süre
+of total sleep	toplam uykunun
+No Saved Nightly Data	Kayıtlı gece verisi yok
+No saved nightly values are available for this period yet.	Bu dönem için henüz kayıtlı gece ölçümü yok.
+No sleep share data for this period	Bu dönem için uyku dağılımı verisi yok
+No timestamped series is available for this night, so the summary is shown without hourly points.	Bu geceye ait zaman damgalı seri yok; özet saatlik noktalar olmadan gösterilir.
+No value is available for the most recent night.	Son gece için değer bulunmuyor.
+Important metrics collected\nfrom your body during the night.	Gece boyunca vücudunuzdan\ntoplanan önemli ölçümler.
+Garmin's saved nightly HRV summary does not include a minimum value.	Garmin’in kayıtlı gece HRV özetinde en düşük değer bulunmuyor.
+Hourly SpO₂ averages are available; the nightly minimum has no hourly timestamp.	Saatlik SpO₂ ortalamaları var; gecenin en düşük değerinin saat bilgisi bulunmuyor.
+The nightly SpO₂ minimum has no hourly timestamp, so it is not plotted as an hourly point.	Gecenin en düşük SpO₂ değerinin saat bilgisi yok; saatlik nokta olarak çizilmez.
+Heart Rate	Nabız
+Heart	Kalp
+Resting Heart Rate	Dinlenme nabzı
+Respiratory Rate	Solunum sayısı
+Blood Pressure	Tansiyon
+Blood Pressure Readings	Tansiyon ölçümleri
+Log Blood Pressure	Tansiyon kaydet
+Log Reading	Ölçüm kaydet
+Systolic	Sistolik
+Diastolic	Diyastolik
+Record a reading from your blood pressure monitor.	Tansiyon aletinizden aldığınız ölçümü kaydedin.
+Track your readings here when needed.	Gerektiğinde ölçümlerinizi burada takip edin.
+Not enough heart data for the last 7 days.	Son 7 gün için yeterli kalp verisi yok.
+Heart, HRV, SpO₂ and more	Kalp, HRV, SpO₂ ve daha fazlası
+Latest reading	Son ölçüm
+Weight	Kilo
+Update Weight	Kiloyu güncelle
+Weight and body measurements	Kilo ve vücut ölçümleri
+Weight details and measurements	Kilo ayrıntıları ve ölçümler
+Not enough weight data for the last 7 days.	Son 7 gün için yeterli kilo verisi yok.
+We're tracking your weight trend. As we collect more data, we'll look for interesting patterns between your weight changes, nutrition, and daily habits. 👀	Kilo değişiminizi takip ediyoruz. Veri biriktikçe kilo, beslenme ve günlük alışkanlıklarınız arasındaki örüntüleri inceleyeceğiz. 👀
+History Chart	Geçmiş grafiği
+No History Yet	Henüz geçmiş yok
+We'll show the pattern here once enough Health data is available.	Yeterli sağlık verisi oluştuğunda değişimi burada göstereceğiz.
+There are no saved measurements for this period yet.	Bu dönem için henüz kayıtlı ölçüm yok.
+Health data will appear here once it is available.	Sağlık verileri hazır olduğunda burada görünecek.
+What does this mean?	Bu ne anlama geliyor?
+There is no need to hit a perfect number every day. We care more about your overall pattern and consistency.	Her gün kusursuz bir sayıya ulaşmanız gerekmiyor. Genel düzeniniz ve sürekliliğiniz daha önemli.
+This isn't a target to maximize or minimize. We mainly look at the pattern over time.	Bu, en yükseğe veya en düşüğe çekilecek bir hedef değil. Esas olarak zaman içindeki değişime bakıyoruz.
+Today's steps and distance	Bugünün adımları ve mesafesi
+Your daily movement through steps	Adımlarla günlük hareketiniz
+Steps are one of the simplest ways to understand your daily movement.	Adımlar, günlük hareketinizi anlamanın en kolay yollarından biridir.
+Today's recorded activities	Bugünün kayıtlı aktiviteleri
+Total Active	Toplam hareket
+Workouts	Antrenmanlar
+Workout Details	Antrenman ayrıntıları
+Add Workout	Antrenman ekle
+Choose your workouts	Antrenmanlarınızı seçin
+Select the activities you want to keep visible in your Activities screen.	Aktiviteler ekranında görünmesini istediğiniz aktiviteleri seçin.
+No workouts	Antrenman yok
+No workouts recorded today	Bugün kayıtlı antrenman yok
+No workout history yet.	Henüz antrenman geçmişi yok.
+No activity history yet.	Henüz aktivite geçmişi yok.
+Looks like a rest day. That's okay too.	Dinlenme günü gibi görünüyor. Bu da normal.
+Tap to view your 7-day workout history.	7 günlük antrenman geçmişinizi görmek için dokunun.
+Your workout activity over the last 7 days	Son 7 gündeki antrenmanlarınız
+Workout data will appear here once it is available.	Antrenman verileri hazır olduğunda burada görünecek.
+Workout calories are already included in Active Energy, so we don't add them twice.	Antrenman kalorileri aktif enerjiye zaten dahildir; iki kez eklemiyoruz.
+Activity values use the selected watch when it has data. The other source is used only when the selected watch has no value for that day and metric.	Veri varsa seçili saatin aktivite değerleri kullanılır. Diğer kaynak yalnızca seçili saatte o gün ve ölçüm için veri yoksa kullanılır.
+Resting calories represent the energy your body uses to maintain essential functions while at rest.	Dinlenme kalorisi, vücudunuzun dinlenirken temel işlevlerini sürdürmek için kullandığı enerjidir.
+Most Successful Days	En başarılı günler
+Top 3 Successful Days	En başarılı 3 gün
+Last 7 Days	Son 7 gün
+Last 7 days	Son 7 gün
+%lld days	%lld gün
+%lld of %lld days with data	%lld / %lld gün verisi
+Your highest resting energy day was %@ with %lld kcal.	En yüksek dinlenme enerjiniz %@ günü %lld kcal oldu.
+Your most active calorie day was %@ with %lld kcal.	En yüksek aktif kaloriniz %@ günü %lld kcal oldu.
+Your most active step day was %@ with %@ steps.	En yüksek adım sayınız %@ günü %@ oldu.
+%@ steps	%@ adım
+%lld workout%@	%lld antrenman%@
+Water reminders	Su hatırlatmaları
+Meal log reminders	Öğün kaydı hatırlatmaları
+Reminders	Hatırlatmalar
+Every two hours from 09:00 to 21:00.	09.00–21.00 arasında iki saatte bir.
+Lunch at 14:00 and dinner at 20:00. Breakfast at 11:00 is included unless your Eating Style is Intermittent Fasting. Logged meals cancel that day's reminder.	Öğle yemeği 14.00’te, akşam yemeği 20.00’de hatırlatılır. Aralıklı oruç seçili değilse kahvaltı 11.00’de eklenir. Kaydedilen öğün o günkü hatırlatmayı iptal eder.
+Open Zindivo at least once every two weeks to keep meal reminders up to date.	Öğün hatırlatmalarını güncel tutmak için Zindivo’yu en az iki haftada bir açın.
+Allow notifications for Zindivo in iPhone Settings to receive reminders.	Hatırlatma almak için iPhone Ayarları’ndan Zindivo bildirimlerine izin verin.
+Open iPhone Settings	iPhone Ayarları’nı aç
+Water reminders run every two hours from 09:00 to 21:00. Meal reminders follow your eating style. If you enable reminders, iPhone will ask for notification permission when you finish.	Su hatırlatmaları 09.00–21.00 arasında iki saatte bir gelir. Öğün hatırlatmaları beslenme tarzınıza göre ayarlanır. Açarsanız kurulum sonunda bildirim izni istenir.
+Intermittent Fasting uses lunch and dinner reminders, with breakfast reminders turned off.	Aralıklı oruçta öğle ve akşam yemeği hatırlatmaları kullanılır; kahvaltı hatırlatması kapalıdır.
+Nearby grocery suggestions	Yakındaki market önerileri
+Location access	Konum erişimi
+Enable background visits	Arka planda ziyaret algılama
+Background suggestions require Always location access. iOS decides when visit updates arrive.	Arka plan önerileri için Her Zaman konum izni gerekir. Ziyaret güncellemelerinin zamanını iOS belirler.
+Find nearby grocery stores using Apple Maps and suggest foods based on your logged meals. Up to one suggestion a day, between 09:00 and 21:00. Nearby stores may be identified approximately.	Apple Haritalar ile yakındaki marketleri bulur ve kayıtlı öğünlerinize göre yiyecek önerir. 09.00–21.00 arasında günde en fazla bir öneri gönderilir. Market tespiti yaklaşık olabilir.
+How suggestions work	Öneriler nasıl çalışır?
+Suggestions use your existing weight goal, Eating Style and the balance of your logged meals. No extra nutrient targets are needed.	Öneriler mevcut kilo hedefinizi, beslenme tarzınızı ve kayıtlı öğünlerin dengesini kullanır. Ek besin hedefi gerekmez.
+Meal estimates may be incomplete. Suggestions describe the foods you logged and offer ideas for your next meal.	Öğün tahminleri eksik olabilir. Öneriler, kaydettiğiniz yemeklere göre sonraki öğününüz için fikir verir.
+AI Coach	AI koç
+AI Insight	AI değerlendirmesi
+AI Engine Healthy	AI sistemi çalışıyor
+Coach · %@	Koç · %@
+Today's priorities	Bugünün öncelikleri
+Recorded gaps, time of day and recovery guide the order. Missing data are kept separate from measured progress.	Sıralama kayıtlı eksiklere, günün saatine ve toparlanmaya göre belirlenir. Eksik veri, ölçülen ilerlemeden ayrı tutulur.
+No action required.	İşlem gerekmiyor.
+Score	Puan
+Severity	Önem düzeyi
+Cause	Neden
+Suggested Action	Önerilen işlem
+Pattern	Örüntü
+Series	Seri
+Style	Tarz
+Select an issue for diagnostics.	İncelemek için bir sorun seçin.
+🚨 %lld Actions Required	🚨 %lld işlem gerekiyor
+☢️ AI Reactor Console	☢️ AI tanılama paneli
+⭐ Daily Score	⭐ Günlük puan
+Daily Score	Günlük puan
+Body Battery	Vücut enerjisi
+Recovery	Toparlanma
+Good morning	Günaydın
+Good afternoon	İyi günler
+Good evening	İyi akşamlar
+Good night	İyi geceler
+☀️ Good morning	☀️ Günaydın
+🌞 Good afternoon	🌞 İyi günler
+🌤️ Good afternoon	🌤️ İyi günler
+🌥️ Good evening	🌥️ İyi akşamlar
+🌙 Good night	🌙 İyi geceler
+Morning	Sabah
+Midday	Öğle
+Afternoon	Öğleden sonra
+Evening	Akşam
+Zindivo logo	Zindivo logosu
+Your nutrition details will appear here shortly.	Besin ayrıntılarınız kısa süre içinde burada görünecek.
+Nutrition details	Besin ayrıntıları
+hours	saat
+kcal today	bugün kcal
+Your data today is generally aligned with your goals. Keep it up!	Bugünkü verileriniz genel olarak hedeflerinizle uyumlu. Böyle devam edin!
+Not bad, keep going!	Fena değil, devam edin!
+We can start fresh today.	Bugün yeni bir başlangıç yapabiliriz.
+Ümit's take	Koçun değerlendirmesi
+Nutrition check-in	Beslenme değerlendirmesi
+Your recorded meals have nutrition values. Include the remaining meals and snacks; a small recorded intake alone is not evidence of a good diet.	Kaydettiğiniz öğünlerin besin değerleri mevcut. Diğer öğünleri ve ara öğünleri de ekleyin; tek başına az miktarda kayıtlı tüketim, iyi beslenildiğini göstermez.
+Your recorded meals have nutrition values, but some fiber data are unavailable. Unknown fiber is not treated as zero. Keep remaining meals up to date.	Kaydettiğiniz öğünlerin besin değerleri mevcut ancak bazı lif verileri eksik. Bilinmeyen lif miktarı sıfır sayılmaz. Diğer öğünleri de kaydetmeye devam edin.
+Check your heart-rate trend	Nabız eğiliminizi kontrol edin
+Heart data unavailable	Nabız verisi yok
+Building your heart-rate reference	Kişisel nabız referansınız oluşuyor
+Heart-rate check-in	Nabız değerlendirmesi
+Recovery comes first	Önce toparlanma
+Recovery check-in	Toparlanma değerlendirmesi
+Recovery data unavailable	Toparlanma verisi yok
+Protect your sleep	Uykunuza zaman ayırın
+Make room for recovery	Toparlanmaya zaman ayırın
+Sleep duration check-in	Uyku süresi değerlendirmesi
+Check your sleep records	Uyku kayıtlarınızı kontrol edin
+Set your water goal	Su hedefinizi belirleyin
+Record your water	İçtiğiniz suyu kaydedin
+Water is behind today's pace	Su kaydınız günlük temponun gerisinde
+Water check-in	Su tüketimi değerlendirmesi
+Log your meals first	Önce öğünlerinizi kaydedin
+Complete missing nutrition	Eksik besin değerlerini tamamlayın
+Review recorded portions	Kayıtlı porsiyonları gözden geçirin
+Energy balance is provisional	Enerji dengesi henüz geçici
+Review the recorded energy gap	Kayıtlı enerji açığını gözden geçirin
+Recorded energy balance	Kayıtlı enerji dengesi
+Energy expenditure unavailable	Enerji harcaması verisi yok
+Keep activity gentle	Hafif hareketi tercih edin
+Leave step chasing for tomorrow	Adım hedefini yarına bırakın
+Set an activity goal	Hareket hedefi belirleyin
+A movement break may help	Kısa bir hareket molası iyi gelebilir
+Activity check-in	Hareket değerlendirmesi
+Sync activity first	Önce hareket verilerini eşzamanlayın
+Weight check-in	Kilo değerlendirmesi
+Weight data unavailable	Kilo verisi yok
+Your resting heart rate is above your recent personal reference. Recheck after a quiet rest before pushing activity.	Dinlenme nabzınız son dönemdeki kişisel referansınızın üzerinde. Hareketi artırmadan önce sakince dinlenip yeniden kontrol edin.
+Sync your watch to review today's resting heart rate. Missing readings are not treated as normal readings.	Bugünkü dinlenme nabzınızı görmek için saatinizi eşzamanlayın. Eksik ölçümler normal ölçüm sayılmaz.
+Today's resting reading is available. More prior days from the same source are needed before comparing your personal trend.	Bugünün dinlenme ölçümü mevcut. Kişisel eğiliminizi karşılaştırabilmek için aynı kaynaktan daha fazla geçmiş gün verisi gerekiyor.
+Today's resting reading is available for comparison with your recent reference. A single reading does not establish your health status.	Bugünün dinlenme ölçümü yakın dönem referansınızla karşılaştırılabilir. Tek bir ölçüm sağlık durumunuzu belirlemez.
+No current Body Battery reading is available. Use sleep and how you feel to guide today's effort.	Güncel Body Battery ölçümü yok. Bugünkü hareket düzeyinizi uykunuza ve nasıl hissettiğinize göre belirleyin.
+It's late. Wind down rather than trying to catch up on step or calorie targets tonight.	Saat geç oldu. Bu gece adım veya kalori hedefini tamamlamaya çalışmak yerine dinlenmeye hazırlanın.
+Your recorded sleep duration is near your chosen goal. Duration alone does not describe every aspect of sleep quality.	Kayıtlı uyku süreniz seçtiğiniz hedefe yakın. Süre tek başına uyku kalitesinin tüm yönlerini göstermez.
+Sync last night's sleep and set a sleep goal before comparing sleep duration.	Uyku süresini karşılaştırmadan önce son geceyi eşzamanlayıp bir uyku hedefi belirleyin.
+Choose your usual daily water goal in Settings to get a useful progress check.	İlerlemenizi değerlendirebilmek için Ayarlar’dan günlük su hedefinizi belirleyin.
+No water has been logged today. Record what you've had before interpreting the water ring.	Bugün su kaydı yok. Su halkasını değerlendirmeden önce içtiklerinizi kaydedin.
+No meals are recorded today. Add meals and portions before judging intake or the calorie deficit.	Bugün öğün kaydı yok. Tüketimi veya kalori açığını değerlendirmeden önce öğünleri ve porsiyonları ekleyin.
+Some recorded meals have no nutrition values. Add their foods and portions before interpreting today's energy balance.	Bazı kayıtlı öğünlerin besin değerleri eksik. Bugünkü enerji dengesini değerlendirmeden önce yiyecekleri ve porsiyonları ekleyin.
+Recorded intake is above your chosen daily calorie plan. Review portions and extras; avoid skipping meals or using exercise to compensate.	Kayıtlı tüketim günlük kalori planınızın üzerinde. Porsiyonları ve eklenenleri gözden geçirin; telafi için öğün atlamayın veya egzersiz yapmayın.
+Missing meal data can exaggerate a calorie deficit. Complete the food records before drawing a conclusion from this number.	Eksik öğün verileri kalori açığını olduğundan büyük gösterebilir. Bu sayıdan sonuç çıkarmadan önce yiyecek kayıtlarını tamamlayın.
+The energy ring uses recorded meal intake. Drink calories are logged separately, so check those too before interpreting the balance.	Enerji halkası kayıtlı öğün tüketimini kullanır. İçecek kalorileri ayrı kaydedildiğinden dengeyi değerlendirirken onları da kontrol edin.
+Sync active and resting energy before comparing intake with expenditure.	Tüketim ile harcamayı karşılaştırmadan önce aktif ve dinlenme enerjisini eşzamanlayın.
+Recovery takes priority over closing the step ring today. Consider only gentle movement if you feel ready.	Bugün toparlanma, adım halkasını tamamlamaktan önce gelir. Kendinizi hazır hissediyorsanız hafif hareketi değerlendirin.
+There is no need to catch up on a daily step goal late at night.	Gece geç saatte günlük adım hedefini tamamlamanız gerekmiyor.
+Set your chosen step goal before comparing activity progress.	Hareket ilerlemesini karşılaştırmadan önce adım hedefinizi belirleyin.
+Your recorded steps are behind the pace of your chosen goal. If you feel well, a short comfortable walk is a practical next step.	Kayıtlı adımlarınız seçtiğiniz hedefin temposunun gerisinde. İyi hissediyorsanız kısa ve rahat bir yürüyüş yapabilirsiniz.
+Your recorded steps are on pace for the time of day. No need to complete the whole daily goal this morning.	Kayıtlı adımlarınız günün saatine göre hedef temposunda. Günlük hedefin tamamını sabah bitirmeniz gerekmiyor.
+A current step reading is unavailable. Sync your watch before treating a missing reading as inactivity.	Güncel adım ölçümü yok. Eksik ölçümü hareketsizlik olarak değerlendirmeden önce saatinizi eşzamanlayın.
+Add a weight measurement when convenient to build a trend. Missing weight is not a negative health result.	Eğilim oluşturmak için uygun olduğunuzda kilo ölçümü ekleyin. Eksik kilo kaydı olumsuz bir sağlık sonucu değildir.
+Sign in to Zindivo to use AI analysis.	AI analizini kullanmak için Zindivo’ya giriş yapın.
+Choose either a meal description or a photo.	Bir öğün açıklaması veya fotoğraf seçin.
+Invalid server response.	Geçersiz sunucu yanıtı.
+Analysis is unavailable. Please try later.	Analiz şu anda kullanılamıyor. Lütfen daha sonra deneyin.
+☀️ Good morning	☀️ Günaydın
+🌞 Good afternoon	🌞 İyi günler
+🌤️ Good afternoon	🌤️ İyi günler
+🌥️ Good evening	🌥️ İyi akşamlar
+🌙 Good night	🌙 İyi geceler
+🏆 You're having an excellent day!	🏆 Harika bir gün geçiriyorsunuz!
+💪 You're doing great!	💪 Çok iyi gidiyorsunuz!
+🙂 Not bad, keep going!	🙂 Fena değil, devam edin!
+🍀 We can start fresh today.	🍀 Bugün yeni bir başlangıç yapabiliriz.
+Read the full coach message	Koç mesajının tamamını okuyun
+Yesterday's review	Dünün özeti
+New	Yeni
+%lld points to review	%lld nokta dikkat çekiyor
+Points to review	Dikkat çekenler
+A small step for today	Bugün için küçük bir adım
+Daily review	Günlük özet
+Morning notification	Sabah bildirimi
+Notification time	Bildirim saati
+Available after 04:00 local time. If background preparation cannot run, the review is prepared when you next open the app.	Yerel saatle 04.00’ten sonra hazırlanır. Arka planda hazırlanamıyorsa uygulamayı sonraki açışınızda hazırlanır.
+A reminder to review yesterday's records. It does not mean all device data have finished syncing.	Dünkü kayıtları incelemeniz için bir hatırlatmadır. Tüm cihaz verilerinin eşzamanlandığı anlamına gelmez.
+Notifications are disabled in iPhone Settings.	Bildirimler iPhone Ayarlar’da kapalı.
+Based on saved records. Sync your devices to complete missing data. Goals shown are your current settings.	Kaydedilmiş verilere dayanır. Eksikleri tamamlamak için cihazlarınızı eşzamanlayın. Gösterilen hedefler güncel ayarlarınızdır.
+Complete missing records. If you feel well, plan a short comfortable walk; you do not need to make up yesterday's targets.	Eksik kayıtları tamamlayın. İyi hissediyorsanız kısa ve rahat bir yürüyüş planlayın; dünkü hedefleri telafi etmeniz gerekmiyor.
+Water records missing	Su kayıtları eksik
+No water is recorded for this day. Missing records do not prove that you drank no water.	Bu güne ait su kaydı bulunamadı. Eksik kayıtlar hiç su içmediğiniz anlamına gelmez.
+Recorded water	Kayıtlı su tüketimi
+Recorded steps	Kayıtlı adımlar
+Activity data unavailable	Hareket verisi yok
+Sync your watch before treating missing activity records as inactivity.	Eksik hareket kaydını hareketsizlik olarak değerlendirmeden önce saatinizi eşzamanlayın.
+Review yesterday's records in Zindivo.	Zindivo’da dünkü kayıtlarınızı inceleyebilirsiniz.
+Preparing daily review…	Günlük özet hazırlanıyor…

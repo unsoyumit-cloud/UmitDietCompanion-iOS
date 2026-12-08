@@ -1,0 +1,8 @@
+"NSLocationWhenInUseUsageDescription" = "Zindivo, yakındaki marketleri bulmak ve kaydettiğiniz öğünlere göre öneri sunmak için konumunuzu kullanır.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Zindivo, isteğe bağlı kişisel önerileri günde en fazla bir kez göndermek için arka planda market ziyaretlerini algılayabilir.";
+"NSCameraUsageDescription" = "Zindivo, öğünlerinizi analiz etmek için kamerayı kullanır.";
+"NSHealthShareUsageDescription" = "Zindivo, sağlığınızı analiz etmek ve kişisel öneriler sunmak için Sağlık verilerinizi okur.";
+"NSHealthUpdateUsageDescription" = "Zindivo, sağlığınızı analiz etmek ve kişisel öneriler sunmak için Sağlık verilerinizi okur.";
+"NSLocalNetworkUsageDescription" = "Zindivo, geliştirme sırasında öğün fotoğraflarınızı ve sesli açıklamalarınızı yerel yapay zekâ hizmetiyle analiz eder.";
+"NSMicrophoneUsageDescription" = "Zindivo, sesli öğün açıklamalarınızı kaydetmek için mikrofonu kullanır.";
+"NSSpeechRecognitionUsageDescription" = "Zindivo, besin analizi için sesli öğün açıklamalarınızı metne dönüştürür.";

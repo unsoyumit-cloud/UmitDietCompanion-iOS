@@ -1,0 +1,270 @@
+[
+  {
+    "name": "Çavdar ekmeği",
+    "fdcId": 172684,
+    "category": "bread",
+    "aliases": [
+      "cavdar ekmek",
+      "rye bread"
+    ]
+  },
+  {
+    "name": "Yulaf kepekli ekmek",
+    "fdcId": 172676,
+    "category": "bread",
+    "aliases": [
+      "yulaf kepegi ekmegi",
+      "oat bran bread"
+    ]
+  },
+  {
+    "name": "Hamburger / sandviç ekmeği (sade)",
+    "fdcId": 172796,
+    "category": "bread",
+    "aliases": [
+      "hamburger ekmegi",
+      "sandvic ekmegi",
+      "hot dog ekmegi",
+      "burger bun"
+    ]
+  },
+  {
+    "name": "Beyaz ekmek (kızarmış)",
+    "fdcId": 174925,
+    "category": "bread",
+    "aliases": [
+      "kizarmis ekmek",
+      "toast"
+    ]
+  },
+  {
+    "name": "Armut (çiğ)",
+    "fdcId": 169118,
+    "category": "produce",
+    "aliases": [
+      "armut",
+      "pear"
+    ]
+  },
+  {
+    "name": "Şeftali (çiğ)",
+    "fdcId": 169928,
+    "category": "produce",
+    "aliases": [
+      "seftali",
+      "peach"
+    ]
+  },
+  {
+    "name": "Kayısı (taze)",
+    "fdcId": 171697,
+    "category": "produce",
+    "aliases": [
+      "kayisi",
+      "taze kayisi",
+      "apricot"
+    ]
+  },
+  {
+    "name": "Erik (çiğ)",
+    "fdcId": 169949,
+    "category": "produce",
+    "aliases": [
+      "erik",
+      "plum"
+    ]
+  },
+  {
+    "name": "Kivi (yeşil)",
+    "fdcId": 168153,
+    "category": "produce",
+    "aliases": [
+      "kivi",
+      "kiwi"
+    ]
+  },
+  {
+    "name": "Ananas (çiğ)",
+    "fdcId": 169124,
+    "category": "produce",
+    "aliases": [
+      "ananas",
+      "pineapple"
+    ]
+  },
+  {
+    "name": "Kuru kayısı (kükürtlü, şeker eklenmemiş)",
+    "fdcId": 173941,
+    "category": "produce",
+    "aliases": [
+      "kuru kayisi",
+      "kurutulmus kayisi"
+    ]
+  },
+  {
+    "name": "Kuru üzüm (koyu renk, çekirdeksiz)",
+    "fdcId": 168165,
+    "category": "produce",
+    "aliases": [
+      "kuru uzum",
+      "raisin"
+    ]
+  },
+  {
+    "name": "Ay çekirdeği içi (tuzsuz, kavrulmuş)",
+    "fdcId": 170154,
+    "category": "produce",
+    "aliases": [
+      "ay cekirdegi",
+      "aycekirdegi",
+      "sunflower seed"
+    ]
+  },
+  {
+    "name": "Patlamış mısır (yağsız, tuzsuz)",
+    "fdcId": 170246,
+    "category": "other",
+    "aliases": [
+      "patlamis misir",
+      "popcorn"
+    ]
+  },
+  {
+    "name": "Pirinç patlağı (esmer pirinç, tuzsuz)",
+    "fdcId": 170250,
+    "category": "cereal",
+    "aliases": [
+      "pirinc patlagi",
+      "rice cake"
+    ]
+  },
+  {
+    "name": "Kinoa (pişmiş)",
+    "fdcId": 168917,
+    "category": "cereal",
+    "aliases": [
+      "kinoa",
+      "quinoa"
+    ]
+  },
+  {
+    "name": "Karabuğday (kavrulmuş, pişmiş)",
+    "fdcId": 170686,
+    "category": "cereal",
+    "aliases": [
+      "karabugday",
+      "grecka",
+      "buckwheat"
+    ]
+  },
+  {
+    "name": "Chia tohumu (kuru)",
+    "fdcId": 170554,
+    "category": "cereal",
+    "aliases": [
+      "chia",
+      "ciya"
+    ]
+  },
+  {
+    "name": "Keten tohumu",
+    "fdcId": 169414,
+    "category": "cereal",
+    "aliases": [
+      "keten",
+      "flaxseed"
+    ]
+  },
+  {
+    "name": "Granola (ev yapımı referans)",
+    "fdcId": 171646,
+    "category": "cereal",
+    "aliases": [
+      "granola",
+      "ev yapimi granola"
+    ]
+  },
+  {
+    "name": "Roka (çiğ)",
+    "fdcId": 169387,
+    "category": "produce",
+    "aliases": [
+      "roka",
+      "arugula"
+    ]
+  },
+  {
+    "name": "Turp (çiğ)",
+    "fdcId": 169276,
+    "category": "produce",
+    "aliases": [
+      "turp",
+      "radish"
+    ]
+  },
+  {
+    "name": "Enginar (haşlanmış, yağsız)",
+    "fdcId": 168386,
+    "category": "produce",
+    "aliases": [
+      "enginar",
+      "haslanmis enginar"
+    ]
+  },
+  {
+    "name": "Bamya (çiğ)",
+    "fdcId": 169260,
+    "category": "produce",
+    "aliases": [
+      "bamya",
+      "okra"
+    ]
+  },
+  {
+    "name": "Salatalık turşusu (dereotlu referans)",
+    "fdcId": 168558,
+    "category": "sides",
+    "aliases": [
+      "tursu",
+      "salatalik tursusu",
+      "kornison",
+      "pickle"
+    ]
+  },
+  {
+    "name": "Tere (çiğ)",
+    "fdcId": 168407,
+    "category": "produce",
+    "aliases": [
+      "tere",
+      "garden cress"
+    ]
+  },
+  {
+    "name": "Ketçap (genel referans)",
+    "fdcId": 168556,
+    "category": "sides",
+    "aliases": [
+      "ketcap",
+      "ketchup"
+    ]
+  },
+  {
+    "name": "Hardal (sarı, hazırlanmış)",
+    "fdcId": 172234,
+    "category": "sides",
+    "aliases": [
+      "hardal",
+      "mustard"
+    ]
+  },
+  {
+    "name": "Mayonez (standart, light değil)",
+    "fdcId": 171009,
+    "category": "sides",
+    "aliases": [
+      "mayonez",
+      "mayonnaise"
+    ]
+  }
+]

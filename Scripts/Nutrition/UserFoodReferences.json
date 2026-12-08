@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Altınbaşak Light",
+    "category": "other",
+    "unit": "g",
+    "gramsPerUnit": 1,
+    "defaultQuantity": 100,
+    "caloriesPer100g": 377,
+    "proteinPer100g": 10,
+    "carbohydratesPer100g": 63,
+    "fatPer100g": 11,
+    "fiberPer100g": 8.1,
+    "id": "zindivo-userref-f6e937dd5451d2cc3d4f",
+    "aliases": [],
+    "sourceName": "Zindivo user-provided reference",
+    "sourceURL": null,
+    "method": "user_provided",
+    "referenceNotes": "User-entered nutrition per 100 g. Product variant and package label have not been independently verified. Values are preserved as entered."
+  }
+]

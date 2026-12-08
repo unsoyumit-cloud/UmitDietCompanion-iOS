@@ -61,6 +61,14 @@ struct NutritionDetailView: View {
                 alignment: .leading,
                 spacing: 24
             ) {
+                EndpointCoachCard(domain: .nutrition)
+
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Your food library").font(.headline)
+                    Text("Choose foods and portions. Nutrition is calculated on your phone, without an AI query.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
 
                 // MARK: Today's Meals
 
@@ -135,7 +143,8 @@ struct NutritionDetailView: View {
 
         .sheet(
             item:
-                $selectedMealDetail
+                $selectedMealDetail,
+            onDismiss: { refreshAll() }
         ) { meal in
 
             NavigationStack {
@@ -1835,16 +1844,11 @@ struct NutritionDetailView: View {
         historyDays =
             days
 
-        if selectedChartDay == nil {
-
-            selectedChartDay =
-                historyDays
-                    .last(
-                        where:
-                            {
-                                $0.mealCount > 0
-                            }
-                    )
+        if let selectedDate = selectedChartDay?.date,
+           let refreshedDay = days.first(where: { $0.date == selectedDate }) {
+            selectedChartDay = refreshedDay
+        } else {
+            selectedChartDay = days.last { $0.mealCount > 0 }
         }
     }
 
@@ -1896,7 +1900,8 @@ struct NutritionDetailView: View {
             meals:
                 dayMeals,
             analyses:
-                analyses
+                analyses,
+            totals: L2IntakeEngine().nutrition(for: normalizedDate)
         )
     }
 
@@ -2380,6 +2385,8 @@ private struct NutritionHistoryDay:
     let analyses:
         [UUID: MealAnalysis]
 
+    let totals: L2NutritionTotals
+
     var id:
         Date {
         date
@@ -2387,7 +2394,7 @@ private struct NutritionHistoryDay:
 
     var mealCount:
         Int {
-        meals.count
+        totals.mealCount
     }
 
     var score:
@@ -2425,59 +2432,9 @@ private struct NutritionHistoryDay:
         )
     }
 
-    var calories:
-        Double {
-
-        meals.compactMap { meal in
-
-            analyses[
-                meal.id
-            ]?
-                .nutrition?
-                .calories
-
-        }
-        .reduce(
-            0,
-            +
-        )
-    }
-
-    var protein:
-        Double {
-
-        meals.compactMap { meal in
-
-            analyses[
-                meal.id
-            ]?
-                .nutrition?
-                .protein
-
-        }
-        .reduce(
-            0,
-            +
-        )
-    }
-
-    var fiber:
-        Double {
-
-        meals.compactMap { meal in
-
-            analyses[
-                meal.id
-            ]?
-                .nutrition?
-                .fiber
-
-        }
-        .reduce(
-            0,
-            +
-        )
-    }
+    var calories: Double { totals.calories }
+    var protein: Double { totals.protein }
+    var fiber: Double { totals.fiber }
 
     var formattedDate:
         String {
@@ -2511,7 +2468,7 @@ private struct NutritionHistoryDay:
     var detailSummaryText:
         String {
 
-        "\(formattedInteger(calories)) kcal · \(formattedInteger(protein)) g protein · \(formattedInteger(fiber)) g fiber"
+        "\(formattedInteger(calories)) kcal · \(formattedInteger(protein)) g protein · \(meals.allSatisfy { analyses[$0.id]?.nutrition?.fiber != nil } ? formattedInteger(fiber) + " g fiber" : "Fiber unavailable")"
     }
 
     private func formattedInteger(

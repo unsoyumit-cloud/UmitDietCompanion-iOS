@@ -44,6 +44,20 @@ struct L1PersistedRecords {
     let garmin: L1GarminRecords
 }
 
+struct L1MealIntake {
+    let id: String
+    let calories: Double
+    let protein: Double
+    let carbohydrates: Double
+    let fat: Double
+    let fiber: Double
+}
+
+struct L1SleepSyncState {
+    let anchor: String?
+    let dirtyFrom: Date?
+}
+
 /// Persistent query outcome states used by the L1 coverage audit.
 enum L1QueryOutcomeStatus: String {
     case successWithData = "SUCCESS_WITH_DATA"
@@ -106,6 +120,14 @@ struct L1QueryOutcome {
 
 struct L1Repository {
 
+    func loadMealIntake(from start: Date, to end: Date) -> [L1MealIntake]? {
+        PersistenceService.loadMealIntake(from: start, to: end)
+    }
+
+    func loadWaterIntake(for date: Date) -> Double {
+        PersistenceService.loadWater(for: date)
+    }
+
     // MARK: - Query coverage / negative outcomes
 
     func saveQueryOutcome(_ outcome: L1QueryOutcome) {
@@ -154,6 +176,24 @@ struct L1Repository {
     }
 
     // MARK: - Apple Health L1
+
+    func loadSleepSyncState() -> L1SleepSyncState? {
+        PersistenceService.loadSleepSyncState()
+    }
+
+    func applySleepChanges(
+        samples: [ActivityRawSample], deletedIDs: Set<UUID>,
+        expectedAnchor: String?, nextAnchor: String
+    ) -> Bool {
+        PersistenceService.applySleepChanges(
+            samples: samples, deletedIDs: deletedIDs,
+            expectedAnchor: expectedAnchor, nextAnchor: nextAnchor
+        )
+    }
+
+    func completeSleepRebuild(anchor: String) {
+        PersistenceService.completeSleepRebuild(anchor: anchor)
+    }
 
     func saveAppleHealth(
         samples: [ActivityRawSample],
